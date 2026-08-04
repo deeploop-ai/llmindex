@@ -11,6 +11,7 @@ import {
   appendLogSchema,
   emptySchema,
   fetchUrlSchema,
+  getPageStructureSchema,
   gitCommitSchema,
   gitCreateBranchSchema,
   gitDiffSchema,
@@ -19,12 +20,13 @@ import {
   listPagesSchema,
   pathSchema,
   readIndexSchema,
+  readPageSchema,
   readSourceSchema,
   searchKbSchema,
   writeIndexSchema,
   writePageSchema,
 } from './tool-schemas.js';
-import type { SourceRef } from '../okf/types.js';
+import type { OKFFrontmatter, SourceRef } from '../okf/types.js';
 import { mergeFrontmatter, normalizeToolPath, toolResult } from './utils.js';
 
 function indexRelativePath(dir?: string): string {
@@ -34,11 +36,98 @@ function indexRelativePath(dir?: string): string {
 
 const LOG_PATH = 'log.md';
 
+interface HeadingNode {
+  level: number;
+  title: string;
+  startLine: number;
+  endLine: number;
+  children: HeadingNode[];
+}
+
+function getBodyLines(body: string): string[] {
+  const trimmed = body.replace(/\r?\n$/, '');
+  if (trimmed === '') {
+    return [];
+  }
+  return trimmed.split(/\r?\n/);
+}
+
+function parseLineRange(range: string): { start: number; end: number } | null {
+  const match = range.trim().match(/^(\d+)-(\d+)$/);
+  if (!match) {
+    return null;
+  }
+  return { start: parseInt(match[1], 10), end: parseInt(match[2], 10) };
+}
+
+function clampLineRange(
+  range: { start: number; end: number },
+  maxLine: number,
+): { start: number; end: number } {
+  let start = Math.min(range.start, range.end);
+  let end = Math.max(range.start, range.end);
+  start = Math.max(1, Math.min(start, maxLine));
+  end = Math.max(1, Math.min(end, maxLine));
+  return { start, end };
+}
+
+function extractHeadings(body: string): HeadingNode[] {
+  const lines = getBodyLines(body);
+  const root: HeadingNode[] = [];
+  const stack: HeadingNode[] = [];
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (line === undefined) {
+      continue;
+    }
+    const match = line.match(/^(#{1,6})\s+(.+)$/);
+    if (!match) {
+      continue;
+    }
+
+    const level = match[1].length;
+    const title = match[2].trim();
+    const node: HeadingNode = {
+      level,
+      title,
+      startLine: i + 1,
+      endLine: lines.length,
+      children: [],
+    };
+
+    let parent = stack[stack.length - 1];
+    while (parent && parent.level >= level) {
+      parent.endLine = i;
+      stack.pop();
+      parent = stack[stack.length - 1];
+    }
+
+    if (parent) {
+      parent.children.push(node);
+    } else {
+      root.push(node);
+    }
+
+    stack.push(node);
+  }
+
+  while (stack.length > 0) {
+    const closed = stack.pop();
+    if (closed) {
+      closed.endLine = lines.length;
+    }
+  }
+
+  return root;
+}
+
 export function createReadPageTool(ctx: ToolContext) {
   return defineTool(ctx, {
-    description: 'Read an OKF page from the vault.',
-    inputSchema: pathSchema,
-    execute: async ({ path }) => {
+    description:
+      'Read an OKF page from the vault. Optionally request a specific line range within the body.',
+    inputSchema: readPageSchema,
+    execute: async ({ path, lines }) => {
       const normalized = normalizeToolPath(path);
       ctx.policies.augment.markRead(normalized);
 
@@ -47,11 +136,63 @@ export function createReadPageTool(ctx: ToolContext) {
       }
 
       const doc = await ctx.store.readPage(normalized);
+
+      if (!lines) {
+        return {
+          path: normalized,
+          exists: true,
+          frontmatter: doc.frontmatter,
+          body: doc.body,
+        };
+      }
+
+      const range = parseLineRange(lines);
+      if (!range) {
+        throw new MossbaseError(
+          'INVALID_ARGUMENT',
+          `Invalid line range "${lines}". Use format "start-end" with positive integers (e.g. "10-40").`,
+        );
+      }
+
+      const bodyLines = getBodyLines(doc.body);
+      const clamped = clampLineRange(range, bodyLines.length);
+      const selected = bodyLines.slice(clamped.start - 1, clamped.end);
+
       return {
         path: normalized,
         exists: true,
         frontmatter: doc.frontmatter,
-        body: doc.body,
+        body: selected.join('\n'),
+        lines: `${clamped.start}-${clamped.end}`,
+      };
+    },
+  });
+}
+
+export function createGetPageStructureTool(ctx: ToolContext) {
+  return defineTool(ctx, {
+    description:
+      'Get the structure of an OKF page: frontmatter, heading tree, and section line ranges. Does not return body text.',
+    inputSchema: getPageStructureSchema,
+    execute: async ({ path }) => {
+      const normalized = normalizeToolPath(path);
+      ctx.policies.augment.markRead(normalized);
+
+      if (!(await ctx.store.exists(normalized))) {
+        return {
+          path: normalized,
+          exists: false,
+          frontmatter: {} as OKFFrontmatter,
+          headings: [],
+        };
+      }
+
+      const doc = await ctx.store.readPage(normalized);
+      return {
+        path: normalized,
+        exists: true,
+        frontmatter: doc.frontmatter,
+        headings: extractHeadings(doc.body),
       };
     },
   });

@@ -16,6 +16,7 @@ export const AGENT_TOOL_NAMES: readonly RunnerToolName[] = [
 
 export const READ_TOOL_NAMES: readonly ToolName[] = [
   'read_page',
+  'get_page_structure',
   'list_pages',
   'read_index',
   'read_log',

@@ -7,7 +7,16 @@ import { SimpleGitAdapter } from '../adapters/simple-git.js';
 import { loadVaultConfig } from '../config/vault-config.js';
 import { PolicyRunner } from '../policies/runner.js';
 import { MossbaseError } from '../errors.js';
-import { createWritePageTool, createDeletePageTool, createWriteIndexTool, createAppendLogTool, createReadIndexTool, createReadLogTool } from './page-tools.js';
+import {
+  createAppendLogTool,
+  createDeletePageTool,
+  createGetPageStructureTool,
+  createReadIndexTool,
+  createReadLogTool,
+  createReadPageTool,
+  createWriteIndexTool,
+  createWritePageTool,
+} from './page-tools.js';
 import type { ToolContext } from './context.js';
 
 const tempDirs: string[] = [];
@@ -184,5 +193,228 @@ describe('page tool policies', () => {
       { line: '- ingest complete' },
       { toolCallId: 'test', messages: [] },
     );
+  });
+});
+
+describe('createGetPageStructureTool', () => {
+  it('returns frontmatter, headings tree, and line ranges without body text', async () => {
+    const ctx = createContext();
+    await ctx.store.writePage('topics/structured.md', {
+      frontmatter: {
+        type: 'Topic',
+        title: 'Structured',
+        description: 'A structured page.',
+      },
+      body: [
+        '# Introduction',
+        '',
+        'This is the intro body.',
+        '',
+        '# Details',
+        '',
+        'Some details here.',
+        '',
+        '## Subsection A',
+        '',
+        'Content for subsection A.',
+        '',
+        '## Subsection B',
+        '',
+        'Content for subsection B.',
+        '',
+        '# Conclusion',
+        '',
+        'Final words.',
+      ].join('\n'),
+    });
+
+    const getStructure = createGetPageStructureTool(ctx);
+    const result = (await getStructure.execute!(
+      { path: 'topics/structured.md' },
+      { toolCallId: 'test', messages: [] },
+    )) as {
+      path: string;
+      exists: boolean;
+      frontmatter: Record<string, unknown>;
+      headings: Array<{
+        level: number;
+        title: string;
+        startLine: number;
+        endLine: number;
+        children: unknown[];
+      }>;
+    };
+
+    expect(result.exists).toBe(true);
+    expect(result.frontmatter.title).toBe('Structured');
+    expect(result.body).toBeUndefined();
+    expect(result.headings).toHaveLength(3);
+
+    const [intro, details, conclusion] = result.headings;
+    expect(intro).toEqual({
+      level: 1,
+      title: 'Introduction',
+      startLine: 1,
+      endLine: 4,
+      children: [],
+    });
+    expect(details).toMatchObject({
+      level: 1,
+      title: 'Details',
+      startLine: 5,
+      endLine: 16,
+    });
+    expect(details.children).toHaveLength(2);
+    expect(details.children[0]).toMatchObject({
+      level: 2,
+      title: 'Subsection A',
+      startLine: 9,
+      endLine: 12,
+    });
+    expect(details.children[1]).toMatchObject({
+      level: 2,
+      title: 'Subsection B',
+      startLine: 13,
+      endLine: 16,
+    });
+    expect(conclusion).toMatchObject({
+      level: 1,
+      title: 'Conclusion',
+      startLine: 17,
+      endLine: 19,
+    });
+  });
+
+  it('returns empty headings for a page without headings', async () => {
+    const ctx = createContext();
+    await ctx.store.writePage('topics/plain.md', {
+      frontmatter: { type: 'Note', title: 'Plain' },
+      body: 'Just some text.\n\nMore text.\n',
+    });
+
+    const getStructure = createGetPageStructureTool(ctx);
+    const result = (await getStructure.execute!(
+      { path: 'topics/plain.md' },
+      { toolCallId: 'test', messages: [] },
+    )) as {
+      exists: boolean;
+      headings: unknown[];
+    };
+
+    expect(result.exists).toBe(true);
+    expect(result.headings).toEqual([]);
+  });
+
+  it('reports non-existent pages with exists: false', async () => {
+    const ctx = createContext();
+    const getStructure = createGetPageStructureTool(ctx);
+    const result = (await getStructure.execute!(
+      { path: 'topics/missing.md' },
+      { toolCallId: 'test', messages: [] },
+    )) as { exists: boolean };
+
+    expect(result.exists).toBe(false);
+  });
+});
+
+describe('createReadPageTool line ranges', () => {
+  async function writeNumberedPage(ctx: ToolContext) {
+    const lines: string[] = [];
+    for (let i = 1; i <= 50; i++) {
+      lines.push(`Line ${i}`);
+    }
+    await ctx.store.writePage('topics/numbered.md', {
+      frontmatter: { type: 'Note', title: 'Numbered' },
+      body: lines.join('\n'),
+    });
+  }
+
+  it('returns the full body when lines is omitted', async () => {
+    const ctx = createContext();
+    await writeNumberedPage(ctx);
+
+    const readPage = createReadPageTool(ctx);
+    const result = (await readPage.execute!(
+      { path: 'topics/numbered.md' },
+      { toolCallId: 'test', messages: [] },
+    )) as { exists: boolean; body: string; lines?: string };
+
+    expect(result.exists).toBe(true);
+    expect(result.body.trimEnd().split('\n')).toHaveLength(50);
+    expect(result.lines).toBeUndefined();
+    expect(result.body).toContain('Line 50');
+  });
+
+  it('returns only the requested line range', async () => {
+    const ctx = createContext();
+    await writeNumberedPage(ctx);
+
+    const readPage = createReadPageTool(ctx);
+    const result = (await readPage.execute!(
+      { path: 'topics/numbered.md', lines: '10-40' },
+      { toolCallId: 'test', messages: [] },
+    )) as { exists: boolean; body: string; lines: string };
+
+    expect(result.exists).toBe(true);
+    expect(result.lines).toBe('10-40');
+    expect(result.body).toBe(
+      Array.from({ length: 31 }, (_, i) => `Line ${i + 10}`).join('\n'),
+    );
+  });
+
+  it('clamps out-of-bounds ranges', async () => {
+    const ctx = createContext();
+    await writeNumberedPage(ctx);
+
+    const readPage = createReadPageTool(ctx);
+    const result = (await readPage.execute!(
+      { path: 'topics/numbered.md', lines: '45-60' },
+      { toolCallId: 'test', messages: [] },
+    )) as { body: string; lines: string };
+
+    expect(result.lines).toBe('45-50');
+    expect(result.body).toBe(
+      Array.from({ length: 6 }, (_, i) => `Line ${i + 45}`).join('\n'),
+    );
+  });
+
+  it('normalizes reversed ranges by clamping', async () => {
+    const ctx = createContext();
+    await writeNumberedPage(ctx);
+
+    const readPage = createReadPageTool(ctx);
+    const result = (await readPage.execute!(
+      { path: 'topics/numbered.md', lines: '40-10' },
+      { toolCallId: 'test', messages: [] },
+    )) as { body: string; lines: string };
+
+    expect(result.lines).toBe('10-40');
+    expect(result.body).toBe(
+      Array.from({ length: 31 }, (_, i) => `Line ${i + 10}`).join('\n'),
+    );
+  });
+
+  it('throws for malformed line ranges', async () => {
+    const ctx = createContext();
+    await writeNumberedPage(ctx);
+
+    const readPage = createReadPageTool(ctx);
+    await expect(
+      readPage.execute!(
+        { path: 'topics/numbered.md', lines: 'not-a-range' },
+        { toolCallId: 'test', messages: [] },
+      ),
+    ).rejects.toThrow(MossbaseError);
+  });
+
+  it('reports non-existent pages with exists: false', async () => {
+    const ctx = createContext();
+    const readPage = createReadPageTool(ctx);
+    const result = (await readPage.execute!(
+      { path: 'topics/missing.md' },
+      { toolCallId: 'test', messages: [] },
+    )) as { exists: boolean };
+
+    expect(result.exists).toBe(false);
   });
 });

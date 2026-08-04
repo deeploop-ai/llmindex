@@ -4,6 +4,20 @@ export const pathSchema = z.object({
   path: z.string().describe('Vault-relative path to the OKF page'),
 });
 
+export const readPageSchema = z.object({
+  path: z.string().describe('Vault-relative path to the OKF page'),
+  lines: z
+    .string()
+    .optional()
+    .describe(
+      'Optional 1-based inclusive line range within the page body, e.g. "10-40". Must match ranges returned by get_page_structure.',
+    ),
+});
+
+export const getPageStructureSchema = z.object({
+  path: z.string().describe('Vault-relative path to the OKF page'),
+});
+
 export const writePageSchema = z.object({
   path: z.string().describe('Vault-relative path to the OKF page'),
   frontmatter: z.record(z.string(), z.unknown()).describe('YAML frontmatter fields'),

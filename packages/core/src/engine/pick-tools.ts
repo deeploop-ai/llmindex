@@ -18,6 +18,7 @@ export const INGEST_TOOL_NAMES = [
 
 export const QUERY_TOOL_NAMES = [
   'read_page',
+  'get_page_structure',
   'read_index',
   'search_kb',
 ] as const satisfies readonly ToolName[];
@@ -30,6 +31,7 @@ export const QUERY_SAVE_TOOL_NAMES = [
 
 export const LINT_TOOL_NAMES = [
   'read_page',
+  'get_page_structure',
   'list_pages',
   'read_index',
   'search_kb',
