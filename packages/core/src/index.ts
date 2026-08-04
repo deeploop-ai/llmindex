@@ -188,7 +188,9 @@ export type {
   ExtractMeta,
 } from './skills/types.js';
 export { createRunnerSetup } from './engine/index.js';
-export { generateGraphHtml, type GraphGenerationResult } from './viewer/generate.js';
+export { generateGraphHtml, renderGraphHtml, type GraphGenerationResult } from './viewer/generate.js';
+export { buildGraph, walkConcepts } from './viewer/graph.js';
+export type { Concept, GraphBundle } from './viewer/types.js';
 
 export {
   MossbaseError,

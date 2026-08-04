@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { afterEach, describe, expect, it } from 'vitest';
 import { buildGraph, walkConcepts } from './graph.js';
-import { generateGraphHtml } from './generate.js';
+import { generateGraphHtml, renderGraphHtml } from './generate.js';
 
 const fixtureRoot = join(
   import.meta.dirname,
@@ -98,5 +98,14 @@ describe('generateGraphHtml', () => {
     expect(html).toContain('window.BUNDLE =');
     expect(html).toContain('cytoscape');
     expect(html).toContain('crypto_bitcoin');
+  });
+});
+
+describe('renderGraphHtml', () => {
+  it('returns self-contained HTML string without writing a file', () => {
+    const html = renderGraphHtml({ bundleRoot: fixtureRoot, bundleName: 'demo' });
+    expect(html).toContain('<html');
+    expect(html).toContain('demo');
+    expect(html).not.toContain('__BUNDLE_DATA__');
   });
 });

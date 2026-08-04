@@ -1,0 +1,51 @@
+{
+  "name": "@mossbase/web",
+  "version": "0.0.1",
+  "description": "Read-only web UI for browsing a Mossbase vault.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/deeploop-ai/mossbase.git",
+    "directory": "packages/web"
+  },
+  "homepage": "https://github.com/deeploop-ai/mossbase#readme",
+  "bugs": {
+    "url": "https://github.com/deeploop-ai/mossbase/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": "^20.0.0 || ^22.0.0 || ^24.0.0"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!**/*.tsbuildinfo"
+  ],
+  "dependencies": {
+    "@mossbase/core": "workspace:*",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "vite": "^8.0.0"
+  },
+  "nx": {
+    "tags": [
+      "scope:web",
+      "type:lib",
+      "publishable"
+    ]
+  }
+}

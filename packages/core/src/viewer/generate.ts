@@ -21,10 +21,14 @@ export interface GenerateGraphHtmlOptions {
   bundleName?: string;
 }
 
-export function generateGraphHtml(opts: GenerateGraphHtmlOptions): GraphGenerationResult {
-  const bundleRoot = resolve(opts.bundleRoot);
-  const outPath = resolve(opts.outPath);
+export interface RenderGraphHtmlOptions {
+  bundleRoot: string;
+  bundleName?: string;
+}
 
+/** Build the self-contained graph viewer HTML string (no file I/O). */
+export function renderGraphHtml(opts: RenderGraphHtmlOptions): string {
+  const bundleRoot = resolve(opts.bundleRoot);
   const concepts = walkConcepts(bundleRoot);
   const graph = buildGraph(concepts);
   const template = loadAsset('viz.html');
@@ -35,19 +39,26 @@ export function generateGraphHtml(opts: GenerateGraphHtmlOptions): GraphGenerati
   const bundleNameJson = embedJsonInScript(name);
   const bundleDataJson = embedJsonInScript(graph);
 
-  const html = template
+  return template
     .replace('/*__VIZ_CSS__*/', css)
     .replace('/*__VIZ_JS__*/', js)
     // Use function replacers so `$'`, `$&`, etc. in JSON/LaTeX are not interpreted.
     .replace('__BUNDLE_NAME__', () => bundleNameJson)
     .replace('__BUNDLE_DATA__', () => bundleDataJson);
+}
+
+export function generateGraphHtml(opts: GenerateGraphHtmlOptions): GraphGenerationResult {
+  const bundleRoot = resolve(opts.bundleRoot);
+  const outPath = resolve(opts.outPath);
+  const html = renderGraphHtml({ bundleRoot, bundleName: opts.bundleName });
+  const concepts = walkConcepts(bundleRoot);
 
   mkdirSync(dirname(outPath), { recursive: true });
   writeFileSync(outPath, html, 'utf8');
 
   return {
     concepts: concepts.length,
-    edges: graph.edges.length,
+    edges: buildGraph(concepts).edges.length,
     bytes: Buffer.byteLength(html, 'utf8'),
   };
 }
