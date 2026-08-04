@@ -33,6 +33,10 @@ export default [
               sourceTag: 'scope:core',
               onlyDependOnLibsWithTags: [],
             },
+            {
+              sourceTag: 'scope:web',
+              onlyDependOnLibsWithTags: ['scope:core'],
+            },
           ],
         },
       ],
