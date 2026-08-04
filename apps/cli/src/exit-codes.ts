@@ -7,6 +7,7 @@ export const ExitCode = {
   INGEST_REJECTED: 5,
   LINT_SCORE: 6,
   EXTRACT_NEEDS_REVIEW: 7,
+  PARTIAL_FAILURE: 8,
 } as const;
 
 export type ExitCodeValue = (typeof ExitCode)[keyof typeof ExitCode];

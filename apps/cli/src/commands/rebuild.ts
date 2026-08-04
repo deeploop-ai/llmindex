@@ -50,6 +50,11 @@ export const rebuildCommand = defineCommand({
       description: 'List sources that would be rebuilt without making changes',
       default: false,
     },
+    resume: {
+      type: 'boolean',
+      description: 'Skip sources already marked as ingested in the manifest',
+      default: false,
+    },
     model: {
       type: 'string',
       description: 'Model override (provider/model)',
@@ -97,6 +102,7 @@ export const rebuildCommand = defineCommand({
       noCache: args.noCache,
       skipValidate: args.skipValidate,
       dryRun: args.dryRun,
+      resume: args.resume,
       model: resolveModelArgs(args),
       onSourceStart: (source, index, total) => {
         consola.info(`[${index}/${total}] Ingesting ${source.uri}`);
@@ -116,6 +122,9 @@ export const rebuildCommand = defineCommand({
       for (const source of report.sources) {
         consola.log(`  • [${source.origin}] ${source.uri}`);
       }
+      if (args.resume) {
+        consola.info(`${report.skipped} source(s) would be skipped (already ingested).`);
+      }
       if (report.reset) {
         consola.info('Wiki pages would be reset before re-ingesting.');
       }
@@ -126,33 +135,44 @@ export const rebuildCommand = defineCommand({
       consola.info(`Removed ${report.pagesRemoved} wiki page(s).`);
     }
 
-    consola.success(`Rebuilt from ${report.sources.length} source(s).`);
+    const completeCount = report.results.filter((item) => item.status === 'complete').length;
+
+    if (report.resumed) {
+      const newlyComplete = completeCount - report.skipped;
+      const processed = report.sources.length - report.skipped;
+      consola.success(
+        `Resumed rebuild — ${newlyComplete}/${processed} source(s) processed this run (${report.skipped} skipped).`,
+      );
+    } else {
+      consola.success(`Rebuilt from ${completeCount}/${report.sources.length} source(s).`);
+    }
     if (report.indexesRebuilt.length > 0) {
       consola.success(`Regenerated ${report.indexesRebuilt.length} index.md file(s).`);
     }
 
-    const failed = report.results.filter((item) => item.status !== 'complete');
     for (const item of report.results) {
       const label =
         item.status === 'complete'
           ? 'OK'
           : item.status === 'rejected'
             ? 'REJECTED'
-            : 'INCOMPLETE';
+            : item.status === 'incomplete'
+              ? 'INCOMPLETE'
+              : 'ERROR';
       consola.log(`  • [${label}] ${item.source}`);
+    }
+
+    if (report.failed.length > 0) {
+      consola.error(`${report.failed.length} source(s) failed:`);
+      for (const item of report.failed) {
+        consola.error(`  • ${item.source}: ${item.error}`);
+      }
+      process.exit(ExitCode.PARTIAL_FAILURE);
     }
 
     if (report.draftBranch) {
       consola.info(`Draft branch: ${report.draftBranch}`);
       consola.info('Review changes, then run `mossbase approve` or `mossbase reject`.');
-    }
-
-    if (failed.some((item) => item.status === 'rejected')) {
-      process.exit(ExitCode.INGEST_REJECTED);
-    }
-
-    if (failed.some((item) => item.status === 'incomplete')) {
-      process.exit(ExitCode.AGENT_INCOMPLETE);
     }
   },
 });
