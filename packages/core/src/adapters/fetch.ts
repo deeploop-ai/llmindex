@@ -35,7 +35,14 @@ function truncateUtf8(text: string, maxBytes: number): string {
   if (encoded.length <= maxBytes) {
     return text;
   }
-  return `${encoded.subarray(0, maxBytes).toString('utf8')}\n\n[...truncated...]`;
+  // A byte-level cut can split a multi-byte UTF-8 sequence, which decodes to
+  // trailing U+FFFD replacement chars — strip them so downstream encoding
+  // checks don't flag the truncation point as corruption.
+  const cut = encoded
+    .subarray(0, maxBytes)
+    .toString('utf8')
+    .replace(/�+$/, '');
+  return `${cut}\n\n[...truncated...]`;
 }
 
 async function readTextWithLimit(
@@ -69,7 +76,10 @@ async function readTextWithLimit(
     chunks.push(value);
   }
 
-  const text = Buffer.concat(chunks).toString('utf8');
+  // Same split-sequence guard as truncateUtf8 when the stream was cut mid-character.
+  const text = Buffer.concat(chunks)
+    .toString('utf8')
+    .replace(/�+$/, '');
   return truncated ? truncateUtf8(text, maxBytes) : text;
 }
 

@@ -43,6 +43,24 @@ describe('fetchUrl', () => {
     expect(result.mime).toBe('text/markdown');
     expect(result.text).toBe('# Hello\n');
   });
+
+  it('does not emit U+FFFD when truncation cuts a multi-byte character', async () => {
+    // 'a' * 40958 then '中' (3 bytes) straddles the 40960-byte cut boundary.
+    const body = `${'a'.repeat(40958)}中文 tail`;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        url: 'https://example.com/long.md',
+        headers: { get: () => 'text/markdown; charset=utf-8' },
+        text: async () => body,
+      }),
+    );
+
+    const result = await fetchUrl('https://example.com/long.md');
+    expect(result.text).toContain('[...truncated...]');
+    expect(result.text).not.toContain('�');
+  });
 });
 
 describe('parseGitHubUri', () => {
