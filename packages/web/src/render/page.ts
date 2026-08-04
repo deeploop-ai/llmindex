@@ -11,7 +11,7 @@ function formatFrontmatterValue(value: unknown): string {
 }
 
 export function renderPage(path: string, doc: OKFDocument, knownPages: ReadonlySet<string>): string {
-  const title = doc.frontmatter.title ?? path;
+  const title = doc.frontmatter.title || path;
   const rows = Object.entries(doc.frontmatter)
     .map(([key, value]) => {
       const rendered = formatFrontmatterValue(value);

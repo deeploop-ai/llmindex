@@ -57,6 +57,16 @@ describe('renderPage', () => {
     expect(html).toContain('<h1>Hello</h1>');
     expect(html).toContain('class="dangling"');
   });
+
+  it('falls back to path when title is empty', () => {
+    const doc = {
+      frontmatter: { type: 'Note', title: '', description: '', tags: [], timestamp: '', sources: [] },
+      body: 'body',
+    };
+    const html = renderPage('topics/empty-title.md', doc as never, new Set(['topics/empty-title.md']));
+    expect(html).toContain('<title>topics/empty-title.md</title>');
+    expect(html).toContain('<h1>topics/empty-title.md</h1>');
+  });
 });
 
 describe('renderLint', () => {
