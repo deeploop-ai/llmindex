@@ -23,6 +23,7 @@
 | [quality-todo.md](quality-todo.md) | 质量待办 | 🚧 **活跃** | 跟踪 P1–P3 未完成项 |
 | [review-20260627.md](review-20260627.md) | 静态评审报告 | ⚠️ **历史快照** | P0/P1 多数已在 M11 前/中修复；见 §12 跟进 |
 | [cli-reference.md](cli-reference.md) | CLI 参考 | ✅ **有效** | 已含 `--report` / lint-report schema 链接 |
+| [superpowers/specs/2026-08-04-web-ui-design.md](superpowers/specs/2026-08-04-web-ui-design.md) | Web UI 设计稿 | ✅ **已实现** | `packages/web` + `mossbase web` 只读浏览命令 |
 | [lint-report-schema.json](lint-report-schema.json) | lint-report JSON Schema | ✅ **有效** | M11.2.3 |
 | [okf-spec.md](okf-spec.md) | OKF 规范摘要 | ✅ **有效** | — |
 | [research/pageindex-analysis.md](research/pageindex-analysis.md) | PageIndex 源码分析 | 📝 **研究** | 外部项目借鉴（2026-08-04） |
