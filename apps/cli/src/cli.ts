@@ -38,6 +38,7 @@ export function shouldLaunchShell(rawArgs: string[]): boolean {
   const subcommands = new Set([
     'init',
     'ingest',
+    'add',
     'query',
     'lint',
     'approve',
@@ -80,6 +81,7 @@ export const mainCommand = defineCommand({
   subCommands: {
     init: initCommand,
     ingest: ingestCommand,
+    add: ingestCommand,
     query: queryCommand,
     lint: lintCommand,
     approve: approveCommand,

@@ -64,6 +64,8 @@ Creates `.mossbase/config.yaml`, directory skeleton, `index.md`, `log.md`, and i
 
 ### `mossbase ingest <source>`
 
+Alias: `mossbase add <source>` — identical behavior.
+
 Run the ingest agent on a source. Writes to a draft branch when `git.draft_branch` is enabled.
 
 | Flag | Default | Description |
