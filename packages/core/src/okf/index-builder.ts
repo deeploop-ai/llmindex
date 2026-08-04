@@ -1,6 +1,7 @@
-import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { posix } from 'node:path';
+import { writeFileAtomic } from '../adapters/atomic-fs.js';
 import { parseOKF } from './document.js';
 import type { OKFDocument } from './types.js';
 
@@ -132,7 +133,7 @@ export function regenerateIndexes(
     }
 
     const indexPath = join(directory, INDEX_FILE);
-    writeFileSync(indexPath, buildIndexText(entries), 'utf8');
+    writeFileAtomic(indexPath, buildIndexText(entries));
     written.push(indexPath);
 
     if (resolve(directory) === root) {

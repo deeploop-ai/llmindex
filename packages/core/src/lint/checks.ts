@@ -1,4 +1,6 @@
+import { dirname, posix } from 'node:path';
 import type { KnowledgeStore } from '../adapters/types.js';
+import { resolveLink } from '../okf/paths.js';
 
 export type LintSeverity = 'error' | 'warning' | 'info';
 
@@ -97,9 +99,26 @@ export async function runDeterministicLint(
     const linkPattern = /\[[^\]]+\]\(([^)]+)\)/g;
     let match: RegExpExecArray | null;
     while ((match = linkPattern.exec(body)) !== null) {
-      const target = match[1].replace(/#.*$/, '');
-      if (target.endsWith('.md') && !target.startsWith('http')) {
-        inboundLinks.set(target, (inboundLinks.get(target) ?? 0) + 1);
+      const rawTarget = match[1];
+      if (!rawTarget.trim() || rawTarget.startsWith('http')) {
+        continue;
+      }
+      const candidates = new Set<string>();
+      try {
+        candidates.add(resolveLink(page, rawTarget));
+      } catch {
+        // Malformed link target; skip.
+      }
+      if (!rawTarget.startsWith('/')) {
+        const fileRelative = rawTarget.split('#')[0]?.split('?')[0] ?? '';
+        candidates.add(
+          posix.normalize(posix.join(dirname(page.replace(/\\/g, '/')), fileRelative)),
+        );
+      }
+      for (const candidate of candidates) {
+        if (candidate.endsWith('.md')) {
+          inboundLinks.set(candidate, (inboundLinks.get(candidate) ?? 0) + 1);
+        }
       }
     }
   }

@@ -4,12 +4,12 @@ import {
   mkdirSync,
   readFileSync,
   statSync,
-  writeFileSync,
 } from 'node:fs';
 import { dirname, isAbsolute, relative, resolve } from 'node:path';
 import { z } from 'zod';
 import { tool, type Tool } from 'ai';
 import { MossbaseError } from '../errors.js';
+import { writeFileAtomic } from '../adapters/atomic-fs.js';
 import {
   extractAgentOutputRejectReason,
   isAllowedExtractAgentOutput,
@@ -209,7 +209,7 @@ export function createExtractWriteFileTool(ctx: ExtractToolContext): Tool {
     execute: async ({ path, content }) => {
       const absolute = resolveWritablePath(ctx, path);
       mkdirSync(dirname(absolute), { recursive: true });
-      writeFileSync(absolute, content, 'utf8');
+      writeFileAtomic(absolute, content);
       const relativePath = relative(resolve(ctx.vaultRoot), absolute).replace(
         /\\/g,
         '/',

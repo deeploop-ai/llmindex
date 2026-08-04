@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ExtractMeta, ExtractRoute } from './types.js';
 import type { SkillRecord } from './types.js';
+import { writeFileAtomic } from '../adapters/atomic-fs.js';
 import { getSkillMtime } from './discovery.js';
 
 export interface ExtractCacheRecord {
@@ -76,9 +77,8 @@ export function writeExtractCache(
 ): void {
   const dir = cacheDir(vaultRoot);
   mkdirSync(dir, { recursive: true });
-  writeFileSync(
+  writeFileAtomic(
     cacheFilePath(vaultRoot, record.cache_key),
     `${JSON.stringify(record, null, 2)}\n`,
-    'utf8',
   );
 }

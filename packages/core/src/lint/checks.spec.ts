@@ -20,6 +20,31 @@ function createVault(): FsKnowledgeStore {
   return new FsKnowledgeStore(root);
 }
 
+function validPage(
+  title: string,
+  description: string,
+  bodyLine = 'Short.',
+): { frontmatter: Record<string, unknown>; body: string } {
+  return {
+    frontmatter: {
+      type: 'Concept',
+      title,
+      description,
+      sources: [{ source_id: 'example-com-doc' }],
+      verified_at: '2026-06-28T00:00:00.000Z',
+    },
+    body: [
+      `# ${title}`,
+      '',
+      bodyLine,
+      '',
+      '# Citations',
+      '',
+      '- [Example](https://example.com)',
+    ].join('\n'),
+  };
+}
+
 describe('runDeterministicLint', () => {
   it('flags substantive pages missing sources as info', async () => {
     const store = createVault();
@@ -65,5 +90,89 @@ describe('runDeterministicLint', () => {
     expect(result.provenanceCoverage.with_sources).toBe(1);
     expect(result.provenanceCoverage.with_verified_at).toBe(1);
     expect(result.provenanceCoverage.sources_pct).toBe(100);
+  });
+
+  it('counts same-directory relative links when resolving orphan pages', async () => {
+    const store = createVault();
+    await store.writePage('topics/target.md', validPage('Target', 'Target page.'));
+    await store.writePage(
+      'topics/same-dir.md',
+      validPage('Same Dir', 'Same directory link.', 'Link to [target](target.md).'),
+    );
+
+    const result = await runDeterministicLint(store);
+    const orphanPaths = result.issues
+      .filter((issue) => issue.code === 'ORPHAN_PAGE')
+      .map((issue) => issue.path);
+    expect(orphanPaths).not.toContain('topics/target.md');
+  });
+
+  it('counts parent-directory relative links when resolving orphan pages', async () => {
+    const store = createVault();
+    mkdirSync(join(store.vaultRoot, 'sub'), { recursive: true });
+    await store.writePage('topics/target.md', validPage('Target', 'Target page.'));
+    await store.writePage(
+      'sub/nested.md',
+      validPage('Nested', 'Parent directory link.', 'Link to [target](../topics/target.md).'),
+    );
+
+    const result = await runDeterministicLint(store);
+    const orphanPaths = result.issues
+      .filter((issue) => issue.code === 'ORPHAN_PAGE')
+      .map((issue) => issue.path);
+    expect(orphanPaths).not.toContain('topics/target.md');
+  });
+
+  it('counts vault-relative links when resolving orphan pages', async () => {
+    const store = createVault();
+    await store.writePage('topics/target.md', validPage('Target', 'Target page.'));
+    await store.writePage(
+      'root-link.md',
+      validPage('Root Link', 'Vault-relative link.', 'Link to [target](topics/target.md).'),
+    );
+
+    const result = await runDeterministicLint(store);
+    const orphanPaths = result.issues
+      .filter((issue) => issue.code === 'ORPHAN_PAGE')
+      .map((issue) => issue.path);
+    expect(orphanPaths).not.toContain('topics/target.md');
+  });
+
+  it('counts markdown links with anchors when resolving orphan pages', async () => {
+    const store = createVault();
+    await store.writePage('topics/target.md', validPage('Target', 'Target page.'));
+    await store.writePage(
+      'topics/anchor-link.md',
+      validPage('Anchor Link', 'Anchor link.', 'Link to [target](target.md#section).'),
+    );
+
+    const result = await runDeterministicLint(store);
+    const orphanPaths = result.issues
+      .filter((issue) => issue.code === 'ORPHAN_PAGE')
+      .map((issue) => issue.path);
+    expect(orphanPaths).not.toContain('topics/target.md');
+  });
+
+  it('does not report a linked subdirectory page as orphan end-to-end', async () => {
+    const store = createVault();
+    mkdirSync(join(store.vaultRoot, 'sub'), { recursive: true });
+    await store.writePage('topics/target.md', validPage('Target', 'Target page.'));
+    await store.writePage(
+      'topics/same-dir.md',
+      validPage('Same Dir', 'Same directory link.', 'Link to [target](target.md).'),
+    );
+    await store.writePage(
+      'sub/nested.md',
+      validPage('Nested', 'Parent directory link.', 'Link to [target](../topics/target.md).'),
+    );
+
+    const result = await runDeterministicLint(store);
+    const orphanPaths = result.issues
+      .filter((issue) => issue.code === 'ORPHAN_PAGE')
+      .map((issue) => issue.path);
+    expect(orphanPaths).not.toContain('topics/target.md');
+    expect(orphanPaths).toEqual(
+      expect.arrayContaining(['topics/same-dir.md', 'sub/nested.md']),
+    );
   });
 });

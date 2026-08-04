@@ -1,4 +1,13 @@
-import { accessSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import {
+  accessSync,
+  closeSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  readSync,
+  statSync,
+  unlinkSync,
+} from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import fg from 'fast-glob';
 import { MossbaseError } from '../errors.js';
@@ -9,11 +18,13 @@ import {
   normalizeRelativePath,
   resolveContainedPath,
 } from '../utils/path-safety.js';
+import { appendFileAtomic, writeFileAtomic } from './atomic-fs.js';
 import type { KnowledgeStore } from './types.js';
 
 const LOG_FILE = 'log.md';
 const INDEX_FILE = 'index.md';
 const LOG_HEADER = '# Knowledge Base Activity Log';
+const LOG_TAIL_READ_SIZE = 4096;
 
 function resolveVaultPath(vaultRoot: string, relativePath: string): string {
   return resolveContainedPath(vaultRoot, relativePath);
@@ -21,33 +32,6 @@ function resolveVaultPath(vaultRoot: string, relativePath: string): string {
 
 function ensureParentDir(filePath: string): void {
   mkdirSync(dirname(filePath), { recursive: true });
-}
-
-function appendLogEntry(existing: string, line: string, date: string): string {
-  const entry = `* ${line}`;
-  const dateHeader = `## ${date}`;
-
-  if (!existing.trim()) {
-    return `${LOG_HEADER}\n\n${dateHeader}\n${entry}\n`;
-  }
-
-  const lines = existing.replace(/\r\n/g, '\n').split('\n');
-  const dateIndex = lines.findIndex((value) => value.trim() === dateHeader);
-  if (dateIndex === -1) {
-    const trimmed = existing.trimEnd();
-    return `${trimmed}\n\n${dateHeader}\n${entry}\n`;
-  }
-
-  let insertAt = dateIndex + 1;
-  while (insertAt < lines.length && lines[insertAt]?.trim() === '') {
-    insertAt += 1;
-  }
-  while (insertAt < lines.length && lines[insertAt]?.startsWith('* ')) {
-    insertAt += 1;
-  }
-
-  lines.splice(insertAt, 0, entry);
-  return `${lines.join('\n').trimEnd()}\n`;
 }
 
 export class FsKnowledgeStore implements KnowledgeStore {
@@ -81,7 +65,7 @@ export class FsKnowledgeStore implements KnowledgeStore {
   async writePage(relativePath: string, doc: OKFDocument): Promise<void> {
     const absolute = resolveVaultPath(this.vaultRoot, relativePath);
     ensureParentDir(absolute);
-    writeFileSync(absolute, serializeOKF(doc), 'utf8');
+    writeFileAtomic(absolute, serializeOKF(doc));
   }
 
   async deletePage(relativePath: string): Promise<void> {
@@ -127,7 +111,7 @@ export class FsKnowledgeStore implements KnowledgeStore {
     const absolute = resolveVaultPath(this.vaultRoot, relative);
     ensureParentDir(absolute);
     const body = content.endsWith('\n') ? content : `${content}\n`;
-    writeFileSync(absolute, body, 'utf8');
+    writeFileAtomic(absolute, body);
   }
 
   async readLog(): Promise<string> {
@@ -139,10 +123,44 @@ export class FsKnowledgeStore implements KnowledgeStore {
 
   async appendLog(line: string, date?: string): Promise<void> {
     const logDate = date ?? new Date().toISOString().slice(0, 10);
-    const existing = await this.readLog();
-    const updated = appendLogEntry(existing, line, logDate);
     const absolute = resolveVaultPath(this.vaultRoot, LOG_FILE);
     ensureParentDir(absolute);
-    writeFileSync(absolute, updated, 'utf8');
+
+    const dateHeader = `## ${logDate}`;
+    let needsDateHeader = true;
+    let needsLogHeader = false;
+
+    try {
+      const stats = statSync(absolute);
+      const readSize = Math.min(stats.size, LOG_TAIL_READ_SIZE);
+      const fd = openSync(absolute, 'r');
+      let tail = '';
+      try {
+        const buffer = Buffer.alloc(readSize);
+        readSync(fd, buffer, 0, readSize, stats.size - readSize);
+        tail = buffer.toString('utf8');
+      } finally {
+        closeSync(fd);
+      }
+      needsDateHeader = !tail.split(/\r?\n/).some((value) => value.trim() === dateHeader);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+        needsDateHeader = true;
+        needsLogHeader = true;
+      } else {
+        throw error;
+      }
+    }
+
+    const parts: string[] = [];
+    if (needsLogHeader) {
+      parts.push(`${LOG_HEADER}\n\n`);
+    }
+    if (needsDateHeader) {
+      parts.push(`${dateHeader}\n`);
+    }
+    parts.push(`* ${line}\n`);
+
+    appendFileAtomic(absolute, parts.join(''));
   }
 }

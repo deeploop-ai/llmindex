@@ -12,6 +12,10 @@ export {
 export { regenerateIndexes } from './okf/index-builder.js';
 export { FsKnowledgeStore } from './adapters/fs-store.js';
 export {
+  appendFileAtomic,
+  writeFileAtomic,
+} from './adapters/atomic-fs.js';
+export {
   createDraftBranchName,
   SimpleGitAdapter,
 } from './adapters/simple-git.js';

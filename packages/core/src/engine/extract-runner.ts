@@ -1,10 +1,11 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { loadVaultConfig } from '../config/vault-config.js';
 import { MossbaseError } from '../errors.js';
 import { buildSkillCatalog } from '../skills/catalog.js';
 import { discoverSkills } from '../skills/discovery.js';
 import { registerExtractProvenance } from '../provenance/manifest.js';
+import { writeFileAtomic } from '../adapters/atomic-fs.js';
 import {
   maybeArchiveOriginal,
   mergeArchiveIntoMeta,
@@ -108,7 +109,7 @@ function writeExtractMeta(
   meta: ExtractMeta,
 ): void {
   mkdirSync(dirname(metaPath), { recursive: true });
-  writeFileSync(metaPath, `${JSON.stringify(meta, null, 2)}\n`, 'utf8');
+  writeFileAtomic(metaPath, `${JSON.stringify(meta, null, 2)}\n`);
 }
 
 function canFallback(extractKind: string): boolean {

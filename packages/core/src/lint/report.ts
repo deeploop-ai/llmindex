@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs';
+import { writeFileAtomic } from '../adapters/atomic-fs.js';
 import type { LintIssue, ProvenanceCoverage } from './checks.js';
 import { computeHealthScore, summarizeLintIssues } from './score.js';
 export interface LintReport {
@@ -37,5 +37,5 @@ export function buildLintReport(input: {
 }
 
 export function writeLintReport(path: string, report: LintReport): void {
-  writeFileSync(path, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
+  writeFileAtomic(path, `${JSON.stringify(report, null, 2)}\n`);
 }

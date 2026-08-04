@@ -1,6 +1,7 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
+import { writeFileAtomic } from '../adapters/atomic-fs.js';
 import { sourceManifestId } from './hash.js';
 import type { ExtractMeta } from '../skills/types.js';
 
@@ -47,7 +48,7 @@ export function saveSourceManifest(
 ): void {
   const path = manifestPath(vaultRoot);
   mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, stringifyYaml(manifest), 'utf8');
+  writeFileAtomic(path, stringifyYaml(manifest));
 }
 
 export function upsertSourceManifestEntry(
