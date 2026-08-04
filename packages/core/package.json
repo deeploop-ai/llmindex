@@ -1,6 +1,6 @@
 {
   "name": "@mossbase/core",
-  "version": "0.0.15",
+  "version": "0.0.16",
   "description": "OKF document model, agent engine, tools, and policies for Mossbase.",
   "license": "Apache-2.0",
   "repository": {
