@@ -3,11 +3,17 @@ import { sourceManifestId } from '../provenance/hash.js';
 import { tryHashLocalSource } from '../skills/source-identity.js';
 import { MossbaseError } from '../errors.js';
 import { withVaultLock } from '../adapters/vault-lock.js';
+import type { SourceAdapter } from '../adapters/types.js';
 import { runInMutation } from './mutation.js';
 import { buildSystemPrompt, createPromptContext } from './context.js';
 import { resolveIngestSource } from './extract-runner.js';
 import { INGEST_TOOL_NAMES, pickTools } from './pick-tools.js';
 import { runAgentLoop } from './orchestrator.js';
+import {
+  assertNoInjection,
+  withHardening,
+  wrapUserContent,
+} from './prompt-safety.js';
 import {
   createRunnerSetup,
   createSourceForIngest,
@@ -20,9 +26,20 @@ import type { IngestRunOptions, IngestRunResult, ValidateRunResult } from './typ
 import { runValidate } from './validate-runner.js';
 import { runTuningPass } from './tuning-runner.js';
 
+async function readAllSourceText(source: SourceAdapter): Promise<string> {
+  const items = await source.listItems();
+  const parts: string[] = [];
+  for (const item of items) {
+    const content = await source.readItem(item.id);
+    parts.push(content.text);
+  }
+  return parts.join('\n\n');
+}
+
 function buildIngestPrompt(
   source: string,
   kind: string,
+  wrappedSource: string,
   emphasis?: string,
 ): string {
   const lines = [
@@ -30,10 +47,15 @@ function buildIngestPrompt(
     '',
     `Source URI: ${source}`,
     `Source kind: ${kind}`,
+  ];
+  if (wrappedSource) {
+    lines.push('', 'Source content:', wrappedSource);
+  }
+  lines.push(
     '',
     'Read the source, analyze the knowledge base, update affected pages, create new pages as needed,',
     'refresh indexes, append to the activity log, and commit when complete.',
-  ];
+  );
   if (emphasis) {
     lines.push('', `User emphasis: ${emphasis}`);
   }
@@ -131,6 +153,15 @@ async function runIngestUnlocked(
   }
 
   const source = createSourceForIngest(resolved.source, resolved.kind);
+  // Only preload local file sources into the prompt; web sources are fetched by
+  // the agent via read_source/fetch_url tools to avoid an extra network round
+  // trip and to respect extraction caching.
+  const sourceText =
+    source.kind === 'file' ? await readAllSourceText(source) : '';
+  const wrappedSource = sourceText
+    ? wrapUserContent(sourceText, 'user_document')
+    : '';
+  const injectionHardening = sourceText ? assertNoInjection(sourceText) : '';
 
   const useDraft = !opts.noDraft;
   const setup = createRunnerSetup({
@@ -155,13 +186,16 @@ async function runIngestUnlocked(
   }
 
   const promptCtx = createPromptContext(opts.vaultRoot, setup.config);
-  const system = buildSystemPrompt({
-    ...promptCtx,
-    prompt: 'ingest',
-    extra: {
-      quality_overlay: qualityOverlay || '_No session overlay._',
-    },
-  });
+  const system = withHardening(
+    buildSystemPrompt({
+      ...promptCtx,
+      prompt: 'ingest',
+      extra: {
+        quality_overlay: qualityOverlay || '_No session overlay._',
+      },
+    }),
+    injectionHardening,
+  );
 
   const tools = pickTools(setup.tools, INGEST_TOOL_NAMES);
   const model = resolveRunnerModel(setup.config, 'default', opts.model);
@@ -169,7 +203,12 @@ async function runIngestUnlocked(
   const agentResult = await runAgentLoop({
     model,
     system,
-    prompt: buildIngestPrompt(resolved.source, resolvedKind, opts.emphasis),
+    prompt: buildIngestPrompt(
+      resolved.source,
+      resolvedKind,
+      wrappedSource,
+      opts.emphasis,
+    ),
     tools,
     maxSteps: setup.config.agent.max_steps,
     temperature: setup.config.agent.temperature,

@@ -8,6 +8,11 @@ import {
 import { pickTools, QUERY_SAVE_TOOL_NAMES, QUERY_TOOL_NAMES } from './pick-tools.js';
 import { runAgentLoop } from './orchestrator.js';
 import {
+  assertNoInjection,
+  withHardening,
+  wrapUserContent,
+} from './prompt-safety.js';
+import {
   createRunnerSetup,
   resolveRunnerModel,
   vaultExists,
@@ -38,12 +43,18 @@ export async function runQuery(opts: QueryRunOptions): Promise<QueryRunResult> {
     extra.format_instructions = QUERY_COMPARISON_INSTRUCTIONS;
   }
 
+  const wrappedQuestion = wrapUserContent(opts.question, 'user_document');
+  const injectionHardening = assertNoInjection(opts.question);
+
   const promptCtx = createPromptContext(opts.vaultRoot, setup.config);
-  const system = buildSystemPrompt({
-    ...promptCtx,
-    prompt: 'query',
-    extra,
-  });
+  const system = withHardening(
+    buildSystemPrompt({
+      ...promptCtx,
+      prompt: 'query',
+      extra,
+    }),
+    injectionHardening,
+  );
 
   const toolNames = opts.save ? QUERY_SAVE_TOOL_NAMES : QUERY_TOOL_NAMES;
   const tools = pickTools(setup.tools, toolNames);
@@ -52,7 +63,7 @@ export async function runQuery(opts: QueryRunOptions): Promise<QueryRunResult> {
   const agentResult = await runAgentLoop({
     model,
     system,
-    prompt: opts.question,
+    prompt: wrappedQuestion,
     tools,
     maxSteps: setup.config.agent.max_steps,
     temperature: setup.config.agent.temperature,

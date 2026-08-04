@@ -10,6 +10,11 @@ import {
 import { buildSystemPrompt, createPromptContext } from './context.js';
 import { runAgentLoop } from './orchestrator.js';
 import {
+  assertNoInjection,
+  withHardening,
+  wrapUserContent,
+} from './prompt-safety.js';
+import {
   createRunnerSetup,
   createSourceForIngest,
   inferSourceKind,
@@ -48,6 +53,7 @@ function buildValidatePrompt(opts: {
   sourceUri: string;
   originalSource: string;
   extracted: boolean;
+  wrappedSource: string;
 }): string {
   return [
     'Validate whether the following source is suitable for knowledge-base ingestion.',
@@ -57,6 +63,9 @@ function buildValidatePrompt(opts: {
       ? `Original URI: ${opts.originalSource}`
       : '',
     `Already extracted: ${opts.extracted ? 'yes' : 'no'}`,
+    '',
+    'Source content:',
+    opts.wrappedSource,
     '',
     'Read the source, then call report_validation with your verdict.',
   ]
@@ -104,17 +113,23 @@ export async function runValidate(
   const reportState: ValidationReportState = {};
   const tools = createValidateToolRegistry(setup.ctx, reportState);
 
+  const wrappedSource = wrapUserContent(text, 'user_document');
+  const injectionHardening = assertNoInjection(text);
+
   const promptCtx = createPromptContext(opts.vaultRoot, setup.config);
-  const system = buildSystemPrompt({
-    ...promptCtx,
-    prompt: 'validate',
-    extra: {
-      source_uri: opts.source,
-      source_kind: sourceKind,
-      extracted: opts.extracted ? 'yes' : 'no',
-      heuristic_notes: '_No automated blocking issues detected._',
-    },
-  });
+  const system = withHardening(
+    buildSystemPrompt({
+      ...promptCtx,
+      prompt: 'validate',
+      extra: {
+        source_uri: opts.source,
+        source_kind: sourceKind,
+        extracted: opts.extracted ? 'yes' : 'no',
+        heuristic_notes: '_No automated blocking issues detected._',
+      },
+    }),
+    injectionHardening,
+  );
 
   const model = resolveRunnerModel(setup.config, 'flash', opts.model);
 
@@ -125,6 +140,7 @@ export async function runValidate(
       sourceUri: opts.source,
       originalSource: opts.originalSource ?? opts.source,
       extracted: opts.extracted ?? false,
+      wrappedSource,
     }),
     tools,
     maxSteps: VALIDATE_MAX_STEPS,

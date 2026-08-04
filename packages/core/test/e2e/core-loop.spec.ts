@@ -9,6 +9,7 @@ import { runQuery } from '../../src/engine/query-runner.js';
 import { runLintDeterministic } from '../../src/engine/lint-runner.js';
 import { searchKb } from '../../src/tools/search-kb.js';
 import { sourceManifestId } from '../../src/provenance/hash.js';
+import { tryHashLocalSource } from '../../src/skills/source-identity.js';
 import {
   approveDraftBranch,
   createMockGenerateTextFromSteps,
@@ -94,7 +95,17 @@ describe('E2E core loop @e2e', () => {
     const vaultRoot = createVault();
     await initVaultGit(vaultRoot);
     const sourceUri = 'https://example.com/data-architecture';
-    const sourceId = sourceManifestId(sourceUri);
+    const sourceFilePath = join(vaultRoot, 'data-architecture.md');
+    writeFileSync(
+      sourceFilePath,
+      [
+        '# Data Architecture',
+        '',
+        'A data pipeline moves data from source systems through transformation stages into serving layers.',
+      ].join('\n'),
+    );
+    const rawContentHash = tryHashLocalSource(sourceFilePath, vaultRoot);
+    const sourceId = sourceManifestId(sourceFilePath, rawContentHash);
 
     mockedGenerateText.mockImplementation(
       createMockGenerateTextFromSteps([
@@ -142,8 +153,8 @@ describe('E2E core loop @e2e', () => {
 
     const ingestResult = await runIngest({
       vaultRoot,
-      source: sourceUri,
-      kind: 'web',
+      source: sourceFilePath,
+      kind: 'file',
       extract: false,
       skipValidate: true,
       skipTuning: true,

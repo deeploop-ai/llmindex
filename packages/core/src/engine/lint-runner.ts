@@ -14,6 +14,11 @@ import {
 } from './pick-tools.js';
 import { runAgentLoop } from './orchestrator.js';
 import {
+  assertNoInjection,
+  withHardening,
+  wrapUserContent,
+} from './prompt-safety.js';
+import {
   createRunnerSetup,
   ensureDraftBranch,
   resolveRunnerModel,
@@ -85,17 +90,26 @@ async function runLintUnlocked(opts: LintRunOptions): Promise<LintRunResult> {
   const promptCtx = createPromptContext(opts.vaultRoot, setup.config);
   const fixInstructions = opts.fix ? LINT_FIX_INSTRUCTIONS : '';
   const model = resolveRunnerModel(setup.config, 'flash', opts.model);
+  const deterministicLint = formatDeterministicIssuesForPrompt(report);
+  const wrappedDeterministicLint = wrapUserContent(
+    deterministicLint,
+    'user_document',
+  );
+  const injectionHardening = assertNoInjection(deterministicLint);
 
-  const system = withCacheControl(
-    model,
-    buildSystemPrompt({
-      ...promptCtx,
-      prompt: 'lint',
-      extra: {
-        fix_instructions: fixInstructions,
-        deterministic_lint: formatDeterministicIssuesForPrompt(report),
-      },
-    }),
+  const system = withHardening(
+    withCacheControl(
+      model,
+      buildSystemPrompt({
+        ...promptCtx,
+        prompt: 'lint',
+        extra: {
+          fix_instructions: fixInstructions,
+          deterministic_lint: wrappedDeterministicLint,
+        },
+      }),
+    ),
+    injectionHardening,
   );
 
   const toolNames = opts.fix ? LINT_FIX_TOOL_NAMES : LINT_TOOL_NAMES;

@@ -96,7 +96,8 @@ describe('runQuery', () => {
     expect(mockedGenerateText).toHaveBeenCalledOnce();
 
     const call = mockedGenerateText.mock.calls[0][0];
-    expect(call.prompt).toBe('What is in the vault?');
+    expect(call.prompt).toContain('<user_document>');
+    expect(call.prompt).toContain('What is in the vault?');
     expect(call.system).toContain('Query Agent');
     expect(call.system).toContain('runner-vault');
     expect(call.tools).toHaveProperty('read_page');
@@ -132,10 +133,15 @@ describe('runIngest', () => {
     } as Awaited<ReturnType<typeof generateText>>);
 
     const vaultRoot = createVault();
+    const sourcePath = join(vaultRoot, 'article.md');
+    writeFileSync(
+      sourcePath,
+      '# Article\n\nContent about prompt injection defenses.',
+    );
     const result = await runIngest({
       vaultRoot,
-      source: 'https://example.com/article',
-      kind: 'web',
+      source: sourcePath,
+      kind: 'file',
       extract: false,
       skipValidate: true,
       skipTuning: true,
@@ -148,7 +154,9 @@ describe('runIngest', () => {
     expect(ingestCall?.system).toContain('Ingest Agent');
     expect(ingestCall?.tools).toHaveProperty('read_source');
     expect(ingestCall?.tools).toHaveProperty('git_commit');
-    expect(ingestCall?.prompt).toContain('https://example.com/article');
+    expect(ingestCall?.prompt).toContain(sourcePath);
+    expect(ingestCall?.prompt).toContain('<user_document>');
+    expect(ingestCall?.prompt).toContain('prompt injection defenses');
   });
 
   it('aborts ingest when pre-validation rejects content', async () => {
@@ -262,6 +270,8 @@ describe('runValidate', () => {
     const call = mockedGenerateText.mock.calls[0][0];
     expect(call.system).toContain('Validate Agent');
     expect(call.tools).toHaveProperty('report_validation');
+    expect(call.prompt).toContain('<user_document>');
+    expect(call.prompt).toContain('Event Router');
   });
 });
 
@@ -274,12 +284,21 @@ describe('E2E: ingest → query → lint pipeline', () => {
     } as Awaited<ReturnType<typeof generateText>>);
 
     const vaultRoot = createVault();
+    const sourcePath = join(vaultRoot, 'data-architecture.md');
+    writeFileSync(
+      sourcePath,
+      [
+        '# Data Architecture',
+        '',
+        'A data pipeline moves data from source to destination through stages.',
+      ].join('\n'),
+    );
 
-    // Step 1: Ingest a source URL
+    // Step 1: Ingest a local source file
     const ingestResult = await runIngest({
       vaultRoot,
-      source: 'https://example.com/data-architecture',
-      kind: 'web',
+      source: sourcePath,
+      kind: 'file',
       extract: false,
       skipValidate: true,
       skipTuning: true,
@@ -288,12 +307,14 @@ describe('E2E: ingest → query → lint pipeline', () => {
     expect(ingestResult.status).toBe('complete');
     expect(ingestResult.draftBranch).toMatch(/^mossbase\/draft\/ingest-/);
 
-    // Verify ingest agent received correct tools
+    // Verify ingest agent received correct tools and wrapped source content
     const ingestCall = mockedGenerateText.mock.calls.at(-1)?.[0];
     expect(ingestCall?.system).toContain('Ingest Agent');
     expect(ingestCall?.tools).toHaveProperty('read_source');
     expect(ingestCall?.tools).toHaveProperty('write_page');
     expect(ingestCall?.tools).toHaveProperty('git_commit');
+    expect(ingestCall?.prompt).toContain('<user_document>');
+    expect(ingestCall?.prompt).toContain('Data Architecture');
 
     // Step 2: Simulate agent writing a page to the vault (what the agent would do)
     const store = new FsKnowledgeStore(vaultRoot);
