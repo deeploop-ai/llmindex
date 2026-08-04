@@ -98,6 +98,9 @@ importers:
       '@mossbase/mcp-server':
         specifier: workspace:^
         version: link:../../packages/mcp
+      '@mossbase/web':
+        specifier: workspace:^
+        version: link:../../packages/web
       citty:
         specifier: ^0.2.2
         version: 0.2.2

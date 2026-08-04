@@ -23,7 +23,7 @@ export default [
           depConstraints: [
             {
               sourceTag: 'scope:cli',
-              onlyDependOnLibsWithTags: ['scope:core', 'scope:mcp'],
+              onlyDependOnLibsWithTags: ['scope:core', 'scope:mcp', 'scope:web'],
             },
             {
               sourceTag: 'scope:mcp',

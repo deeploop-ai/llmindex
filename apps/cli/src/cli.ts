@@ -9,6 +9,7 @@ import { statusCommand } from './commands/status.js';
 import { graphCommand } from './commands/graph.js';
 import { mcpCommand } from './commands/mcp.js';
 import { serveCommand } from './commands/serve.js';
+import { webCommand } from './commands/web.js';
 import { extractCommand } from './commands/extract.js';
 import { skillCommand } from './commands/skill.js';
 import { migrateCommand } from './commands/migrate.js';
@@ -46,6 +47,7 @@ export function shouldLaunchShell(rawArgs: string[]): boolean {
     'view',
     'mcp',
     'serve',
+    'web',
     'extract',
     'skill',
     'migrate',
@@ -86,6 +88,7 @@ export const mainCommand = defineCommand({
     graph: graphCommand,
     view: graphCommand,
     serve: serveCommand,
+    web: webCommand,
     mcp: mcpCommand,
     extract: extractCommand,
     skill: skillCommand,

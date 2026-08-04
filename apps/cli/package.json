@@ -34,6 +34,7 @@
   "dependencies": {
     "@mossbase/core": "workspace:*",
     "@mossbase/mcp-server": "workspace:^",
+    "@mossbase/web": "workspace:^",
     "citty": "^0.2.2",
     "consola": "^3.4.2",
     "ink": "^7.1.0",

@@ -205,6 +205,26 @@ Start the MCP server on stdio. Exposes all core tools plus `run_ingest`, `run_qu
 
 ---
 
+### `mossbase web [--port 4100] [-C vault] [--no-open]`
+
+Start the read-only web UI for browsing the vault: pages, link graph, and lint reports.
+
+| Flag | Default | Description |
+|------|---------|-------------|
+| `--port` / `-p` | `4100` | Port to listen on |
+| `--vault` / `-C` | auto | Vault root |
+| `--no-open` | false | Do not open the browser automatically |
+
+```bash
+mossbase web
+mossbase web --port 8080 --vault ./my-knowledge
+mossbase web --no-open
+```
+
+Runs on `127.0.0.1` by default. Use `Ctrl+C` to stop.
+
+---
+
 ## Exit codes
 
 | Code | Meaning |

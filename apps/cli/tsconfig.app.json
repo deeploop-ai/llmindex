@@ -17,6 +17,9 @@
   ],
   "references": [
     {
+      "path": "../../packages/web/tsconfig.lib.json"
+    },
+    {
       "path": "../../packages/mcp/tsconfig.lib.json"
     },
     {
