@@ -43,6 +43,7 @@
     "fast-glob": "^3.3.3",
     "linkedom": "^0.18.12",
     "pdf-parse": "^1.1.1",
+    "proper-lockfile": "^4.1.2",
     "simple-git": "^3.36.0",
     "turndown": "^7.2.4",
     "yaml": "^2.9.0",
@@ -50,6 +51,7 @@
   },
   "devDependencies": {
     "@types/pdf-parse": "^1.1.5",
+    "@types/proper-lockfile": "^4.1.4",
     "@types/turndown": "^5.0.6",
     "vite": "^8.0.0"
   },

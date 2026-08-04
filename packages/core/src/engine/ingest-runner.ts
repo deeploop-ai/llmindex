@@ -2,6 +2,7 @@ import { registerIngestProvenance } from '../provenance/manifest.js';
 import { sourceManifestId } from '../provenance/hash.js';
 import { tryHashLocalSource } from '../skills/source-identity.js';
 import { MossbaseError } from '../errors.js';
+import { withVaultLock } from '../adapters/vault-lock.js';
 import { buildSystemPrompt, createPromptContext } from './context.js';
 import { resolveIngestSource } from './extract-runner.js';
 import { INGEST_TOOL_NAMES, pickTools } from './pick-tools.js';
@@ -51,6 +52,14 @@ function formatValidationFailure(validation: ValidateRunResult): string {
 }
 
 export async function runIngest(
+  opts: IngestRunOptions,
+): Promise<IngestRunResult> {
+  return withVaultLock(opts.vaultRoot, 'write', () =>
+    runIngestUnlocked(opts),
+  );
+}
+
+async function runIngestUnlocked(
   opts: IngestRunOptions,
 ): Promise<IngestRunResult> {
   if (!vaultExists(opts.vaultRoot)) {

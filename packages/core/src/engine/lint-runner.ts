@@ -1,4 +1,5 @@
 import { MossbaseError } from '../errors.js';
+import { withVaultLock } from '../adapters/vault-lock.js';
 import {
   buildSystemPrompt,
   createPromptContext,
@@ -43,6 +44,15 @@ function formatDeterministicIssuesForPrompt(
 }
 
 export async function runLint(opts: LintRunOptions): Promise<LintRunResult> {
+  if (opts.fix) {
+    return withVaultLock(opts.vaultRoot, 'write', () =>
+      runLintUnlocked(opts),
+    );
+  }
+  return runLintUnlocked(opts);
+}
+
+async function runLintUnlocked(opts: LintRunOptions): Promise<LintRunResult> {
   if (!vaultExists(opts.vaultRoot)) {
     throw new MossbaseError(
       'VAULT_NOT_FOUND',

@@ -12,6 +12,7 @@ import {
   runLintSchema,
   runQuery,
   runQuerySchema,
+  tryAcquireVaultLock,
   type ToolName,
   type ToolRegistry,
 } from '@mossbase/core';
@@ -106,14 +107,15 @@ function createIngestRunOptions(
   };
 }
 
-function startAsyncIngest(
+async function startAsyncIngest(
   vaultRoot: string,
   args: z.infer<typeof runIngestSchema>,
-): {
+): Promise<{
   jobId: string;
   status: 'pending';
   message: string;
-} {
+}> {
+  const release = await tryAcquireVaultLock(vaultRoot);
   const job = createMcpIngestJob(vaultRoot, args);
   markMcpJobRunning(vaultRoot);
   void (async () => {
@@ -128,6 +130,7 @@ function startAsyncIngest(
       });
     } finally {
       markMcpJobFinished(vaultRoot);
+      await release();
     }
   })();
 
@@ -294,8 +297,7 @@ export function createMossbaseMcpServer(
           return startAsyncIngest(vaultRoot, args);
         }
         return runIngest(createIngestRunOptions(vaultRoot, args));
-      },
-      runIngestStatus: async (args) => {
+      },      runIngestStatus: async (args) => {
         const job = readMcpJob(vaultRoot, args.jobId);
         if (!job) {
           return {

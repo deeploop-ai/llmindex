@@ -2,6 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { stringify as stringifyYaml } from 'yaml';
 import { FsKnowledgeStore } from '../adapters/fs-store.js';
+import { withVaultLock } from '../adapters/vault-lock.js';
 import { loadVaultConfig } from '../config/vault-config.js';
 import { parsePoliciesConfig } from '../policies/config.js';
 import { regenerateIndexes } from '../okf/index-builder.js';
@@ -88,6 +89,14 @@ async function fixCitationsFromResource(
 }
 
 export async function runMigrate(opts: MigrateOptions): Promise<MigrateReport> {
+  return withVaultLock(opts.vaultRoot, 'write', () =>
+    runMigrateUnlocked(opts),
+  );
+}
+
+async function runMigrateUnlocked(
+  opts: MigrateOptions,
+): Promise<MigrateReport> {
   if (!existsSync(join(opts.vaultRoot, '.mossbase', 'config.yaml'))) {
     throw new MossbaseError(
       'VAULT_NOT_FOUND',

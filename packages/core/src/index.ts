@@ -16,6 +16,12 @@ export {
   writeFileAtomic,
 } from './adapters/atomic-fs.js';
 export {
+  isVaultLocked,
+  tryAcquireVaultLock,
+  withVaultLock,
+} from './adapters/vault-lock.js';
+export type { VaultLockMode } from './adapters/vault-lock.js';
+export {
   createDraftBranchName,
   SimpleGitAdapter,
 } from './adapters/simple-git.js';

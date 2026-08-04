@@ -6,6 +6,7 @@ import { buildSkillCatalog } from '../skills/catalog.js';
 import { discoverSkills } from '../skills/discovery.js';
 import { registerExtractProvenance } from '../provenance/manifest.js';
 import { writeFileAtomic } from '../adapters/atomic-fs.js';
+import { withVaultLock } from '../adapters/vault-lock.js';
 import {
   maybeArchiveOriginal,
   mergeArchiveIntoMeta,
@@ -262,6 +263,14 @@ function emitExtractQualityWarnings(
 }
 
 export async function runExtract(
+  opts: ExtractRunOptions,
+): Promise<ExtractRunResult> {
+  return withVaultLock(opts.vaultRoot, 'write', () =>
+    runExtractUnlocked(opts),
+  );
+}
+
+async function runExtractUnlocked(
   opts: ExtractRunOptions,
 ): Promise<ExtractRunResult> {
   if (!vaultExists(opts.vaultRoot)) {

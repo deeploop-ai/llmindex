@@ -11,7 +11,8 @@ export type ErrorCode =
   | 'AGENT_INCOMPLETE'
   | 'AGENT_ERROR'
   | 'EXTRACT_ERROR'
-  | 'SKILL_ERROR';
+  | 'SKILL_ERROR'
+  | 'VAULT_BUSY';
 
 export class MossbaseError extends Error {
   constructor(
