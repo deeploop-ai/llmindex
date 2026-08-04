@@ -27,9 +27,32 @@ export interface ProvenanceCoverage {
 
 const CITATIONS_HEADING = /^#\s+Citations\s*$/m;
 
+const LINK_PATTERN = /\[[^\]]+\]\(([^)]+)\)/g;
+
 function isReservedPage(path: string): boolean {
   const base = path.split('/').pop() ?? path;
   return base === 'index.md' || base === 'log.md';
+}
+
+/**
+ * Resolve one raw link target to its candidate vault-relative paths. Both the
+ * canonical resolveLink form and the file-relative fallback (bare `foo.md`
+ * meaning same-directory) are returned, matching writer-side resolution.
+ */
+function extractLinkCandidates(page: string, rawTarget: string): string[] {
+  const candidates: string[] = [];
+  try {
+    candidates.push(resolveLink(page, rawTarget));
+  } catch {
+    // Malformed link target; skip.
+  }
+  if (!rawTarget.startsWith('/')) {
+    const fileRelative = rawTarget.split('#')[0]?.split('?')[0] ?? '';
+    candidates.push(
+      posix.normalize(posix.join(dirname(page.replace(/\\/g, '/')), fileRelative)),
+    );
+  }
+  return candidates;
 }
 
 export async function runDeterministicLint(
@@ -39,6 +62,8 @@ export async function runDeterministicLint(
   const contentPages = pages.filter((page) => !isReservedPage(page));
   const issues: LintIssue[] = [];
   const inboundLinks = new Map<string, number>();
+  const existingPages = new Set(pages);
+  const danglingLinks: Array<{ page: string; target: string }> = [];
   let withSources = 0;
   let withVerifiedAt = 0;
 
@@ -96,29 +121,22 @@ export async function runDeterministicLint(
       }
     }
 
-    const linkPattern = /\[[^\]]+\]\(([^)]+)\)/g;
     let match: RegExpExecArray | null;
-    while ((match = linkPattern.exec(body)) !== null) {
+    while ((match = LINK_PATTERN.exec(body)) !== null) {
       const rawTarget = match[1];
       if (!rawTarget.trim() || rawTarget.startsWith('http')) {
         continue;
       }
-      const candidates = new Set<string>();
-      try {
-        candidates.add(resolveLink(page, rawTarget));
-      } catch {
-        // Malformed link target; skip.
+      const candidates = extractLinkCandidates(page, rawTarget);
+      const mdCandidates = candidates.filter((target) => target.endsWith('.md'));
+      for (const target of mdCandidates) {
+        inboundLinks.set(target, (inboundLinks.get(target) ?? 0) + 1);
       }
-      if (!rawTarget.startsWith('/')) {
-        const fileRelative = rawTarget.split('#')[0]?.split('?')[0] ?? '';
-        candidates.add(
-          posix.normalize(posix.join(dirname(page.replace(/\\/g, '/')), fileRelative)),
-        );
-      }
-      for (const candidate of candidates) {
-        if (candidate.endsWith('.md')) {
-          inboundLinks.set(candidate, (inboundLinks.get(candidate) ?? 0) + 1);
-        }
+      if (
+        mdCandidates.length > 0 &&
+        !mdCandidates.some((target) => existingPages.has(target))
+      ) {
+        danglingLinks.push({ page, target: mdCandidates[0]! });
       }
     }
   }
@@ -133,6 +151,21 @@ export async function runDeterministicLint(
         message: 'No inbound markdown links from other pages',
       });
     }
+  }
+
+  const danglingSeen = new Set<string>();
+  for (const { page, target } of danglingLinks) {
+    const key = `${page}->${target}`;
+    if (danglingSeen.has(key)) {
+      continue;
+    }
+    danglingSeen.add(key);
+    issues.push({
+      severity: 'warning',
+      code: 'DANGLING_LINK',
+      path: page,
+      message: `Link target does not exist in vault: ${target}`,
+    });
   }
 
   for (const page of contentPages) {

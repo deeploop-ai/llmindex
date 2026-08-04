@@ -83,7 +83,7 @@
           },
           "code": {
             "type": "string",
-            "description": "Machine-readable issue code (e.g. ORPHAN_PAGE, MISSING_SOURCES, STALE_VERIFIED_AT)."
+            "description": "Machine-readable issue code (e.g. ORPHAN_PAGE, DANGLING_LINK, MISSING_SOURCES, STALE_VERIFIED_AT)."
           },
           "path": {
             "type": "string",

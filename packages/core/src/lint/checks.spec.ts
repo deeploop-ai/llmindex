@@ -175,4 +175,59 @@ describe('runDeterministicLint', () => {
       expect.arrayContaining(['topics/same-dir.md', 'sub/nested.md']),
     );
   });
+
+  it('flags a link to a missing page as dangling', async () => {
+    const store = createVault();
+    await store.writePage(
+      'topics/from.md',
+      validPage('From', 'From page.', 'Link to [ghost](ghost.md).'),
+    );
+
+    const result = await runDeterministicLint(store);
+    const dangling = result.issues.filter((issue) => issue.code === 'DANGLING_LINK');
+    expect(dangling).toHaveLength(1);
+    expect(dangling[0]).toMatchObject({
+      severity: 'warning',
+      path: 'topics/from.md',
+    });
+    expect(dangling[0]!.message).toContain('ghost.md');
+  });
+
+  it('resolves relative links before reporting dangling targets', async () => {
+    const store = createVault();
+    mkdirSync(join(store.vaultRoot, 'sub'), { recursive: true });
+    await store.writePage(
+      'sub/from.md',
+      validPage('From', 'From page.', 'Link to [ghost](../topics/ghost.md).'),
+    );
+    await store.writePage(
+      'topics/other.md',
+      validPage('Other', 'Other page.', 'Link to [ghost](ghost.md).'),
+    );
+
+    const result = await runDeterministicLint(store);
+    const dangling = result.issues.filter((issue) => issue.code === 'DANGLING_LINK');
+    expect(dangling.map((issue) => issue.path)).toEqual(
+      expect.arrayContaining(['sub/from.md', 'topics/other.md']),
+    );
+  });
+
+  it('does not report existing, http, or non-markdown links as dangling', async () => {
+    const store = createVault();
+    await store.writePage(
+      'topics/from.md',
+      validPage(
+        'From',
+        'From page.',
+        [
+          'Links: [ok](target.md), [web](https://example.com), [img](../assets/pic.png).',
+        ].join('\n'),
+      ),
+    );
+    await store.writePage('topics/target.md', validPage('Target', 'Target page.'));
+
+    const result = await runDeterministicLint(store);
+    const dangling = result.issues.filter((issue) => issue.code === 'DANGLING_LINK');
+    expect(dangling).toHaveLength(0);
+  });
 });
