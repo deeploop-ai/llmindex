@@ -3,10 +3,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createVaultData } from './data.js';
-import { createRouter } from './routes.js';
+import { createRouter, type WebResponse } from './routes.js';
 
 let root: string;
-let router: (method: string, rawUrl: string) => Promise<{ status: number; contentType: string; body: string }>;
+let router: (method: string, rawUrl: string) => Promise<WebResponse>;
 
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), 'mossbase-web-routes-'));
