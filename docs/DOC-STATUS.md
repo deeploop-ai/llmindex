@@ -25,6 +25,10 @@
 | [cli-reference.md](cli-reference.md) | CLI 参考 | ✅ **有效** | 已含 `--report` / lint-report schema 链接 |
 | [lint-report-schema.json](lint-report-schema.json) | lint-report JSON Schema | ✅ **有效** | M11.2.3 |
 | [okf-spec.md](okf-spec.md) | OKF 规范摘要 | ✅ **有效** | — |
+| [research/pageindex-analysis.md](research/pageindex-analysis.md) | PageIndex 源码分析 | 📝 **研究** | 外部项目借鉴（2026-08-04） |
+| [research/openkb-analysis.md](research/openkb-analysis.md) | OpenKB 源码分析 | 📝 **研究** | 外部项目借鉴（2026-08-04） |
+| [research/optimization-proposal.md](research/optimization-proposal.md) | 优化提案 | 📝 **提案** | v2 已源码核对；OPT-1~20；OPT-1/4 已实现待提交，建议 M11.5 落地 P0 |
+| [research/mossbase-vs-openkb.md](research/mossbase-vs-openkb.md) | OpenKB 超越路线图 | 📝 **战略** | 功能对比 + 四步走；信任/编译/检索三线代差 |
 
 ---
 
