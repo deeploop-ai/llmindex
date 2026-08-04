@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { loadVaultConfig } from '../config/vault-config.js';
 import { MossbaseError } from '../errors.js';
@@ -15,6 +15,7 @@ import {
 } from '../skills/archive-original.js';
 import {
   buildExtractCacheKey,
+  deleteExtractCache,
   isExtractCacheFresh,
   readExtractCache,
   writeExtractCache,
@@ -332,19 +333,32 @@ async function runExtractUnlocked(
     });
     const cached = readExtractCache(opts.vaultRoot, cacheKey);
     if (cached && isExtractCacheFresh(cached, sourceContentHash)) {
-      return {
-        status: 'complete',
-        source: opts.source,
-        outputPath: cached.output_path,
-        extractKind,
-        route,
-        meta: { ...cached.meta, cached: true },
-        cached: true,
-        text: `Cache hit for ${relativeMarkdown}`,
-        steps: [],
-        finishReason: 'stop',
-        totalSteps: 0,
-      };
+      // Self-heal: a cached output that fails the pre-ingest content checks
+      // (e.g. U+FFFD corruption from an older version) would otherwise abort
+      // every ingest of this source forever. Drop it and re-extract.
+      const heuristic = checkSourceContent(
+        readFileSync(cached.output_path, 'utf8'),
+      );
+      if (!heuristic.blocking) {
+        return {
+          status: 'complete',
+          source: opts.source,
+          outputPath: cached.output_path,
+          extractKind,
+          route,
+          meta: { ...cached.meta, cached: true },
+          cached: true,
+          text: `Cache hit for ${relativeMarkdown}`,
+          steps: [],
+          finishReason: 'stop',
+          totalSteps: 0,
+        };
+      }
+      opts.onWarning?.(
+        `Cached extraction failed content checks (${heuristic.issues[0]}); re-extracting.`,
+      );
+      deleteExtractCache(opts.vaultRoot, cacheKey);
+      rmSync(cached.output_path, { force: true });
     }
   }
 

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ExtractMeta, ExtractRoute } from './types.js';
 import type { SkillRecord } from './types.js';
@@ -69,6 +69,10 @@ export function readExtractCache(
   } catch {
     return undefined;
   }
+}
+
+export function deleteExtractCache(vaultRoot: string, cacheKey: string): void {
+  rmSync(cacheFilePath(vaultRoot, cacheKey), { force: true });
 }
 
 export function writeExtractCache(
