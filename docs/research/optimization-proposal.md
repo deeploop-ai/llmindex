@@ -56,7 +56,7 @@ mossbase 已领先或持平的方面（**不需要改**）：路径囚禁与 `..
 |---|------|---------|--------------|------|--------|
 | 1 | 原子写（tmp+rename+fsync） | OpenKB `locks.py:atomic_write_text` | ✅ 已实现（工作区未提交）：`atomic-fs.ts` + 8 文件迁移；剩 9 处裸写收尾 | 收尾 | P0 |
 | 2 | 进程级 vault 锁 | OpenKB `locks.py:kb_lock` | 仅 MCP 单进程内存计数器 | ❌ 缺失 | P0 |
-| 3 | Mutation journal + 崩溃恢复 | OpenKB `mutation.py` | 无；agent 每步立即落盘 | ❌ 缺失 | P0 |
+| 3 | Mutation journal + 崩溃恢复 | OpenKB `mutation.py` | ✅ 已实现（2026-08-04）：`engine/mutation.ts` + store 快照钩子 + 自动恢复 | ✅ 完成 | P0 |
 | 4 | rebuild 事务保护 | OpenKB `add_coordinator.py` | reset 删全部页面后逐个 ingest，失败不可回滚 | ❌ 高危 | P0 |
 | 5 | log.md 原子追加 | OpenKB 锁内 append | ✅ 已实现（工作区未提交）：尾部 4096B 扫描 + `appendFileAtomic` | 验收补跑 | P0 |
 | 6 | orphan 相对链接归一化 | OpenKB `find_broken_links` 归一化 target | 已知 bug：未用 `resolveLink`（`lint/checks.ts:97-104`，生产代码零消费） | 🐛 bug | P0 |
@@ -116,22 +116,19 @@ mossbase 已领先或持平的方面（**不需要改**）：路径囚禁与 `..
 
 **验收：** E2E：两个并发 `runIngest` 同一 vault，第二个排队或报 `VAULT_BUSY`；crash 后 stale 锁可被接管。
 
-### 3.3 Mutation journal + 崩溃恢复（OPT-3）
+### 3.3 Mutation journal + 崩溃恢复（OPT-3）—— ✅ 已实现（2026-08-04）
 
 **参考：** OpenKB `mutation.py:MutationSnapshot/_hardlink_or_copy/recover_pending_journals`（变更前 hardlink 快照 + active/committed/rolled_back journal）。
 
-**现状：** agent 每个工具调用立即落盘；中途 LLM 报错/进程崩溃留下半成品。git draft branch 是提交级隔离而非运行期事务，且 `git.enabled=false` 或 `noDraft` 时完全没有保护。`runRebuild` 最危险：reset 删全部页面后逐个 ingest，中途失败不可逆（`rebuild/runner.ts:57-164`、`rebuild/reset-wiki.ts:74-113`）。
+**实现（`packages/core/src/engine/mutation.ts`）：**
+- `runInMutation(vaultRoot, op, fn)`：AsyncLocalStorage 上下文 + 嵌套复用（内层并入外层事务）；成功 commit（删 journal），抛错 rollback（hardlink/copy 快照逆序恢复 + 删除新增文件）
+- `FsKnowledgeStore` 的 writePage/deletePage/writeIndex/appendLog 与 `reset-wiki` 骨架回拷在 mutation 上下文下自动快照（按 relPath 去重）
+- `recoverPendingJournals(vaultRoot)`：扫描 `.mossbase/journal/*/`，`active`（崩溃残留）→ 快照恢复 + 删目录；`committed` 残留 → 清理；幂等
+- 恢复时机：每个 `runInMutation` 开始前自动执行（覆盖 CLI/MCP/rebuild 全部写路径，持锁内）
+- 包裹范围：runIngest / runExtract / runRebuild（reset + 全部 source 一个外层事务）/ runLint(fix)
+- 与 git draft branch 的关系：互补——journal 管运行期崩溃与 runner 级异常回滚，draft branch 管人工 review；agent 内部错误仍走 `status: error`（draft 兜底），不触发回滚
 
-**方案：**
-- 新增 `packages/core/src/engine/mutation.ts`：
-  - `beginMutation(vaultRoot, op)`：在持锁状态下创建 `.mossbase/journal/<id>/`，写 `journal.json`（status: `active`）。
-  - `FsKnowledgeStore` 在 mutation 上下文中：每次 write/delete 前把旧文件 hardlink（失败则 copy）到快照区并记录 journal 条目。
-  - `commit()`：写 `committed` marker，清理快照。
-  - `rollback()` / 恢复：任何 runner 启动时先调 `recoverPendingJournals(vaultRoot)`，发现 `active` 且进程已死 → 从快照还原。
-- 包裹范围：`runIngest`（含 extract 子阶段）、`runRebuild`（reset + 全部 source 作为一个外层 mutation，或每 source 子 mutation + reset 单独快照——建议后者，粒度小恢复快）、`runLint(fix)`。
-- 与 git draft branch 的关系：互补不冲突。journal 管运行期崩溃，draft branch 管人工 review。
-
-**验收：** E2E：mock-model 在第 3 个 write_page 后抛错 → vault 恢复到 ingest 前状态；kill -9 场景用子进程模拟。
+**验收（完成）：** 单测 7 项（回滚写/回滚删/提交/ALS 上下文/嵌套复用/崩溃 journal 恢复/committed 清理）；核心环 E2E 无回归。
 
 ### 3.4 log.md 原子追加（OPT-4）—— ✅ 已实现，补验收
 

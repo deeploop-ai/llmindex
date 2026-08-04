@@ -5,11 +5,12 @@ import {
   readFileSync,
   rmSync,
   statSync,
-  writeFileSync,
 } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { FsKnowledgeStore } from '../adapters/fs-store.js';
+import { writeFileAtomic } from '../adapters/atomic-fs.js';
 import type { VaultConfig } from '../config/vault-config.js';
+import { getCurrentMutation } from '../engine/mutation.js';
 import { MossbaseError } from '../errors.js';
 import { resolveSchemaPacksRoot } from '../schema-pack/resolve-root.js';
 
@@ -63,7 +64,8 @@ function copyWikiSkeleton(
         return replacements[key as keyof typeof replacements] ?? '';
       });
       mkdirSync(dirname(targetPath), { recursive: true });
-      writeFileSync(targetPath, rendered, 'utf8');
+      getCurrentMutation()?.snapshot(relative);
+      writeFileAtomic(targetPath, rendered);
     }
   }
 

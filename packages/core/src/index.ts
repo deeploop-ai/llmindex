@@ -22,6 +22,16 @@ export {
 } from './adapters/vault-lock.js';
 export type { VaultLockMode } from './adapters/vault-lock.js';
 export {
+  getCurrentMutation,
+  recoverPendingJournals,
+  runInMutation,
+} from './engine/mutation.js';
+export type {
+  Mutation,
+  MutationJournalRecord,
+  RecoveryReport,
+} from './engine/mutation.js';
+export {
   createDraftBranchName,
   SimpleGitAdapter,
 } from './adapters/simple-git.js';

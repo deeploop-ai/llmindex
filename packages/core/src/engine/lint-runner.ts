@@ -1,5 +1,6 @@
 import { MossbaseError } from '../errors.js';
 import { withVaultLock } from '../adapters/vault-lock.js';
+import { runInMutation } from './mutation.js';
 import {
   buildSystemPrompt,
   createPromptContext,
@@ -46,7 +47,7 @@ function formatDeterministicIssuesForPrompt(
 export async function runLint(opts: LintRunOptions): Promise<LintRunResult> {
   if (opts.fix) {
     return withVaultLock(opts.vaultRoot, 'write', () =>
-      runLintUnlocked(opts),
+      runInMutation(opts.vaultRoot, 'lint-fix', () => runLintUnlocked(opts)),
     );
   }
   return runLintUnlocked(opts);

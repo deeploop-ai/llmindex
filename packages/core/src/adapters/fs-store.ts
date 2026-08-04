@@ -20,6 +20,7 @@ import {
 } from '../utils/path-safety.js';
 import { appendFileAtomic, writeFileAtomic } from './atomic-fs.js';
 import type { KnowledgeStore } from './types.js';
+import { getCurrentMutation } from '../engine/mutation.js';
 
 const LOG_FILE = 'log.md';
 const INDEX_FILE = 'index.md';
@@ -65,11 +66,13 @@ export class FsKnowledgeStore implements KnowledgeStore {
   async writePage(relativePath: string, doc: OKFDocument): Promise<void> {
     const absolute = resolveVaultPath(this.vaultRoot, relativePath);
     ensureParentDir(absolute);
+    getCurrentMutation()?.snapshot(relativePath);
     writeFileAtomic(absolute, serializeOKF(doc));
   }
 
   async deletePage(relativePath: string): Promise<void> {
     const absolute = resolveVaultPath(this.vaultRoot, relativePath);
+    getCurrentMutation()?.snapshot(relativePath);
     try {
       unlinkSync(absolute);
     } catch (error) {
@@ -111,6 +114,7 @@ export class FsKnowledgeStore implements KnowledgeStore {
     const absolute = resolveVaultPath(this.vaultRoot, relative);
     ensureParentDir(absolute);
     const body = content.endsWith('\n') ? content : `${content}\n`;
+    getCurrentMutation()?.snapshot(relative);
     writeFileAtomic(absolute, body);
   }
 
@@ -125,6 +129,7 @@ export class FsKnowledgeStore implements KnowledgeStore {
     const logDate = date ?? new Date().toISOString().slice(0, 10);
     const absolute = resolveVaultPath(this.vaultRoot, LOG_FILE);
     ensureParentDir(absolute);
+    getCurrentMutation()?.snapshot(LOG_FILE);
 
     const dateHeader = `## ${logDate}`;
     let needsDateHeader = true;

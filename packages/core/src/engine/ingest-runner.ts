@@ -3,6 +3,7 @@ import { sourceManifestId } from '../provenance/hash.js';
 import { tryHashLocalSource } from '../skills/source-identity.js';
 import { MossbaseError } from '../errors.js';
 import { withVaultLock } from '../adapters/vault-lock.js';
+import { runInMutation } from './mutation.js';
 import { buildSystemPrompt, createPromptContext } from './context.js';
 import { resolveIngestSource } from './extract-runner.js';
 import { INGEST_TOOL_NAMES, pickTools } from './pick-tools.js';
@@ -55,7 +56,7 @@ export async function runIngest(
   opts: IngestRunOptions,
 ): Promise<IngestRunResult> {
   return withVaultLock(opts.vaultRoot, 'write', () =>
-    runIngestUnlocked(opts),
+    runInMutation(opts.vaultRoot, 'ingest', () => runIngestUnlocked(opts)),
   );
 }
 

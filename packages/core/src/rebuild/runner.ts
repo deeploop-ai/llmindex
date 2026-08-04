@@ -6,6 +6,7 @@ import { MossbaseError } from '../errors.js';
 import { regenerateIndexes } from '../okf/index-builder.js';
 import { vaultExists } from '../engine/runner-setup.js';
 import { withVaultLock } from '../adapters/vault-lock.js';
+import { runInMutation } from '../engine/mutation.js';
 import {
   discoverRebuildSources,
   type RebuildSource,
@@ -57,7 +58,7 @@ export interface RebuildReport {
 
 export async function runRebuild(opts: RebuildOptions): Promise<RebuildReport> {
   return withVaultLock(opts.vaultRoot, 'write', () =>
-    runRebuildUnlocked(opts),
+    runInMutation(opts.vaultRoot, 'rebuild', () => runRebuildUnlocked(opts)),
   );
 }
 

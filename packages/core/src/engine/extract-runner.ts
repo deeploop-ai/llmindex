@@ -7,6 +7,7 @@ import { discoverSkills } from '../skills/discovery.js';
 import { registerExtractProvenance } from '../provenance/manifest.js';
 import { writeFileAtomic } from '../adapters/atomic-fs.js';
 import { withVaultLock } from '../adapters/vault-lock.js';
+import { runInMutation } from './mutation.js';
 import {
   maybeArchiveOriginal,
   mergeArchiveIntoMeta,
@@ -266,7 +267,7 @@ export async function runExtract(
   opts: ExtractRunOptions,
 ): Promise<ExtractRunResult> {
   return withVaultLock(opts.vaultRoot, 'write', () =>
-    runExtractUnlocked(opts),
+    runInMutation(opts.vaultRoot, 'extract', () => runExtractUnlocked(opts)),
   );
 }
 
