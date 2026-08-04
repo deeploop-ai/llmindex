@@ -12,6 +12,11 @@ vi.mock('ai', async (importOriginal) => {
 
 import { generateText, streamText } from 'ai';
 
+vi.mock('./llm-retry.js', () => ({
+  generateTextWithRetry: vi.fn((options) => generateText(options)),
+  streamTextWithRetry: vi.fn((options) => streamText(options)),
+}));
+
 const mockedGenerateText = vi.mocked(generateText);
 const mockedStreamText = vi.mocked(streamText);
 

@@ -10,6 +10,7 @@ export type ErrorCode =
   | 'SOURCE_ERROR'
   | 'AGENT_INCOMPLETE'
   | 'AGENT_ERROR'
+  | 'LLM_ERROR'
   | 'EXTRACT_ERROR'
   | 'SKILL_ERROR'
   | 'VAULT_BUSY';

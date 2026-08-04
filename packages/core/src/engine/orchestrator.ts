@@ -1,6 +1,7 @@
-import { generateText, streamText, stepCountIs, type StepResult, type ToolSet } from 'ai';
+import { stepCountIs, type StepResult, type ToolSet } from 'ai';
 import type { AgentLoopOptions, AgentResult, AgentStepSummary } from './types.js';
 import { summarizeAgentStep } from './step-summary.js';
+import { generateTextWithRetry, streamTextWithRetry } from './llm-retry.js';
 
 function summarizeStep<TOOLS extends ToolSet>(
   step: StepResult<TOOLS>,
@@ -15,7 +16,7 @@ export async function runAgentLoop<TOOLS extends ToolSet>(
   const steps: AgentStepSummary[] = [];
 
   try {
-    const result = await generateText({
+    const result = await generateTextWithRetry({
       model: opts.model,
       system: opts.system,
       prompt: opts.prompt,
@@ -67,7 +68,7 @@ export async function runAgentStream<TOOLS extends ToolSet>(
   opts: AgentStreamOptions<TOOLS>,
 ): Promise<AgentResult> {
   try {
-    const result = streamText({
+    const result = await streamTextWithRetry({
       model: opts.model,
       system: opts.system,
       prompt: opts.prompt,
