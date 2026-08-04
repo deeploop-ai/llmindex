@@ -6,6 +6,7 @@ import {
   createPromptContext,
   LINT_FIX_INSTRUCTIONS,
 } from './context.js';
+import { withCacheControl } from './cache-control.js';
 import {
   LINT_FIX_TOOL_NAMES,
   LINT_TOOL_NAMES,
@@ -83,19 +84,22 @@ async function runLintUnlocked(opts: LintRunOptions): Promise<LintRunResult> {
 
   const promptCtx = createPromptContext(opts.vaultRoot, setup.config);
   const fixInstructions = opts.fix ? LINT_FIX_INSTRUCTIONS : '';
+  const model = resolveRunnerModel(setup.config, 'flash', opts.model);
 
-  const system = buildSystemPrompt({
-    ...promptCtx,
-    prompt: 'lint',
-    extra: {
-      fix_instructions: fixInstructions,
-      deterministic_lint: formatDeterministicIssuesForPrompt(report),
-    },
-  });
+  const system = withCacheControl(
+    model,
+    buildSystemPrompt({
+      ...promptCtx,
+      prompt: 'lint',
+      extra: {
+        fix_instructions: fixInstructions,
+        deterministic_lint: formatDeterministicIssuesForPrompt(report),
+      },
+    }),
+  );
 
   const toolNames = opts.fix ? LINT_FIX_TOOL_NAMES : LINT_TOOL_NAMES;
   const tools = pickTools(setup.tools, toolNames);
-  const model = resolveRunnerModel(setup.config, 'flash', opts.model);
 
   const agentResult = await runAgentLoop({
     model,

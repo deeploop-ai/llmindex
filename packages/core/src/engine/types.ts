@@ -1,4 +1,9 @@
-import type { FinishReason, LanguageModel, ToolSet } from 'ai';
+import type {
+  FinishReason,
+  LanguageModel,
+  SystemModelMessage,
+  ToolSet,
+} from 'ai';
 import type { ModelSpec } from '../config/vault-config.js';
 import type { SourceKind } from '../adapters/types.js';
 import type { ExtractKind, ExtractMeta, ExtractRoute } from '../skills/types.js';
@@ -24,7 +29,7 @@ export interface AgentResult {
 
 export interface AgentLoopOptions<TOOLS extends ToolSet> {
   model: LanguageModel;
-  system: string;
+  system: string | SystemModelMessage[];
   prompt: string;
   tools: TOOLS;
   maxSteps: number;
