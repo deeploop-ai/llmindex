@@ -12,6 +12,7 @@ const readPkg = (relativePath) =>
 const cliPkg = readPkg('apps/cli/package.json');
 const corePkg = readPkg('packages/core/package.json');
 const mcpPkg = readPkg('packages/mcp/package.json');
+const webPkg = readPkg('packages/web/package.json');
 
 /** Workspace-only ranges are replaced with published registry versions. */
 function externalDeps(pkg) {
@@ -52,6 +53,7 @@ const prepared = {
   dependencies: {
     '@mossbase/core': `^${corePkg.version}`,
     '@mossbase/mcp-server': `^${mcpPkg.version}`,
+    '@mossbase/web': `^${webPkg.version}`,
     ...externalDeps(cliPkg),
   },
 };
@@ -71,5 +73,5 @@ writeFileSync(
 
 console.log(
   `Prepared ${pkgPath} for npm publish as @mossbase/cli@${prepared.version} ` +
-    `(deps: @mossbase/core@^${corePkg.version}, @mossbase/mcp-server@^${mcpPkg.version})`,
+    `(deps: @mossbase/core@^${corePkg.version}, @mossbase/mcp-server@^${mcpPkg.version}, @mossbase/web@^${webPkg.version})`,
 );
