@@ -4,6 +4,7 @@ import type { AddressInfo } from 'node:net';
 import open from 'open';
 import { createVaultServer } from '@mossbase/web';
 import { resolveVaultRoot } from '../utils/vault.js';
+import { negativeFlag } from '../utils/flags.js';
 
 export const webCommand = defineCommand({
   meta: {
@@ -45,7 +46,7 @@ export const webCommand = defineCommand({
     const url = `http://127.0.0.1:${address.port}/`;
     consola.success(`Vault web UI for ${vaultRoot}`);
     consola.info(`Listening on ${url} (read-only, Ctrl+C to stop)`);
-    if (!args.noOpen) {
+    if (!negativeFlag(args, 'noOpen', 'open')) {
       await open(url);
     }
   },

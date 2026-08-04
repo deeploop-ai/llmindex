@@ -2,6 +2,7 @@ import { defineCommand } from 'citty';
 import { consola } from 'consola';
 import { runRebuild, type RebuildSourceOrigin } from '@mossbase/core';
 import { resolveVaultRoot } from '../utils/vault.js';
+import { negativeFlag } from '../utils/flags.js';
 import { resolveSchemaPacksRoot } from '../utils/schema-pack.js';
 import { resolveModelArgs } from '../utils/model-args.js';
 import { logAgentStep } from '../utils/errors.js';
@@ -83,7 +84,7 @@ export const rebuildCommand = defineCommand({
       );
     }
 
-    const reset = args.noReset ? false : args.reset;
+    const reset = negativeFlag(args, 'noReset', 'reset') ? false : args.reset;
 
     if (reset && !args.dryRun) {
       consola.warn(
@@ -98,8 +99,8 @@ export const rebuildCommand = defineCommand({
       from,
       reset,
       schemaPacksRoot: resolveSchemaPacksRoot(),
-      noDraft: args.noDraft,
-      noCache: args.noCache,
+      noDraft: negativeFlag(args, 'noDraft', 'draft'),
+      noCache: negativeFlag(args, 'noCache', 'cache'),
       skipValidate: args.skipValidate,
       dryRun: args.dryRun,
       resume: args.resume,

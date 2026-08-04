@@ -4,6 +4,7 @@ import { join } from 'pathe';
 import { generateGraphHtml, loadVaultConfig } from '@mossbase/core';
 import { resolveVaultRoot } from '../utils/vault.js';
 import { openInDefaultBrowser } from '../utils/open-browser.js';
+import { negativeFlag } from '../utils/flags.js';
 
 export const graphCommand = defineCommand({
   meta: {
@@ -41,7 +42,7 @@ export const graphCommand = defineCommand({
       `Wrote ${output} (${result.concepts} concepts, ${result.edges} edges, ${result.bytes} bytes)`,
     );
 
-    if (!args.noOpen) {
+    if (!negativeFlag(args, 'noOpen', 'open')) {
       await openInDefaultBrowser(output);
       consola.info('Opened graph in your default browser.');
     }

@@ -8,6 +8,7 @@ import {
   type SchemaPackName,
 } from '@mossbase/core';
 import { resolveVaultRoot } from '../utils/vault.js';
+import { negativeFlag } from '../utils/flags.js';
 
 function parsePack(value: string | undefined): SchemaPackName | undefined {
   if (!value) {
@@ -106,7 +107,7 @@ export const packCommand = defineCommand({
       consola.info(`Added ${report.scaffoldAdded.length} scaffold file(s).`);
     }
 
-    if (!args.noCommit && config.git.enabled) {
+    if (!negativeFlag(args, 'noCommit', 'commit') && config.git.enabled) {
       const git = new SimpleGitAdapter(vaultRoot);
       if (await git.isRepo()) {
         const hash = await git.commit(

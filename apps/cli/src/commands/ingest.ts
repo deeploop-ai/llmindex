@@ -2,6 +2,7 @@ import { defineCommand } from 'citty';
 import { consola } from 'consola';
 import { runIngest, type SourceKind } from '@mossbase/core';
 import { resolveVaultRoot } from '../utils/vault.js';
+import { negativeFlag } from '../utils/flags.js';
 import { resolveModelArgs } from '../utils/model-args.js';
 import { logAgentStep } from '../utils/errors.js';
 import { ExitCode } from '../exit-codes.js';
@@ -80,12 +81,12 @@ export const ingestCommand = defineCommand({
       source: args.source,
       kind,
       skill: args.skill,
-      extract: args.noExtract ? false : 'auto',
-      noCache: args.noCache,
+      extract: negativeFlag(args, 'noExtract', 'extract') ? false : 'auto',
+      noCache: negativeFlag(args, 'noCache', 'cache'),
       skipValidate: args.skipValidate,
       skipTuning: args.skipTuning,
       emphasis: args.emphasis,
-      noDraft: args.noDraft,
+      noDraft: negativeFlag(args, 'noDraft', 'draft'),
       model: resolveModelArgs(args),
       onStepFinish: (step) => {
         for (const call of step.toolCalls) {

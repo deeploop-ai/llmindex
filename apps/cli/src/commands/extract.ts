@@ -2,6 +2,7 @@ import { defineCommand } from 'citty';
 import { consola } from 'consola';
 import { runExtract, type SourceKind } from '@mossbase/core';
 import { resolveVaultRoot } from '../utils/vault.js';
+import { negativeFlag } from '../utils/flags.js';
 import { resolveModelArgs } from '../utils/model-args.js';
 import { logAgentStep } from '../utils/errors.js';
 import { ExitCode } from '../exit-codes.js';
@@ -56,7 +57,7 @@ export const extractCommand = defineCommand({
       source: args.source,
       kind,
       skill: args.skill,
-      noCache: args.noCache,
+      noCache: negativeFlag(args, 'noCache', 'cache'),
       model: resolveModelArgs(args),
       onStepFinish: (step) => {
         for (const call of step.toolCalls) {
