@@ -85,7 +85,7 @@
 
 ## 技术债 / 重构
 
-- [ ] `lightweight_model` 别名移除（major 版本）
+- [x] `lightweight_model` 别名移除（`migrate` 保留 `flash_model` 改名迁移）
 - [ ] Shell Agent 工具集暴露为 MCP tools（与 CLI 同构）
 - [ ] Policy 违规写入 structured lint-report
 - [ ] Ingest 后自动 `instructions.md` 共演化提案（TUI「写入 schema？」）

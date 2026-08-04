@@ -97,7 +97,7 @@ mossbase query "What is the data pipeline architecture?"
 mossbase query "Compare batch vs streaming" --save
 ```
 
-Uses `agent.lightweight_model` by default.
+Uses `agent.flash_model` by default.
 
 ---
 
@@ -229,7 +229,7 @@ agent:
   default_model:
     provider: anthropic    # anthropic | openai
     model: claude-sonnet-4-6
-  lightweight_model:
+  flash_model:
     provider: anthropic
     model: claude-haiku-4-5
   max_steps: 50

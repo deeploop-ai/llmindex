@@ -98,9 +98,9 @@ M16–M20、Phase 2c 按需项均未实现。详见 [phase-2-plan.md](phase-2-pl
 | ESLint CLI→MCP | ✅ `eslint.config.mjs` 允许 `scope:mcp` |
 | `search_kb` 结果上限 | ✅ `DEFAULT_MAX_RESULTS=50` |
 | CONTRIBUTING.md | 📋 仍缺 |
-| 废弃 API 清理 | 📋 `lightweight_model` / `legacyShrinkWarning` 仍在 |
+| 废弃 API 清理 | ✅ 代码已移除（`migrate` 保留 `lightweight_model`→`flash_model` 改名） |
 | API 文档 (TSDoc) | 📋 仍缺 |
-| lint 相对链接 orphan 检测 | ⚠️ 已知限制：同目录 `(foo.md)` 与 vault 路径 `topics/foo.md` 不对齐 |
+| lint 相对链接 orphan 检测 | ✅ OPT-5：`resolveLink` + 同目录回退归一化；并新增 `DANGLING_LINK` 死链检测（OPT-6） |
 
 ---
 
