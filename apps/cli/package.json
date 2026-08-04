@@ -1,6 +1,6 @@
 {
   "name": "@mossbase/cli",
-  "version": "0.0.20",
+  "version": "0.0.21",
   "description": "Agent-native knowledge runtime - ingest, query, and lint your OKF knowledge base from the CLI.",
   "license": "Apache-2.0",
   "publishConfig": {
