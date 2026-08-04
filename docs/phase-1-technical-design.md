@@ -309,9 +309,11 @@ export const vaultConfigSchema = z.object({
   schema_pack: z.enum(['personal', 'research', 'data-catalog']).default('research'),
   agent: z.object({
     default_model: modelSpecSchema,
-    lightweight_model: modelSpecSchema,
+    flash_model: modelSpecSchema.optional(),
+    lightweight_model: modelSpecSchema.optional(),
     max_steps: z.number().int().positive().default(50),
     temperature: z.number().min(0).max(2).default(0.3),
+    max_concurrency: z.number().int().positive().default(4),
   }),
   git: z.object({
     enabled: z.boolean().default(true),
@@ -346,6 +348,7 @@ agent:
     model: claude-haiku-4-5
   max_steps: 50
   temperature: 0.3
+  max_concurrency: 4
 
 # 第三方 OpenAI-compatible 示例（DeepSeek、Moonshot、本地 vLLM 等）：
 # agent:

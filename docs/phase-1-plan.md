@@ -321,6 +321,7 @@ agent:
     model: claude-haiku-4-5
   max_steps: 50
   temperature: 0.3
+  max_concurrency: 4
 
 git:
   enabled: true

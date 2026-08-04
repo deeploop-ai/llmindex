@@ -7,6 +7,7 @@ import { regenerateIndexes } from '../okf/index-builder.js';
 import { vaultExists } from '../engine/runner-setup.js';
 import { withVaultLock } from '../adapters/vault-lock.js';
 import { runInMutation } from '../engine/mutation.js';
+import { mapWithConcurrency } from '../utils/concurrency.js';
 import {
   discoverRebuildSources,
   type RebuildSource,
@@ -117,39 +118,40 @@ async function runRebuildUnlocked(
     await git.createBranch(draftBranch);
   }
 
-  const results: RebuildSourceResult[] = [];
   const total = sources.length;
+  const results = await mapWithConcurrency(
+    sources,
+    config.agent.max_concurrency,
+    async (source, index) => {
+      opts.onSourceStart?.(source, index + 1, total);
 
-  for (let index = 0; index < sources.length; index += 1) {
-    const source = sources[index]!;
-    opts.onSourceStart?.(source, index + 1, total);
+      const ingestResult = await runIngest({
+        vaultRoot: opts.vaultRoot,
+        source: source.uri,
+        kind: 'auto',
+        extract: 'auto',
+        noDraft: true,
+        noCache: opts.noCache,
+        skipValidate: opts.skipValidate,
+        model: opts.model,
+        abortSignal: opts.abortSignal,
+        onStepFinish: opts.onStepFinish,
+        onWarning: opts.onWarning,
+        emphasis:
+          'Full vault rebuild: treat this as a fresh integration pass. Create or rewrite pages as needed for this source.',
+      });
 
-    const ingestResult = await runIngest({
-      vaultRoot: opts.vaultRoot,
-      source: source.uri,
-      kind: 'auto',
-      extract: 'auto',
-      noDraft: true,
-      noCache: opts.noCache,
-      skipValidate: opts.skipValidate,
-      model: opts.model,
-      abortSignal: opts.abortSignal,
-      onStepFinish: opts.onStepFinish,
-      onWarning: opts.onWarning,
-      emphasis:
-        'Full vault rebuild: treat this as a fresh integration pass. Create or rewrite pages as needed for this source.',
-    });
-
-    const result: RebuildSourceResult = {
-      source: source.uri,
-      origin: source.origin,
-      status: ingestResult.status,
-      text: ingestResult.text,
-      totalSteps: ingestResult.totalSteps,
-    };
-    results.push(result);
-    opts.onSourceComplete?.(source, result, index + 1, total);
-  }
+      const result: RebuildSourceResult = {
+        source: source.uri,
+        origin: source.origin,
+        status: ingestResult.status,
+        text: ingestResult.text,
+        totalSteps: ingestResult.totalSteps,
+      };
+      opts.onSourceComplete?.(source, result, index + 1, total);
+      return result;
+    },
+  );
 
   const indexesRebuilt = regenerateIndexes(opts.vaultRoot);
 

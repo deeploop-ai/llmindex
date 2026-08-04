@@ -233,6 +233,7 @@ agent:
     provider: anthropic
     model: claude-haiku-4-5
   max_steps: 50
+  max_concurrency: 4       # max concurrent page/source operations
 
 git:
   enabled: true

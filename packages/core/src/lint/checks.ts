@@ -1,6 +1,8 @@
 import { dirname, posix } from 'node:path';
 import type { KnowledgeStore } from '../adapters/types.js';
+import { loadVaultConfig } from '../config/vault-config.js';
 import { resolveLink } from '../okf/paths.js';
+import { mapWithConcurrency } from '../utils/concurrency.js';
 
 export type LintSeverity = 'error' | 'warning' | 'info';
 
@@ -26,12 +28,19 @@ export interface ProvenanceCoverage {
 }
 
 const CITATIONS_HEADING = /^#\s+Citations\s*$/m;
-
-const LINK_PATTERN = /\[[^\]]+\]\(([^)]+)\)/g;
+const DEFAULT_MAX_CONCURRENCY = 4;
 
 function isReservedPage(path: string): boolean {
   const base = path.split('/').pop() ?? path;
   return base === 'index.md' || base === 'log.md';
+}
+
+function resolveConcurrency(vaultRoot: string): number {
+  try {
+    return loadVaultConfig(vaultRoot).agent.max_concurrency;
+  } catch {
+    return DEFAULT_MAX_CONCURRENCY;
+  }
 }
 
 /**
@@ -67,9 +76,12 @@ export async function runDeterministicLint(
   let withSources = 0;
   let withVerifiedAt = 0;
 
-  for (const page of contentPages) {
+  const concurrency = resolveConcurrency(store.vaultRoot);
+
+  await mapWithConcurrency(contentPages, concurrency, async (page) => {
+    const linkPattern = /\[[^\]]+\]\(([^)]+)\)/g;
     if (!(await store.exists(page))) {
-      continue;
+      return;
     }
     const doc = await store.readPage(page);
     const body = doc.body;
@@ -122,7 +134,7 @@ export async function runDeterministicLint(
     }
 
     let match: RegExpExecArray | null;
-    while ((match = LINK_PATTERN.exec(body)) !== null) {
+    while ((match = linkPattern.exec(body)) !== null) {
       const rawTarget = match[1];
       if (!rawTarget.trim() || rawTarget.startsWith('http')) {
         continue;
@@ -139,7 +151,7 @@ export async function runDeterministicLint(
         danglingLinks.push({ page, target: mdCandidates[0]! });
       }
     }
-  }
+  });
 
   for (const page of contentPages) {
     const count = inboundLinks.get(page) ?? 0;

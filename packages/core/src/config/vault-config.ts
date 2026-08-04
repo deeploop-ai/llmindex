@@ -53,6 +53,7 @@ const agentConfigSchema = z
     lightweight_model: modelSpecSchema.optional(),
     max_steps: z.number().int().positive().default(50),
     temperature: z.number().min(0).max(2).default(0.3),
+    max_concurrency: z.number().int().positive().default(4),
   })
   .transform((agent) => ({
     default_model: agent.default_model,
@@ -62,6 +63,7 @@ const agentConfigSchema = z
       DEFAULT_FLASH_MODEL,
     max_steps: agent.max_steps,
     temperature: agent.temperature,
+    max_concurrency: agent.max_concurrency,
   }));
 
 export type AgentConfig = z.infer<typeof agentConfigSchema>;
