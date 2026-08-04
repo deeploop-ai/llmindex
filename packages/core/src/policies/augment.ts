@@ -1,4 +1,4 @@
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 import type { SourceRef } from '../okf/types.js';
 import type { PoliciesConfig, PolicyAction } from './config.js';
 
@@ -66,7 +66,7 @@ export class AugmentPolicy {
     }
     const normalized = normalizePath(path);
     if (!this.readPaths.has(normalized)) {
-      throw new MemossError(
+      throw new MossbaseError(
         'POLICY_VIOLATION',
         `Target path must be read before modification: ${normalized}`,
       );

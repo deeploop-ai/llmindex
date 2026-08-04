@@ -1,6 +1,6 @@
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import type { McpCapability } from './capabilities.js';
-import { createMemossMcpServer } from './mcp-tools.js';
+import { createMossbaseMcpServer } from './mcp-tools.js';
 
 export interface StartMcpServerOptions {
   vaultRoot: string;
@@ -8,7 +8,7 @@ export interface StartMcpServerOptions {
 }
 
 export async function startMcpServer(opts: StartMcpServerOptions): Promise<void> {
-  const server = createMemossMcpServer(opts);
+  const server = createMossbaseMcpServer(opts);
   const transport = new StdioServerTransport();
   await server.connect(transport);
 }

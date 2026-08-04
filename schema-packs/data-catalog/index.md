@@ -1,6 +1,6 @@
 # Data Catalog Knowledge Base
 
-Welcome to your Memoss data-catalog vault.
+Welcome to your Mossbase data-catalog vault.
 
 ## Sections
 

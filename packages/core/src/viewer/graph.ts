@@ -31,7 +31,7 @@ function walkMarkdownFiles(root: string): string[] {
     for (const entry of readdirSync(current, { withFileTypes: true })) {
       const fullPath = join(current, entry.name);
       if (entry.isDirectory()) {
-        if (entry.name === '.git' || entry.name === 'node_modules' || entry.name === '.memoss') {
+        if (entry.name === '.git' || entry.name === 'node_modules' || entry.name === '.mossbase') {
           continue;
         }
         stack.push(fullPath);
@@ -41,7 +41,7 @@ function walkMarkdownFiles(root: string): string[] {
         continue;
       }
       const rel = relative(root, fullPath).replace(/\\/g, '/');
-      if (isReservedFilename(rel) || rel.startsWith('.memoss/')) {
+      if (isReservedFilename(rel) || rel.startsWith('.mossbase/')) {
         continue;
       }
       files.push(fullPath);

@@ -19,7 +19,7 @@ afterEach(() => {
 
 describe('extract cache', () => {
   it('stores and reads cache records', () => {
-    const vaultRoot = mkdtempSync(join(tmpdir(), 'memoss-cache-'));
+    const vaultRoot = mkdtempSync(join(tmpdir(), 'mossbase-cache-'));
     tempDirs.push(vaultRoot);
     const outputPath = join(vaultRoot, 'sources/extracted/example.md');
     mkdirSync(join(outputPath, '..'), { recursive: true });

@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, resolve } from 'node:path';
 import { fetchUrl } from '../adapters/fetch.js';
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 import { stripNullBytes } from '../text/strip-null-bytes.js';
 import { contentHash } from './slug.js';
 import type { ExtractKind, ExtractMeta } from './types.js';
@@ -47,14 +47,14 @@ export async function runFallbackExtract(
       break;
     }
     default:
-      throw new MemossError(
+      throw new MossbaseError(
         'EXTRACT_ERROR',
         `No fallback extractor for kind "${input.extractKind}". Install a skill or pass --skill.`,
       );
   }
 
   if (!text.trim()) {
-    throw new MemossError(
+    throw new MossbaseError(
       'EXTRACT_ERROR',
       `Fallback extraction produced empty content for ${sourceUri}`,
     );

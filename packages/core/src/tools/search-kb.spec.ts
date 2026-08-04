@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 function createVaultWithPages(pageCount: number): FsKnowledgeStore {
-  const root = mkdtempSync(join(tmpdir(), 'memoss-search-'));
+  const root = mkdtempSync(join(tmpdir(), 'mossbase-search-'));
   tempDirs.push(root);
   mkdirSync(join(root, 'topics'), { recursive: true });
 

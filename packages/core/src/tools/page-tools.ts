@@ -1,4 +1,4 @@
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 import { validateForWrite } from '../okf/validator.js';
 import {
   enforcePolicyViolation,
@@ -252,7 +252,7 @@ export function createListSourcesTool(ctx: ToolContext) {
     inputSchema: emptySchema,
     execute: async () => {
       if (!ctx.source) {
-        throw new MemossError('SOURCE_ERROR', 'No source adapter configured');
+        throw new MossbaseError('SOURCE_ERROR', 'No source adapter configured');
       }
       return { items: await ctx.source.listItems() };
     },
@@ -265,7 +265,7 @@ export function createReadSourceTool(ctx: ToolContext) {
     inputSchema: readSourceSchema,
     execute: async ({ id }) => {
       if (!ctx.source) {
-        throw new MemossError('SOURCE_ERROR', 'No source adapter configured');
+        throw new MossbaseError('SOURCE_ERROR', 'No source adapter configured');
       }
       return await ctx.source.readItem(id);
     },
@@ -274,7 +274,7 @@ export function createReadSourceTool(ctx: ToolContext) {
 
 function requireGit(ctx: ToolContext) {
   if (!ctx.config.git.enabled) {
-    throw new MemossError('GIT_ERROR', 'Git is disabled for this vault');
+    throw new MossbaseError('GIT_ERROR', 'Git is disabled for this vault');
   }
 }
 

@@ -1,10 +1,10 @@
 import { parseHTML } from 'linkedom';
 import { Readability } from '@mozilla/readability';
 import TurndownService from 'turndown';
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 
 const USER_AGENT =
-  'memoss/0.1 (+https://github.com/deeploop-ai/memoss)';
+  'mossbase/0.1 (+https://github.com/deeploop-ai/mossbase)';
 const MAX_MARKDOWN_BYTES = 40 * 1024;
 const MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
 const FETCH_TIMEOUT_MS = 30_000;
@@ -22,10 +22,10 @@ function assertHttpUrl(url: string): URL {
   try {
     parsed = new URL(url);
   } catch {
-    throw new MemossError('FETCH_ERROR', `Invalid URL: ${url}`);
+    throw new MossbaseError('FETCH_ERROR', `Invalid URL: ${url}`);
   }
   if (!['http:', 'https:'].includes(parsed.protocol)) {
-    throw new MemossError('FETCH_ERROR', `Only http/https URLs are allowed: ${url}`);
+    throw new MossbaseError('FETCH_ERROR', `Only http/https URLs are allowed: ${url}`);
   }
   return parsed;
 }
@@ -127,7 +127,7 @@ export async function fetchUrl(url: string, init?: RequestInit): Promise<FetchRe
   });
 
   if (!response.ok) {
-    throw new MemossError(
+    throw new MossbaseError(
       'FETCH_ERROR',
       `HTTP ${response.status} fetching ${parsed.toString()}`,
     );
@@ -166,7 +166,7 @@ export async function fetchUrl(url: string, init?: RequestInit): Promise<FetchRe
   }
 
   if (!lowerType.includes('text/html')) {
-    throw new MemossError(
+    throw new MossbaseError(
       'FETCH_ERROR',
       `Unsupported content-type: ${contentType || 'unknown'}`,
     );

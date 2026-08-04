@@ -14,7 +14,7 @@ afterEach(() => {
 
 describe('initVaultFromSchemaPack', () => {
   it('creates a research vault with token replacement', () => {
-    const target = mkdtempSync(join(tmpdir(), 'memoss-init-'));
+    const target = mkdtempSync(join(tmpdir(), 'mossbase-init-'));
     tempDirs.push(target);
 
     initVaultFromSchemaPack(target, 'research', {
@@ -22,8 +22,8 @@ describe('initVaultFromSchemaPack', () => {
       description: 'Test vault',
     });
 
-    expect(existsSync(join(target, '.memoss', 'config.yaml'))).toBe(true);
-    const config = readFileSync(join(target, '.memoss', 'config.yaml'), 'utf8');
+    expect(existsSync(join(target, '.mossbase', 'config.yaml'))).toBe(true);
+    const config = readFileSync(join(target, '.mossbase', 'config.yaml'), 'utf8');
     expect(config).toContain('name: my-research');
     expect(config).toContain('description: "Test vault"');
     expect(existsSync(join(target, 'topics', 'index.md'))).toBe(true);

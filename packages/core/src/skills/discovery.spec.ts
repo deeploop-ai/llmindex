@@ -29,17 +29,17 @@ description: ${description}
 }
 
 describe('discoverSkills', () => {
-  it('discovers vault-memoss skills over user skills', () => {
-    const vaultRoot = mkdtempSync(join(tmpdir(), 'memoss-skills-'));
+  it('discovers vault-mossbase skills over user skills', () => {
+    const vaultRoot = mkdtempSync(join(tmpdir(), 'mossbase-skills-'));
     tempDirs.push(vaultRoot);
 
     const userAgents = join(vaultRoot, '.agents', 'skills');
-    const vaultMemoss = join(vaultRoot, '.memoss', 'skills');
+    const vaultMossbase = join(vaultRoot, '.mossbase', 'skills');
     mkdirSync(userAgents, { recursive: true });
-    mkdirSync(vaultMemoss, { recursive: true });
+    mkdirSync(vaultMossbase, { recursive: true });
 
     writeSkill(userAgents, 'web-tool', 'User skill');
-    writeSkill(vaultMemoss, 'web-tool', 'Vault override skill');
+    writeSkill(vaultMossbase, 'web-tool', 'Vault override skill');
 
     const originalHome = process.env.HOME;
     const originalUserProfile = process.env.USERPROFILE;
@@ -52,7 +52,7 @@ describe('discoverSkills', () => {
         trustProjectSkills: false,
       });
       expect(skills.get('web-tool')?.description).toBe('Vault override skill');
-      expect(skills.get('web-tool')?.scope).toBe('vault-memoss');
+      expect(skills.get('web-tool')?.scope).toBe('vault-mossbase');
     } finally {
       if (originalHome === undefined) {
         delete process.env.HOME;

@@ -1,6 +1,6 @@
 # Personal Knowledge Base
 
-Welcome to your Memoss personal vault.
+Welcome to your Mossbase personal vault.
 
 ## Sections
 

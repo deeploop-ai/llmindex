@@ -21,7 +21,7 @@ function writeYaml(path: string, content: string): void {
 
 describe('loadVaultConfig', () => {
   it('merges user defaults under vault-specific settings', () => {
-    const vaultRoot = mkdtempSync(join(tmpdir(), 'memoss-vault-config-'));
+    const vaultRoot = mkdtempSync(join(tmpdir(), 'mossbase-vault-config-'));
     tempDirs.push(vaultRoot);
 
     const userConfigPath = join(vaultRoot, 'user-config.yaml');
@@ -40,7 +40,7 @@ describe('loadVaultConfig', () => {
     );
 
     writeYaml(
-      join(vaultRoot, '.memoss', 'config.yaml'),
+      join(vaultRoot, '.mossbase', 'config.yaml'),
       [
         'name: project-vault',
         'okf_version: "0.1"',
@@ -63,7 +63,7 @@ describe('loadVaultConfig', () => {
   });
 
   it('falls back to user config when vault config is missing', () => {
-    const vaultRoot = mkdtempSync(join(tmpdir(), 'memoss-vault-config-'));
+    const vaultRoot = mkdtempSync(join(tmpdir(), 'mossbase-vault-config-'));
     tempDirs.push(vaultRoot);
 
     const userConfigPath = join(vaultRoot, 'user-config.yaml');

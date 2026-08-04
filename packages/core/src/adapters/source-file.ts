@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, extname, join, resolve } from 'node:path';
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 import { stripNullBytes } from '../text/strip-null-bytes.js';
 import type { SourceAdapter, SourceContent, SourceItem } from './types.js';
 
@@ -61,10 +61,10 @@ export class FileSourceAdapter implements SourceAdapter {
     try {
       this.files = collectFiles(this.rootPath);
     } catch {
-      throw new MemossError('SOURCE_ERROR', `File source not found: ${uri}`);
+      throw new MossbaseError('SOURCE_ERROR', `File source not found: ${uri}`);
     }
     if (this.files.length === 0) {
-      throw new MemossError('SOURCE_ERROR', `No supported files in source: ${uri}`);
+      throw new MossbaseError('SOURCE_ERROR', `No supported files in source: ${uri}`);
     }
   }
 
@@ -92,7 +92,7 @@ export class FileSourceAdapter implements SourceAdapter {
     });
 
     if (!filePath) {
-      throw new MemossError('SOURCE_ERROR', `Unknown source item: ${id}`);
+      throw new MossbaseError('SOURCE_ERROR', `Unknown source item: ${id}`);
     }
 
     const extension = extname(filePath).toLowerCase();

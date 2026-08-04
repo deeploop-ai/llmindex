@@ -8,7 +8,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
-import type { IngestRunResult, runIngestSchema } from '@memoss/core';
+import type { IngestRunResult, runIngestSchema } from '@mossbase/core';
 import type { z } from 'zod';
 
 export type McpJobStatus = 'pending' | 'running' | 'complete' | 'failed';
@@ -31,7 +31,7 @@ const MAX_STORED_JOBS = 50;
 const runningByVault = new Map<string, number>();
 
 function jobsDir(vaultRoot: string): string {
-  return join(vaultRoot, '.memoss', 'mcp-jobs');
+  return join(vaultRoot, '.mossbase', 'mcp-jobs');
 }
 
 function jobPath(vaultRoot: string, id: string): string {

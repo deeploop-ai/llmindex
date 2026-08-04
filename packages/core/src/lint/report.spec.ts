@@ -43,7 +43,7 @@ describe('buildLintReport', () => {
   });
 
   it('writes JSON with provenance_coverage to disk', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'memoss-lint-report-'));
+    const dir = mkdtempSync(join(tmpdir(), 'mossbase-lint-report-'));
     tempDirs.push(dir);
     const path = join(dir, 'lint-report.json');
 

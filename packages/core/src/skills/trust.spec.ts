@@ -33,7 +33,7 @@ description: Test skill ${name}
 
 describe('project skill trust', () => {
   it('loads vault .agents skills only after trust', () => {
-    const vaultRoot = mkdtempSync(join(tmpdir(), 'memoss-trust-'));
+    const vaultRoot = mkdtempSync(join(tmpdir(), 'mossbase-trust-'));
     tempDirs.push(vaultRoot);
 
     const agentsDir = join(vaultRoot, '.agents', 'skills');

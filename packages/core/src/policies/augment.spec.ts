@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 import { AugmentPolicy, mergeAugmentSources } from './augment.js';
 import { parsePoliciesConfig } from './config.js';
 
@@ -10,7 +10,7 @@ function createPolicy() {
 describe('AugmentPolicy', () => {
   it('requires read_page before write_page', () => {
     const policy = createPolicy();
-    expect(() => policy.assertReadFirst('topics/foo.md')).toThrow(MemossError);
+    expect(() => policy.assertReadFirst('topics/foo.md')).toThrow(MossbaseError);
     policy.markRead('topics/foo.md');
     expect(() => policy.assertReadFirst('topics/foo.md')).not.toThrow();
   });

@@ -1,5 +1,5 @@
 import { simpleGit, type SimpleGit } from 'simple-git';
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 import type { GitAdapter, GitCommit } from './types.js';
 
 export function createDraftBranchName(operation: string, date = new Date()): string {
@@ -9,7 +9,7 @@ export function createDraftBranchName(operation: string, date = new Date()): str
     .slice(0, 14);
   const formatted = `${stamp.slice(0, 8)}-${stamp.slice(8, 14)}`;
   const safeOperation = operation.replace(/[^a-z0-9-]/gi, '-').toLowerCase();
-  return `memoss/draft/${safeOperation}-${formatted}`;
+  return `mossbase/draft/${safeOperation}-${formatted}`;
 }
 
 export class SimpleGitAdapter implements GitAdapter {
@@ -22,7 +22,7 @@ export class SimpleGitAdapter implements GitAdapter {
   private async requireRepo(): Promise<SimpleGit> {
     const git = this.git();
     if (!(await git.checkIsRepo())) {
-      throw new MemossError('GIT_ERROR', 'Not a git repository');
+      throw new MossbaseError('GIT_ERROR', 'Not a git repository');
     }
     return git;
   }
@@ -41,8 +41,8 @@ export class SimpleGitAdapter implements GitAdapter {
       return;
     }
     await git.init();
-    await git.addConfig('user.email', 'memoss@local', false, 'local');
-    await git.addConfig('user.name', 'Memoss', false, 'local');
+    await git.addConfig('user.email', 'mossbase@local', false, 'local');
+    await git.addConfig('user.name', 'Mossbase', false, 'local');
   }
 
   async getCurrentBranch(): Promise<string> {

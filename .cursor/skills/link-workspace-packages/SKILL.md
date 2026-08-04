@@ -1,6 +1,6 @@
 ---
 name: link-workspace-packages
-description: 'Link workspace packages in monorepos (npm, yarn, pnpm, bun). USE WHEN: (1) you just created or generated new packages and need to wire up their dependencies, (2) user imports from a sibling package and needs to add it as a dependency, (3) you get resolution errors for workspace packages (@memoss/*) like "cannot find module", "failed to resolve import", "TS2307", or "cannot resolve". DO NOT patch around with tsconfig paths or manual package.json edits - use the package manager''s workspace commands to fix actual linking.'
+description: 'Link workspace packages in monorepos (npm, yarn, pnpm, bun). USE WHEN: (1) you just created or generated new packages and need to wire up their dependencies, (2) user imports from a sibling package and needs to add it as a dependency, (3) you get resolution errors for workspace packages (@mossbase/*) like "cannot find module", "failed to resolve import", "TS2307", or "cannot resolve". DO NOT patch around with tsconfig paths or manual package.json edits - use the package manager''s workspace commands to fix actual linking.'
 ---
 
 # Link Workspace Packages
@@ -33,16 +33,16 @@ Uses `workspace:` protocol - symlinks only created when explicitly declared.
 
 ```bash
 # From consumer directory
-pnpm add @memoss/ui --workspace
+pnpm add @mossbase/ui --workspace
 
 # Or with --filter from anywhere
-pnpm add @memoss/ui --filter @memoss/app --workspace
+pnpm add @mossbase/ui --filter @mossbase/app --workspace
 ```
 
 Result in `package.json`:
 
 ```json
-{ "dependencies": { "@memoss/ui": "workspace:*" } }
+{ "dependencies": { "@mossbase/ui": "workspace:*" } }
 ```
 
 ---
@@ -52,13 +52,13 @@ Result in `package.json`:
 Also uses `workspace:` protocol.
 
 ```bash
-yarn workspace @memoss/app add @memoss/ui
+yarn workspace @mossbase/app add @mossbase/ui
 ```
 
 Result in `package.json`:
 
 ```json
-{ "dependencies": { "@memoss/ui": "workspace:^" } }
+{ "dependencies": { "@mossbase/ui": "workspace:^" } }
 ```
 
 ---
@@ -68,13 +68,13 @@ Result in `package.json`:
 No `workspace:` protocol. npm auto-symlinks workspace packages.
 
 ```bash
-npm install @memoss/ui --workspace @memoss/app
+npm install @mossbase/ui --workspace @mossbase/app
 ```
 
 Result in `package.json`:
 
 ```json
-{ "dependencies": { "@memoss/ui": "*" } }
+{ "dependencies": { "@mossbase/ui": "*" } }
 ```
 
 npm resolves to local workspace automatically during install.
@@ -86,13 +86,13 @@ npm resolves to local workspace automatically during install.
 Supports `workspace:` protocol (pnpm-compatible).
 
 ```bash
-cd packages/app && bun add @memoss/ui
+cd packages/app && bun add @mossbase/ui
 ```
 
 Result in `package.json`:
 
 ```json
-{ "dependencies": { "@memoss/ui": "workspace:*" } }
+{ "dependencies": { "@mossbase/ui": "workspace:*" } }
 ```
 
 ---
@@ -102,13 +102,13 @@ Result in `package.json`:
 **Example 1: pnpm - link ui lib to app**
 
 ```bash
-pnpm add @memoss/ui --filter @memoss/app --workspace
+pnpm add @mossbase/ui --filter @mossbase/app --workspace
 ```
 
 **Example 2: npm - link multiple packages**
 
 ```bash
-npm install @memoss/data-access @memoss/ui --workspace @memoss/dashboard
+npm install @mossbase/data-access @mossbase/ui --workspace @mossbase/dashboard
 ```
 
 **Example 3: Debug "Cannot find module"**
@@ -119,7 +119,7 @@ npm install @memoss/data-access @memoss/ui --workspace @memoss/dashboard
 
 ## Notes
 
-- Symlinks appear in `<consumer>/node_modules/@memoss/<package>`
+- Symlinks appear in `<consumer>/node_modules/@mossbase/<package>`
 - **Hoisting differs by manager:**
   - npm/bun: hoist shared deps to root `node_modules`
   - pnpm: no hoisting (strict isolation, prevents phantom deps)

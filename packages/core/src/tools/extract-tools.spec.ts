@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { afterEach, describe, expect, it } from 'vitest';
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 import { createDefaultVaultConfig } from '../config/vault-config.js';
 import type { ExtractToolContext } from './extract-context.js';
 import {
@@ -19,7 +19,7 @@ afterEach(() => {
 });
 
 function createExtractContext(): ExtractToolContext {
-  const vaultRoot = mkdtempSync(join(tmpdir(), 'memoss-extract-tools-'));
+  const vaultRoot = mkdtempSync(join(tmpdir(), 'mossbase-extract-tools-'));
   tempDirs.push(vaultRoot);
   mkdirSync(join(vaultRoot, 'sources', 'extracted'), { recursive: true });
 
@@ -71,7 +71,7 @@ describe('createExtractWriteFileTool', () => {
         { path: 'extract_pdf.py', content: 'print(1)' },
         { toolCallId: 'test', messages: [] },
       ),
-    ).rejects.toThrow(MemossError);
+    ).rejects.toThrow(MossbaseError);
   });
 
   it('tracks written markdown paths on success', async () => {
@@ -92,7 +92,7 @@ describe('createExtractWriteFileTool', () => {
 describe('createExtractCopyFileTool', () => {
   it('copies from skill directory into sources/extracted', async () => {
     const ctx = createExtractContext();
-    const skillDir = mkdtempSync(join(tmpdir(), 'memoss-skill-'));
+    const skillDir = mkdtempSync(join(tmpdir(), 'mossbase-skill-'));
     tempDirs.push(skillDir);
     const scraped = join(skillDir, '.firecrawl', 'page.md');
     mkdirSync(join(skillDir, '.firecrawl'), { recursive: true });

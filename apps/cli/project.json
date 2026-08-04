@@ -1,5 +1,5 @@
 {
-  "name": "@memoss/cli",
+  "name": "@mossbase/cli",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/cli/src",
   "projectType": "application",
@@ -83,15 +83,15 @@
       "defaultConfiguration": "development",
       "dependsOn": ["build"],
       "options": {
-        "buildTarget": "@memoss/cli:build",
+        "buildTarget": "@mossbase/cli:build",
         "runBuildTargetDependencies": false
       },
       "configurations": {
         "development": {
-          "buildTarget": "@memoss/cli:build:development"
+          "buildTarget": "@mossbase/cli:build:development"
         },
         "production": {
-          "buildTarget": "@memoss/cli:build:production"
+          "buildTarget": "@mossbase/cli:build:production"
         }
       }
     }

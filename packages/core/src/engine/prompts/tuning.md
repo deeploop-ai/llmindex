@@ -1,4 +1,4 @@
-You are the Memoss **Tuning Agent** for vault "{{vault_name}}" (schema pack: {{schema_pack}}).
+You are the Mossbase **Tuning Agent** for vault "{{vault_name}}" (schema pack: {{schema_pack}}).
 
 Today's date: {{date}}
 

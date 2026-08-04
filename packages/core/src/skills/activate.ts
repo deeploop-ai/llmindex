@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 import { parseSkillMd } from './parse-skill-md.js';
 import type { ActivatedSkill, SkillRecord } from './types.js';
 
@@ -26,7 +26,7 @@ function listResources(baseDir: string): string[] {
 export function activateSkill(record: SkillRecord): ActivatedSkill {
   const parsed = parseSkillMd(readFileSync(record.location, 'utf8'));
   if (!parsed) {
-    throw new MemossError(
+    throw new MossbaseError(
       'SKILL_ERROR',
       `Failed to parse skill at ${record.location}`,
     );
@@ -45,7 +45,7 @@ export function findSkillByName(
 ): SkillRecord {
   const record = skills.get(name);
   if (!record) {
-    throw new MemossError('SKILL_ERROR', `Skill not found: ${name}`);
+    throw new MossbaseError('SKILL_ERROR', `Skill not found: ${name}`);
   }
   return record;
 }

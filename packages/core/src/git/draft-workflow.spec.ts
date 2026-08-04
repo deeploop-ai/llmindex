@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { afterEach, describe, expect, it } from 'vitest';
 import { SimpleGitAdapter } from '../adapters/simple-git.js';
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 import {
   approveDraftBranch,
   isDraftBranch,
@@ -20,7 +20,7 @@ afterEach(() => {
 });
 
 function createGitVault(): { dir: string; git: SimpleGitAdapter } {
-  const dir = mkdtempSync(join(tmpdir(), 'memoss-draft-workflow-'));
+  const dir = mkdtempSync(join(tmpdir(), 'mossbase-draft-workflow-'));
   tempDirs.push(dir);
   writeFileSync(join(dir, 'README.md'), '# Vault\n', 'utf8');
   return { dir, git: new SimpleGitAdapter(dir) };
@@ -28,7 +28,7 @@ function createGitVault(): { dir: string; git: SimpleGitAdapter } {
 
 describe('draft-workflow', () => {
   it('identifies draft branches by prefix', () => {
-    expect(isDraftBranch('memoss/draft/ingest-20260710')).toBe(true);
+    expect(isDraftBranch('mossbase/draft/ingest-20260710')).toBe(true);
     expect(isDraftBranch('main')).toBe(false);
   });
 
@@ -47,7 +47,7 @@ describe('draft-workflow', () => {
     await git.commit('init');
     const mainBranch = await resolveMainBranch(git);
 
-    const draft = 'memoss/draft/ingest-test';
+    const draft = 'mossbase/draft/ingest-test';
     await git.createBranch(draft);
     mkdirSync(join(dir, 'topics'), { recursive: true });
     writeFileSync(join(dir, 'topics', 'note.md'), '# Note\n', 'utf8');
@@ -65,7 +65,7 @@ describe('draft-workflow', () => {
     await git.init();
     await git.commit('init');
 
-    await expect(approveDraftBranch(dir)).rejects.toThrow(MemossError);
+    await expect(approveDraftBranch(dir)).rejects.toThrow(MossbaseError);
   });
 
   it('rejects a draft branch and returns to main', async () => {
@@ -74,7 +74,7 @@ describe('draft-workflow', () => {
     await git.commit('init');
     const mainBranch = await resolveMainBranch(git);
 
-    const draft = 'memoss/draft/ingest-reject';
+    const draft = 'mossbase/draft/ingest-reject';
     await git.createBranch(draft);
     writeFileSync(join(dir, 'draft-only.md'), '# Draft\n', 'utf8');
     await git.commit('draft only');

@@ -1,7 +1,7 @@
 import { defineCommand } from 'citty';
 import { consola } from 'consola';
 import { resolve } from 'pathe';
-import { runLint } from '@memoss/core';
+import { runLint } from '@mossbase/core';
 import { resolveVaultRoot } from '../utils/vault.js';
 import { resolveModelArgs } from '../utils/model-args.js';
 import { logAgentStep } from '../utils/errors.js';
@@ -99,7 +99,7 @@ export const lintCommand = defineCommand({
 
     if (result.draftBranch) {
       consola.info(`Draft branch: ${result.draftBranch}`);
-      consola.info('Review fixes, then run `memoss approve` or `memoss reject`.');
+      consola.info('Review fixes, then run `mossbase approve` or `mossbase reject`.');
     }
 
     if (result.status === 'incomplete') {

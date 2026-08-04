@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { afterEach, describe, expect, it } from 'vitest';
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 import { FsKnowledgeStore } from './fs-store.js';
 
 const tempDirs: string[] = [];
@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 function createVault(): { dir: string; store: FsKnowledgeStore } {
-  const dir = mkdtempSync(join(tmpdir(), 'memoss-vault-'));
+  const dir = mkdtempSync(join(tmpdir(), 'mossbase-vault-'));
   tempDirs.push(dir);
   mkdirSync(join(dir, 'topics'), { recursive: true });
   return { dir, store: new FsKnowledgeStore(dir) };
@@ -35,7 +35,7 @@ describe('FsKnowledgeStore', () => {
     await store.writePage('topics/alpha.md', doc);
     expect(await store.readPage('topics/alpha.md')).toEqual(doc);
     await store.deletePage('topics/alpha.md');
-    await expect(store.readPage('topics/alpha.md')).rejects.toThrow(MemossError);
+    await expect(store.readPage('topics/alpha.md')).rejects.toThrow(MossbaseError);
   });
 
   it('lists pages excluding reserved files', async () => {

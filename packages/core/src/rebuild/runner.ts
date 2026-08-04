@@ -2,7 +2,7 @@ import { createDraftBranchName, SimpleGitAdapter } from '../adapters/simple-git.
 import { loadVaultConfig, type ModelSpec } from '../config/vault-config.js';
 import { runIngest } from '../engine/ingest-runner.js';
 import type { AgentStepSummary } from '../engine/types.js';
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 import { regenerateIndexes } from '../okf/index-builder.js';
 import { vaultExists } from '../engine/runner-setup.js';
 import {
@@ -56,7 +56,7 @@ export interface RebuildReport {
 
 export async function runRebuild(opts: RebuildOptions): Promise<RebuildReport> {
   if (!vaultExists(opts.vaultRoot)) {
-    throw new MemossError(
+    throw new MossbaseError(
       'VAULT_NOT_FOUND',
       `No vault found at ${opts.vaultRoot}`,
     );
@@ -65,7 +65,7 @@ export async function runRebuild(opts: RebuildOptions): Promise<RebuildReport> {
   const from = opts.from ?? 'manifest';
   const sources = discoverRebuildSources(opts.vaultRoot, from);
   if (sources.length === 0) {
-    throw new MemossError(
+    throw new MossbaseError(
       'VAULT_NOT_FOUND',
       `No sources found (origin: ${from}). Add sources via ingest or place files under sources/raw/.`,
     );

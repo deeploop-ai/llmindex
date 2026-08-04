@@ -1,9 +1,9 @@
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 import type { PolicyViolation } from './augment.js';
 
 export function enforcePolicyViolation(violation: PolicyViolation): void {
   if (violation.action === 'error') {
-    throw new MemossError('POLICY_VIOLATION', violation.message);
+    throw new MossbaseError('POLICY_VIOLATION', violation.message);
   }
 }
 

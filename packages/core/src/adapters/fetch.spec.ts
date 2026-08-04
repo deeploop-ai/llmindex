@@ -47,9 +47,9 @@ describe('fetchUrl', () => {
 
 describe('parseGitHubUri', () => {
   it('parses shorthand and full GitHub URLs', () => {
-    expect(parseGitHubUri('deeploop-ai/memoss')).toEqual({
+    expect(parseGitHubUri('deeploop-ai/mossbase')).toEqual({
       owner: 'deeploop-ai',
-      repo: 'memoss',
+      repo: 'mossbase',
       ref: 'main',
     });
     expect(parseGitHubUri('https://github.com/GoogleCloudPlatform/knowledge-catalog')).toEqual({

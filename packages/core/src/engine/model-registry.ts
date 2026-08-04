@@ -2,7 +2,7 @@ import { createAnthropic } from '@ai-sdk/anthropic';
 import { createOpenAI } from '@ai-sdk/openai';
 import type { LanguageModel } from 'ai';
 import type { ModelSpec } from '../config/vault-config.js';
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 
 const DEFAULT_KEY_ENV: Record<ModelSpec['provider'], string> = {
   anthropic: 'ANTHROPIC_API_KEY',
@@ -13,7 +13,7 @@ export function resolveModel(spec: ModelSpec): LanguageModel {
   const envVar = spec.api_key_env ?? DEFAULT_KEY_ENV[spec.provider];
   const apiKey = process.env[envVar];
   if (!apiKey) {
-    throw new MemossError(
+    throw new MossbaseError(
       'MISSING_API_KEY',
       `Set ${envVar} for provider "${spec.provider}"`,
     );
@@ -35,7 +35,7 @@ export function resolveModel(spec: ModelSpec): LanguageModel {
     }
     default: {
       const exhaustive: never = spec.provider;
-      throw new MemossError(
+      throw new MossbaseError(
         'INVALID_ARGUMENT',
         `Unsupported provider: ${exhaustive}`,
       );
@@ -50,7 +50,7 @@ export function parseModelOverride(
 ): ModelSpec {
   const slash = value.indexOf('/');
   if (slash <= 0 || slash === value.length - 1) {
-    throw new MemossError(
+    throw new MossbaseError(
       'INVALID_ARGUMENT',
       `Invalid model override "${value}". Expected format: provider/model`,
     );
@@ -58,7 +58,7 @@ export function parseModelOverride(
 
   const provider = value.slice(0, slash);
   if (provider !== 'anthropic' && provider !== 'openai') {
-    throw new MemossError(
+    throw new MossbaseError(
       'INVALID_ARGUMENT',
       `Unsupported provider "${provider}". Use anthropic or openai.`,
     );

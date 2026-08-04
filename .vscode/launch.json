@@ -4,9 +4,9 @@
     {
       "type": "node",
       "request": "launch",
-      "name": "Debug @memoss/cli with Nx",
+      "name": "Debug @mossbase/cli with Nx",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["exec", "nx", "serve", "@memoss/cli"],
+      "runtimeArgs": ["exec", "nx", "serve", "@mossbase/cli"],
       "env": {
         "NODE_OPTIONS": "--inspect=9229"
       },

@@ -1,4 +1,4 @@
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 import { buildSystemPrompt, createPromptContext } from '../engine/context.js';
 import { runAgentLoop } from '../engine/orchestrator.js';
 import {
@@ -30,7 +30,7 @@ export async function runShellAgentTurn(
   opts: ShellAgentTurnOptions,
 ): Promise<ShellAgentTurnResult> {
   if (!vaultExists(opts.vaultRoot)) {
-    throw new MemossError(
+    throw new MossbaseError(
       'VAULT_NOT_FOUND',
       `No vault found at ${opts.vaultRoot}`,
     );

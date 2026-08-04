@@ -1,7 +1,7 @@
 import { defineCommand } from 'citty';
 import { consola } from 'consola';
 import { resolve } from 'pathe';
-import { getDefaultVaultPath, SimpleGitAdapter } from '@memoss/core';
+import { getDefaultVaultPath, SimpleGitAdapter } from '@mossbase/core';
 import { basename } from 'node:path';
 import { initVaultFromSchemaPack, type SchemaPackName } from '../utils/schema-pack.js';
 
@@ -13,7 +13,7 @@ export const initCommand = defineCommand({
   args: {
     path: {
       type: 'positional',
-      description: 'Target directory (default: ~/.memoss-vault)',
+      description: 'Target directory (default: ~/.mossbase-vault)',
       required: false,
     },
     pack: {
@@ -48,7 +48,7 @@ export const initCommand = defineCommand({
 
     const git = new SimpleGitAdapter(targetPath);
     await git.init();
-    await git.commit('chore: initialize memoss vault');
+    await git.commit('chore: initialize mossbase vault');
 
     consola.success(`Initialized ${pack} vault at ${targetPath}`);
   },

@@ -38,7 +38,7 @@ describe('generateGraphHtml', () => {
   });
 
   it('does not interpret $\' in embedded bundle JSON as a replace pattern', () => {
-    const outDir = mkdtempSync(join(tmpdir(), 'memoss-viewer-'));
+    const outDir = mkdtempSync(join(tmpdir(), 'mossbase-viewer-'));
     tempDirs.push(outDir);
     const bundleRoot = join(outDir, 'bundle');
     const conceptDir = join(bundleRoot, 'topics');
@@ -58,7 +58,7 @@ describe('generateGraphHtml', () => {
   });
 
   it('escapes </script> in embedded bundle JSON', () => {
-    const outDir = mkdtempSync(join(tmpdir(), 'memoss-viewer-'));
+    const outDir = mkdtempSync(join(tmpdir(), 'mossbase-viewer-'));
     tempDirs.push(outDir);
     const bundleRoot = join(outDir, 'bundle');
     const conceptDir = join(bundleRoot, 'sources', 'extracted');
@@ -81,7 +81,7 @@ describe('generateGraphHtml', () => {
   });
 
   it('writes a self-contained HTML file', () => {
-    const outDir = mkdtempSync(join(tmpdir(), 'memoss-viewer-'));
+    const outDir = mkdtempSync(join(tmpdir(), 'mossbase-viewer-'));
     tempDirs.push(outDir);
     const outPath = join(outDir, 'viz.html');
 

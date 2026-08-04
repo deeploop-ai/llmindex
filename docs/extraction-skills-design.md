@@ -9,13 +9,13 @@
 ### 1.1 目标
 
 - 支持通过 **[Agent Skills](https://agentskills.io/specification)** 标准格式扩展文档提取能力（web、PDF、音视频、数据库等）。
-- **直接复用 [skills.sh](https://www.skills.sh/) 生态**：`npx skills add` 安装的 skill 无需 Memoss 专用字段或改造。
+- **直接复用 [skills.sh](https://www.skills.sh/) 生态**：`npx skills add` 安装的 skill 无需 Mossbase 专用字段或改造。
 - 将 **提取（Extract）** 与 **入库（Ingest）** 解耦：提取产出不可变 markdown 中间层，现有 Ingest Agent 职责不变。
 - Skill 路由采用混合策略：**显式指定 > vault 配置映射 > Agent 自选**。
 
 ### 1.2 非目标（本阶段）
 
-- 不要求 skill 作者添加 `metadata.memoss.*` 或任何 Memoss 扩展 frontmatter。
+- 不要求 skill 作者添加 `metadata.mossbase.*` 或任何 Mossbase 扩展 frontmatter。
 - 不实现 skill 市场 UI（复用 skills.sh + `npx skills` CLI）。
 - 不替换 Ingest Agent 的知识编译逻辑。
 - Phase 1 不实现 Fast Path（无 LLM 的单命令直跑优化）。
@@ -64,7 +64,7 @@ Extract 相关 skill 示例（均可 `npx skills add` 安装）：
 | `pdf` | anthropics/skills | PDF 文本/表格提取 |
 | `crawl4ai` | brettdavies/crawl4ai-skill | 爬取 + Markdown |
 
-Memoss **只消费标准 frontmatter**（`name`、`description`、`compatibility`、`allowed-tools`、`metadata`），路由与映射逻辑放在 Memoss 配置侧。
+Mossbase **只消费标准 frontmatter**（`name`、`description`、`compatibility`、`allowed-tools`、`metadata`），路由与映射逻辑放在 Mossbase 配置侧。
 
 ---
 
@@ -95,9 +95,9 @@ Memoss **只消费标准 frontmatter**（`name`、`description`、`compatibility
 
 | 命令 | 行为 |
 |------|------|
-| `memoss extract <source>` | 仅 Extract |
-| `memoss ingest <source>` | Extract（若需要）→ Ingest |
-| `memoss ingest <extracted.md>` | 跳过 Extract，直接 Ingest |
+| `mossbase extract <source>` | 仅 Extract |
+| `mossbase ingest <source>` | Extract（若需要）→ Ingest |
+| `mossbase ingest <extracted.md>` | 跳过 Extract，直接 Ingest |
 
 默认 **一键**；`extract` 子命令用于调试、缓存复用、人工审阅提取结果。
 
@@ -111,32 +111,32 @@ Memoss **只消费标准 frontmatter**（`name`、`description`、`compatibility
 
 | 优先级 | 路径 | 说明 |
 |--------|------|------|
-| 1 | `<vault>/.memoss/skills/` | Vault 级（可选，Memoss 专用覆盖目录） |
+| 1 | `<vault>/.mossbase/skills/` | Vault 级（可选，Mossbase 专用覆盖目录） |
 | 2 | `<vault>/.agents/skills/` | 项目级 canonical（`npx skills add` 默认） |
-| 3 | `~/.memoss/skills/` | 用户级覆盖 |
+| 3 | `~/.mossbase/skills/` | 用户级覆盖 |
 | 4 | `~/.agents/skills/` | 用户级 canonical |
 
 同名 skill：**vault 路径优先于用户路径**；同作用域内后扫描覆盖先扫描（记录 warning）。
 
 ### 5.2 与 `npx skills` 集成
 
-Memoss 注册为 skills CLI 支持的 agent，安装路径写入 `.agents/skills/`：
+Mossbase 注册为 skills CLI 支持的 agent，安装路径写入 `.agents/skills/`：
 
 ```bash
-# 推荐：Memoss 包装
-memoss skill add firecrawl/cli --skill firecrawl-scrape
+# 推荐：Mossbase 包装
+mossbase skill add firecrawl/cli --skill firecrawl-scrape
 
 # 等价底层
-npx skills add firecrawl/cli --skill firecrawl-scrape --agent memoss
+npx skills add firecrawl/cli --skill firecrawl-scrape --agent mossbase
 ```
 
 CLI 子命令：
 
 | 命令 | 说明 |
 |------|------|
-| `memoss skill add <source> [--skill <name>]` | 包装 `npx skills add` |
-| `memoss skill list` | 列出已发现 skill（catalog） |
-| `memoss skill update` | 包装 `npx skills update` |
+| `mossbase skill add <source> [--skill <name>]` | 包装 `npx skills add` |
+| `mossbase skill list` | 列出已发现 skill（catalog） |
+| `mossbase skill update` | 包装 `npx skills update` |
 
 ### 5.3 解析规则
 
@@ -181,7 +181,7 @@ CLI 子命令：
 ### 6.3 配置示例
 
 ```yaml
-# .memoss/config.yaml
+# .mossbase/config.yaml
 extraction:
   enabled: true
   auto_select: true          # 无映射时允许 Agent 自选；false 则仅用映射 + fallback
@@ -200,7 +200,7 @@ extraction:
   trust_project_skills: false
 ```
 
-用户级 `~/.memoss/config.yaml` 可提供默认 `extraction.skills` 映射；vault 级覆盖。
+用户级 `~/.mossbase/config.yaml` 可提供默认 `extraction.skills` 映射；vault 级覆盖。
 
 ### 6.4 Agent 自选（tier 4）
 
@@ -250,7 +250,7 @@ Extract Agent **独立 tool registry**，与 Ingest 隔离：
 ### 7.2 System Prompt 要点
 
 ```
-你是 Memoss Extract Agent。唯一任务：将来源转换为干净、可阅读的 Markdown。
+你是 Mossbase Extract Agent。唯一任务：将来源转换为干净、可阅读的 Markdown。
 
 规则：
 - 使用 available_skills 或已指定的 skill（{skill_name}）
@@ -342,7 +342,7 @@ cache_key = sha256(source_uri + skill_name + skill_md_mtime)
 
 命中且 `meta.json` 存在 → 跳过 Extract Agent，直接进入 Ingest。
 
-缓存目录：`<vault>/.memoss/cache/extract/`（或 sidecar 与 `sources/extracted/` 同目录用 hash 命名）。
+缓存目录：`<vault>/.mossbase/cache/extract/`（或 sidecar 与 `sources/extracted/` 同目录用 hash 命名）。
 
 ---
 
@@ -351,11 +351,11 @@ cache_key = sha256(source_uri + skill_name + skill_md_mtime)
 | 风险 | 缓解 |
 |------|------|
 | Skill 执行任意 bash | Extract 沙箱；网络/路径 scope；超时 |
-| 不可信仓库中的 project skill | `trust_project_skills: false` 时忽略 `<vault>/.agents/skills/`，除非用户 `memoss skill trust` |
-| 凭证泄露 | 仅环境变量 / `~/.memoss/secrets.yaml`（gitignore）；禁止写入 vault |
+| 不可信仓库中的 project skill | `trust_project_skills: false` 时忽略 `<vault>/.agents/skills/`，除非用户 `mossbase skill trust` |
+| 凭证泄露 | 仅环境变量 / `~/.mossbase/secrets.yaml`（gitignore）；禁止写入 vault |
 | 超大输出 | `bash` stdout 截断；skill 输出写文件 |
 
-参考 skills.sh 安全审计（Socket/Snyk）作为 `memoss skill add` 可选提示，非阻断。
+参考 skills.sh 安全审计（Socket/Snyk）作为 `mossbase skill add` 可选提示，非阻断。
 
 ---
 
@@ -387,7 +387,7 @@ apps/cli/src/commands/
 ### 11.1 公开 API
 
 ```typescript
-// @memoss/core
+// @mossbase/core
 export { discoverSkills, buildSkillCatalog } from './skills/catalog.js';
 export { resolveExtractorSkill } from './skills/router.js';
 export { runExtract, type ExtractRunOptions, type ExtractRunResult } from './engine/extract-runner.js';
@@ -399,24 +399,24 @@ export { runExtract, type ExtractRunOptions, type ExtractRunResult } from './eng
 
 ```bash
 # 安装 skill（标准生态）
-memoss skill add kepano/obsidian-skills --skill defuddle
-memoss skill add anthropics/skills --skill pdf
+mossbase skill add kepano/obsidian-skills --skill defuddle
+mossbase skill add anthropics/skills --skill pdf
 
 # 列出已安装
-memoss skill list
+mossbase skill list
 
 # 仅提取
-memoss extract https://example.com
-memoss extract report.pdf --skill pdf
+mossbase extract https://example.com
+mossbase extract report.pdf --skill pdf
 
 # 提取 + 入库（默认）
-memoss ingest https://example.com                    # config: web → defuddle
-memoss ingest https://example.com --skill firecrawl-scrape
-memoss ingest report.pdf --skill pdf
-memoss ingest sources/extracted/report.md            # 跳过 extract
+mossbase ingest https://example.com                    # config: web → defuddle
+mossbase ingest https://example.com --skill firecrawl-scrape
+mossbase ingest report.pdf --skill pdf
+mossbase ingest sources/extracted/report.md            # 跳过 extract
 
 # 信任项目 skill
-memoss skill trust
+mossbase skill trust
 ```
 
 ---
@@ -449,19 +449,19 @@ const extractionConfigSchema = z.object({
 - [ ] `skills/discovery` + `parse-skill-md` + `catalog`
 - [ ] `skills/router`（混合 C：CLI > config > auto_select > fallback）
 - [ ] Extract Agent + `activate_skill` + `bash` + `read_file` + `write_file`
-- [ ] `runExtract()` + `memoss extract`
+- [ ] `runExtract()` + `mossbase extract`
 - [ ] `runIngest` 集成 `extract: 'auto'`
-- [ ] `memoss skill add` / `list`（包装 npx skills）
-- [ ] 向 vercel-labs/skills 提交 `memoss` agent 路径映射
+- [ ] `mossbase skill add` / `list`（包装 npx skills）
+- [ ] 向 vercel-labs/skills 提交 `mossbase` agent 路径映射
 
-**验收：** 安装 `defuddle` + `pdf`，`memoss ingest <url>` 与 `memoss ingest file.pdf` 端到端成功。
+**验收：** 安装 `defuddle` + `pdf`，`mossbase ingest <url>` 与 `mossbase ingest file.pdf` 端到端成功。
 
 ### Phase 2 — 生产化
 
 - [ ] Extract 缓存
 - [ ] `sources/manifest.yaml` 集成（M9）
 - [ ] `skill_overrides` glob 路由
-- [ ] `memoss skill trust`
+- [ ] `mossbase skill trust`
 - [ ] Fast Path（可选：单命令 skill 无 LLM 直跑）
 
 ### Phase 3 — 复杂来源
@@ -474,10 +474,10 @@ const extractionConfigSchema = z.object({
 
 ## 15. 示例：jina / mineru（社区 skill）
 
-Memoss 不内置 jina/mineru；用户安装 **标准格式** 社区 skill 后在 config 映射：
+Mossbase 不内置 jina/mineru；用户安装 **标准格式** 社区 skill 后在 config 映射：
 
 ```bash
-memoss skill add <owner/repo> --skill jina-reader
+mossbase skill add <owner/repo> --skill jina-reader
 ```
 
 ```yaml
@@ -487,7 +487,7 @@ extraction:
     pdf: mineru-pdf
 ```
 
-Skill 作者只需按 agentskills.io 规范编写 SKILL.md（调用 Jina Reader API 或 MinerU CLI 的步骤），无需 Memoss 专用字段。
+Skill 作者只需按 agentskills.io 规范编写 SKILL.md（调用 Jina Reader API 或 MinerU CLI 的步骤），无需 Mossbase 专用字段。
 
 ---
 
@@ -505,7 +505,7 @@ CI 不依赖外部 API（jina/firecrawl）；用 vault 内 **test skill** 目录
 
 ## 17. 开放问题
 
-1. **vercel-labs/skills agent 注册**：需 PR 添加 `memoss` → `.agents/skills/` 映射；落地前可用 `--dir` 手动指定。
+1. **vercel-labs/skills agent 注册**：需 PR 添加 `mossbase` → `.agents/skills/` 映射；落地前可用 `--dir` 手动指定。
 2. **Windows bash**：Extract Agent 默认 `bash`；Windows 需 `shell: powershell` 或 WSL 检测（Phase 1 文档注明 WSL 推荐）。
 3. **MCP 暴露**：Phase 2 将 `run_extract` 注册为 MCP tool，与 `run_ingest` 并列。
 

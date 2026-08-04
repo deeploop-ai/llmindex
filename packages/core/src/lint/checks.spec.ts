@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 function createVault(): FsKnowledgeStore {
-  const root = mkdtempSync(join(tmpdir(), 'memoss-lint-checks-'));
+  const root = mkdtempSync(join(tmpdir(), 'mossbase-lint-checks-'));
   tempDirs.push(root);
   mkdirSync(join(root, 'topics'), { recursive: true });
   return new FsKnowledgeStore(root);

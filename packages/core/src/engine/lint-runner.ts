@@ -1,4 +1,4 @@
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 import {
   buildSystemPrompt,
   createPromptContext,
@@ -44,7 +44,7 @@ function formatDeterministicIssuesForPrompt(
 
 export async function runLint(opts: LintRunOptions): Promise<LintRunResult> {
   if (!vaultExists(opts.vaultRoot)) {
-    throw new MemossError(
+    throw new MossbaseError(
       'VAULT_NOT_FOUND',
       `No vault found at ${opts.vaultRoot}`,
     );
@@ -133,7 +133,7 @@ export async function runLintDeterministic(
   vaultRoot: string,
 ): Promise<LintReport> {
   if (!vaultExists(vaultRoot)) {
-    throw new MemossError(
+    throw new MossbaseError(
       'VAULT_NOT_FOUND',
       `No vault found at ${vaultRoot}`,
     );

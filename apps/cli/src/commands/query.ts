@@ -1,6 +1,6 @@
 import { defineCommand } from 'citty';
 import { consola } from 'consola';
-import { runQuery } from '@memoss/core';
+import { runQuery } from '@mossbase/core';
 import { resolveVaultRoot } from '../utils/vault.js';
 import { resolveModelArgs } from '../utils/model-args.js';
 import { logAgentStep } from '../utils/errors.js';

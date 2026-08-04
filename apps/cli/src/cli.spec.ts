@@ -21,16 +21,16 @@ describe('shouldLaunchShell', () => {
     expect(shouldLaunchShell(['--help'])).toBe(false);
   });
 
-  it('respects MEMOSS_NO_TUI', () => {
-    const prev = process.env.MEMOSS_NO_TUI;
-    process.env.MEMOSS_NO_TUI = '1';
+  it('respects MOSSBASE_NO_TUI', () => {
+    const prev = process.env.MOSSBASE_NO_TUI;
+    process.env.MOSSBASE_NO_TUI = '1';
     try {
       expect(shouldLaunchShell([])).toBe(false);
     } finally {
       if (prev === undefined) {
-        delete process.env.MEMOSS_NO_TUI;
+        delete process.env.MOSSBASE_NO_TUI;
       } else {
-        process.env.MEMOSS_NO_TUI = prev;
+        process.env.MOSSBASE_NO_TUI = prev;
       }
     }
   });

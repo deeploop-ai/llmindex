@@ -5,7 +5,7 @@ export default defineConfig(() => ({
   cacheDir: '../../node_modules/.vite/packages/mcp',
   plugins: [],
   test: {
-    name: '@memoss/mcp-server',
+    name: '@mossbase/mcp-server',
     watch: false,
     globals: true,
     environment: 'node',

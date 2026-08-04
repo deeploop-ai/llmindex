@@ -1,6 +1,6 @@
 # Research Knowledge Base
 
-Welcome to your Memoss research vault.
+Welcome to your Mossbase research vault.
 
 ## Sections
 

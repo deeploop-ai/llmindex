@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { loadVaultConfig } from '../config/vault-config.js';
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 import { buildSkillCatalog } from '../skills/catalog.js';
 import { discoverSkills } from '../skills/discovery.js';
 import { registerExtractProvenance } from '../provenance/manifest.js';
@@ -264,7 +264,7 @@ export async function runExtract(
   opts: ExtractRunOptions,
 ): Promise<ExtractRunResult> {
   if (!vaultExists(opts.vaultRoot)) {
-    throw new MemossError(
+    throw new MossbaseError(
       'VAULT_NOT_FOUND',
       `No vault found at ${opts.vaultRoot}`,
     );
@@ -442,7 +442,7 @@ export async function runExtract(
         totalSteps: 0,
       };
     }
-    throw new MemossError('SKILL_ERROR', `Skill not found: ${selectedSkill}`);
+    throw new MossbaseError('SKILL_ERROR', `Skill not found: ${selectedSkill}`);
   }
 
   if (
@@ -635,7 +635,7 @@ export async function runExtract(
         totalSteps: agentResult.totalSteps,
       };
     }
-    throw new MemossError(
+    throw new MossbaseError(
       'EXTRACT_ERROR',
       `Extract agent finished without writing ${relativeMarkdown}`,
     );
@@ -701,7 +701,7 @@ export async function resolveIngestSource(
   }
 
   if (result.status !== 'complete' || !result.outputPath) {
-    throw new MemossError(
+    throw new MossbaseError(
       'EXTRACT_ERROR',
       `Extract did not complete successfully (status: ${result.status}). Ingest aborted.`,
     );

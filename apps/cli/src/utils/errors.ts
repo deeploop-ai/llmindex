@@ -1,11 +1,11 @@
 import { consola } from 'consola';
-import { MemossError } from '@memoss/core';
+import { MossbaseError } from '@mossbase/core';
 import { ExitCode, type ExitCodeValue } from '../exit-codes.js';
 
 export function handleCommandError(error: unknown): never {
-  if (error instanceof MemossError) {
+  if (error instanceof MossbaseError) {
     consola.error(`[${error.code}] ${error.message}`);
-    const code = mapMemossErrorToExit(error);
+    const code = mapMossbaseErrorToExit(error);
     process.exit(code);
   }
 
@@ -18,7 +18,7 @@ export function handleCommandError(error: unknown): never {
   process.exit(ExitCode.RUNTIME_ERROR);
 }
 
-function mapMemossErrorToExit(error: MemossError): ExitCodeValue {
+function mapMossbaseErrorToExit(error: MossbaseError): ExitCodeValue {
   switch (error.code) {
     case 'VAULT_NOT_FOUND':
     case 'OKF_VALIDATION_ERROR':

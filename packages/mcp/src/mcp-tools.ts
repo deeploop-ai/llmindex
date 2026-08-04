@@ -14,7 +14,7 @@ import {
   runQuerySchema,
   type ToolName,
   type ToolRegistry,
-} from '@memoss/core';
+} from '@mossbase/core';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { z } from 'zod';
 import {
@@ -49,17 +49,17 @@ export const MCP_TOOL_NAMES: McpToolName[] = [
 
 /** Shown to MCP clients for tool routing (e.g. Cherry Studio). */
 export const RUN_INGEST_TOOL_DESCRIPTION =
-  'Add a URL, file, or other source to the Memoss knowledge base: extract content when needed, then analyze and update wiki pages, indexes, and the activity log. Prefer this over run_extract when the user wants to ingest, save, or add content to the KB. Defaults to async (returns jobId); set async:false to block. Poll run_ingest_status for results.';
+  'Add a URL, file, or other source to the Mossbase knowledge base: extract content when needed, then analyze and update wiki pages, indexes, and the activity log. Prefer this over run_extract when the user wants to ingest, save, or add content to the KB. Defaults to async (returns jobId); set async:false to block. Poll run_ingest_status for results.';
 
 export const RUN_EXTRACT_TOOL_DESCRIPTION =
   'Extract-only: convert a source to markdown under sources/extracted/ using agent skills. Does NOT add content to the knowledge base or update wiki pages. Use run_ingest when the user wants to save or add a URL/file to the KB.';
 
-export interface MemossMcpContext {
+export interface MossbaseMcpContext {
   vaultRoot: string;
   registry: ToolRegistry;
 }
 
-export function createMemossMcpContext(vaultRoot: string): MemossMcpContext {
+export function createMossbaseMcpContext(vaultRoot: string): MossbaseMcpContext {
   const setup = createRunnerSetup({ vaultRoot });
   return { vaultRoot, registry: setup.tools };
 }
@@ -171,9 +171,9 @@ async function executeRegistryTool(
   }
 }
 
-export function registerMemossTools(
+export function registerMossbaseTools(
   server: McpServer,
-  ctx: MemossMcpContext,
+  ctx: MossbaseMcpContext,
   handlers: {
     runIngest: (args: z.infer<typeof runIngestSchema>) => Promise<unknown>;
     runIngestStatus: (
@@ -259,13 +259,13 @@ export function registerMemossTools(
   }
 }
 
-export interface CreateMemossMcpServerOptions {
+export interface CreateMossbaseMcpServerOptions {
   vaultRoot: string;
   capabilities?: readonly McpCapability[];
 }
 
-export function createMemossMcpServer(
-  vaultRootOrOptions: string | CreateMemossMcpServerOptions,
+export function createMossbaseMcpServer(
+  vaultRootOrOptions: string | CreateMossbaseMcpServerOptions,
 ): McpServer {
   const options =
     typeof vaultRootOrOptions === 'string'
@@ -274,13 +274,13 @@ export function createMemossMcpServer(
   const capabilities = options.capabilities ?? DEFAULT_MCP_CAPABILITIES;
   const vaultRoot = options.vaultRoot;
 
-  const ctx = createMemossMcpContext(vaultRoot);
+  const ctx = createMossbaseMcpContext(vaultRoot);
   const server = new McpServer({
-    name: 'memoss',
+    name: 'mossbase',
     version: MCP_SERVER_VERSION,
   });
 
-  registerMemossTools(
+  registerMossbaseTools(
     server,
     ctx,
     {

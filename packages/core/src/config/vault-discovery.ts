@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 import { getDefaultVaultPath, getUserConfigDir } from './user-paths.js';
 
 export interface DiscoverVaultOptions {
@@ -15,7 +15,7 @@ export function discoverVaultPath(options: DiscoverVaultOptions = {}): string {
     return resolved;
   }
 
-  const envPath = process.env.MEMOSS_VAULT_PATH;
+  const envPath = process.env.MOSSBASE_VAULT_PATH;
   if (envPath) {
     const resolved = resolve(envPath);
     assertVault(resolved);
@@ -33,9 +33,9 @@ export function discoverVaultPath(options: DiscoverVaultOptions = {}): string {
     return defaultVault;
   }
 
-  throw new MemossError(
+  throw new MossbaseError(
     'VAULT_NOT_FOUND',
-    'No vault found. Run `memoss init` to create a default vault at ~/.memoss-vault, or pass --vault / -C.',
+    'No vault found. Run `mossbase init` to create a default vault at ~/.mossbase-vault, or pass --vault / -C.',
   );
 }
 
@@ -56,19 +56,19 @@ export function findVaultInAncestors(startDir: string): string | undefined {
 
 export function isVaultRoot(path: string): boolean {
   const resolved = resolve(path);
-  const memossDir = resolve(resolved, '.memoss');
-  // ~/.memoss holds user-level shared config, not a vault root.
-  if (memossDir === resolve(getUserConfigDir())) {
+  const mossbaseDir = resolve(resolved, '.mossbase');
+  // ~/.mossbase holds user-level shared config, not a vault root.
+  if (mossbaseDir === resolve(getUserConfigDir())) {
     return false;
   }
-  return existsSync(resolve(memossDir, 'config.yaml'));
+  return existsSync(resolve(mossbaseDir, 'config.yaml'));
 }
 
 function assertVault(path: string): void {
   if (!isVaultRoot(path)) {
-    throw new MemossError(
+    throw new MossbaseError(
       'VAULT_NOT_FOUND',
-      `No vault config at ${resolve(path, '.memoss', 'config.yaml')}`,
+      `No vault config at ${resolve(path, '.mossbase', 'config.yaml')}`,
     );
   }
 }

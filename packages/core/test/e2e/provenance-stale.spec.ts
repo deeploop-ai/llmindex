@@ -16,13 +16,13 @@ afterEach(() => {
 });
 
 function createVault(): string {
-  const root = mkdtempSync(join(tmpdir(), 'memoss-e2e-stale-'));
+  const root = mkdtempSync(join(tmpdir(), 'mossbase-e2e-stale-'));
   tempDirs.push(root);
-  mkdirSync(join(root, '.memoss'), { recursive: true });
+  mkdirSync(join(root, '.mossbase'), { recursive: true });
   mkdirSync(join(root, 'topics'), { recursive: true });
   mkdirSync(join(root, 'sources'), { recursive: true });
   writeFileSync(
-    join(root, '.memoss', 'config.yaml'),
+    join(root, '.mossbase', 'config.yaml'),
     [
       'name: stale-vault',
       'okf_version: "0.1"',

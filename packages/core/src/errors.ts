@@ -13,24 +13,24 @@ export type ErrorCode =
   | 'EXTRACT_ERROR'
   | 'SKILL_ERROR';
 
-export class MemossError extends Error {
+export class MossbaseError extends Error {
   constructor(
     readonly code: ErrorCode,
     message: string,
   ) {
     super(message);
-    this.name = 'MemossError';
+    this.name = 'MossbaseError';
   }
 }
 
-export class OKFDocumentError extends MemossError {
+export class OKFDocumentError extends MossbaseError {
   constructor(message: string) {
     super('OKF_DOCUMENT_ERROR', message);
     this.name = 'OKFDocumentError';
   }
 }
 
-export class OKFValidationError extends MemossError {
+export class OKFValidationError extends MossbaseError {
   constructor(message: string) {
     super('OKF_VALIDATION_ERROR', message);
     this.name = 'OKFValidationError';

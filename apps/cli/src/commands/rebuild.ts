@@ -1,6 +1,6 @@
 import { defineCommand } from 'citty';
 import { consola } from 'consola';
-import { runRebuild, type RebuildSourceOrigin } from '@memoss/core';
+import { runRebuild, type RebuildSourceOrigin } from '@mossbase/core';
 import { resolveVaultRoot } from '../utils/vault.js';
 import { resolveSchemaPacksRoot } from '../utils/schema-pack.js';
 import { resolveModelArgs } from '../utils/model-args.js';
@@ -144,7 +144,7 @@ export const rebuildCommand = defineCommand({
 
     if (report.draftBranch) {
       consola.info(`Draft branch: ${report.draftBranch}`);
-      consola.info('Review changes, then run `memoss approve` or `memoss reject`.');
+      consola.info('Review changes, then run `mossbase approve` or `mossbase reject`.');
     }
 
     if (failed.some((item) => item.status === 'rejected')) {

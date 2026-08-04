@@ -7,7 +7,7 @@ import { parsePoliciesConfig } from '../policies/config.js';
 import { regenerateIndexes } from '../okf/index-builder.js';
 import { runDeterministicLint } from '../lint/checks.js';
 import { computeHealthScore, summarizeLintIssues } from '../lint/score.js';
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 
 export interface MigrateOptions {
   vaultRoot: string;
@@ -25,7 +25,7 @@ export interface MigrateReport {
 }
 
 function upgradeConfig(vaultRoot: string, dryRun: boolean): boolean {
-  const configPath = join(vaultRoot, '.memoss', 'config.yaml');
+  const configPath = join(vaultRoot, '.mossbase', 'config.yaml');
   if (!existsSync(configPath)) {
     return false;
   }
@@ -88,8 +88,8 @@ async function fixCitationsFromResource(
 }
 
 export async function runMigrate(opts: MigrateOptions): Promise<MigrateReport> {
-  if (!existsSync(join(opts.vaultRoot, '.memoss', 'config.yaml'))) {
-    throw new MemossError(
+  if (!existsSync(join(opts.vaultRoot, '.mossbase', 'config.yaml'))) {
+    throw new MossbaseError(
       'VAULT_NOT_FOUND',
       `No vault found at ${opts.vaultRoot}`,
     );

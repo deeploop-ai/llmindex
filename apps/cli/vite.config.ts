@@ -5,7 +5,7 @@ export default defineConfig(() => ({
   cacheDir: '../../node_modules/.vite/apps/cli',
   plugins: [],
   test: {
-    name: '@memoss/cli',
+    name: '@mossbase/cli',
     watch: false,
     globals: true,
     environment: 'node',

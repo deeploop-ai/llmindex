@@ -15,7 +15,7 @@ import {
   runTuningPass,
   saveShellSession,
   type ShellTaskProposal,
-} from '@memoss/core';
+} from '@mossbase/core';
 import { resolveShellVault, loadVaultHeader } from './vault.js';
 
 async function resolveShellVaultLocal(vaultArg?: string): Promise<string> {
@@ -194,7 +194,7 @@ export async function runReadlineShell(vaultArg?: string): Promise<void> {
 
   printHeaderSync(vaultRoot);
   consola.log(
-    'Memoss Shell — 自然语言驱动（导入 URL、提问、lint、批准 draft）。输入 exit 退出。\n',
+    'Mossbase Shell — 自然语言驱动（导入 URL、提问、lint、批准 draft）。输入 exit 退出。\n',
   );
 
   const userConfigDir = getUserConfigDir();

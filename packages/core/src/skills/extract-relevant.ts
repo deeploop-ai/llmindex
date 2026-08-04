@@ -2,9 +2,9 @@ import type { VaultConfig } from '../config/vault-config.js';
 import { findFastPathScript } from './fast-path.js';
 import type { SkillRecord, SkillScope } from './types.js';
 
-const MEMOSS_SKILL_SCOPES = new Set<SkillScope>(['user-memoss', 'vault-memoss']);
+const MOSSBASE_SKILL_SCOPES = new Set<SkillScope>(['user-mossbase', 'vault-mossbase']);
 
-/** Heuristic for shared .agents/skills installs (e.g. firecrawl) without memoss metadata. */
+/** Heuristic for shared .agents/skills installs (e.g. firecrawl) without mossbase metadata. */
 const EXTRACT_SIGNAL_RE =
   /\b(extract|scrape|crawl|fetch|convert|parse|pdf|docx|pptx|xlsx|markdown|html|webpage|web page|web site|website|url|document|transcript|ocr|firecrawl|readability|defuddle)\b/i;
 
@@ -32,7 +32,7 @@ export function isExtractRelevantSkill(
   if (isConfigMappedSkill(name, config)) {
     return true;
   }
-  if (MEMOSS_SKILL_SCOPES.has(record.scope)) {
+  if (MOSSBASE_SKILL_SCOPES.has(record.scope)) {
     return true;
   }
   if (findFastPathScript(record.baseDir)) {

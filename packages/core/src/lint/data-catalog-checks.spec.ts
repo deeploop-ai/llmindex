@@ -15,7 +15,7 @@ afterEach(() => {
 
 describe('runDataCatalogLint', () => {
   it('requires SQL block in metric references', async () => {
-    const vaultRoot = mkdtempSync(join(tmpdir(), 'memoss-dc-'));
+    const vaultRoot = mkdtempSync(join(tmpdir(), 'mossbase-dc-'));
     tempDirs.push(vaultRoot);
     mkdirSync(join(vaultRoot, 'references/metrics'), { recursive: true });
     const page = 'references/metrics/bad.md';
@@ -31,7 +31,7 @@ describe('runDataCatalogLint', () => {
   });
 
   it('passes metric with sql block', async () => {
-    const vaultRoot = mkdtempSync(join(tmpdir(), 'memoss-dc-'));
+    const vaultRoot = mkdtempSync(join(tmpdir(), 'mossbase-dc-'));
     tempDirs.push(vaultRoot);
     mkdirSync(join(vaultRoot, 'references/metrics'), { recursive: true });
     const page = 'references/metrics/good.md';

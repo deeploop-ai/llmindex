@@ -1,5 +1,5 @@
 import { resolve, sep } from 'node:path';
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 
 export function normalizeRelativePath(relativePath: string): string {
   return relativePath.replace(/\\/g, '/').replace(/^\.\/+/, '');
@@ -19,7 +19,7 @@ export function resolveContainedPath(
 ): string {
   const normalized = normalizeRelativePath(relativePath);
   if (normalized.includes('..')) {
-    throw new MemossError(
+    throw new MossbaseError(
       'POLICY_VIOLATION',
       `Path traversal rejected: ${relativePath}`,
     );
@@ -28,7 +28,7 @@ export function resolveContainedPath(
   const resolvedRoot = resolve(root);
   const absolute = resolve(resolvedRoot, normalized);
   if (!isPathInsideRoot(resolvedRoot, absolute)) {
-    throw new MemossError(
+    throw new MossbaseError(
       'POLICY_VIOLATION',
       `Path escapes vault root: ${relativePath}`,
     );

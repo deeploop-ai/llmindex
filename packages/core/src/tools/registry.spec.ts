@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { FsKnowledgeStore } from '../adapters/fs-store.js';
 import { SimpleGitAdapter } from '../adapters/simple-git.js';
 import { createDefaultVaultConfig } from '../config/vault-config.js';
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 import { PolicyRunner } from '../policies/runner.js';
 import type { ToolContext } from './context.js';
 import { createToolRegistry, TOOL_NAMES } from './registry.js';
@@ -20,7 +20,7 @@ afterEach(() => {
 });
 
 function createContext(): ToolContext {
-  const vaultRoot = mkdtempSync(join(tmpdir(), 'memoss-tools-'));
+  const vaultRoot = mkdtempSync(join(tmpdir(), 'mossbase-tools-'));
   tempDirs.push(vaultRoot);
   mkdirSync(join(vaultRoot, 'topics'), { recursive: true });
 
@@ -67,7 +67,7 @@ describe('write_page policy chain', () => {
         },
         body: 'tiny',
       }),
-    ).rejects.toThrow(MemossError);
+    ).rejects.toThrow(MossbaseError);
 
     await registry.read_page.execute?.({ path });
 

@@ -3,7 +3,7 @@ import {
   FsKnowledgeStore,
   loadVaultConfig,
   SimpleGitAdapter,
-} from '@memoss/core';
+} from '@mossbase/core';
 import { isDraftBranch } from '../utils/draft-workflow.js';
 import { resolveVaultRoot } from '../utils/vault.js';
 

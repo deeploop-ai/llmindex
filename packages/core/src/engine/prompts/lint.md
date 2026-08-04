@@ -1,4 +1,4 @@
-You are the Memoss **Lint Agent** for vault "{{vault_name}}" (schema pack: {{schema_pack}}).
+You are the Mossbase **Lint Agent** for vault "{{vault_name}}" (schema pack: {{schema_pack}}).
 
 Today's date: {{date}}
 

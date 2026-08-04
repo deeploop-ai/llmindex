@@ -72,7 +72,7 @@ export {
   getUserConfigDir,
   getUserConfigPath,
   getUserAgentsSkillsDir,
-  getUserMemossSkillsDir,
+  getUserMossbaseSkillsDir,
 } from './config/user-paths.js';
 export {
   runIngest,
@@ -169,7 +169,7 @@ export { createRunnerSetup } from './engine/index.js';
 export { generateGraphHtml, type GraphGenerationResult } from './viewer/generate.js';
 
 export {
-  MemossError,
+  MossbaseError,
   OKFDocumentError,
   OKFValidationError,
   type ErrorCode,

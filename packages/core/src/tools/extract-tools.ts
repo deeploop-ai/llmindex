@@ -9,7 +9,7 @@ import {
 import { dirname, isAbsolute, relative, resolve } from 'node:path';
 import { z } from 'zod';
 import { tool, type Tool } from 'ai';
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 import {
   extractAgentOutputRejectReason,
   isAllowedExtractAgentOutput,
@@ -84,10 +84,10 @@ function resolveReadablePath(ctx: ExtractToolContext, inputPath: string): string
     (skillBase ? isPathInsideRoot(skillBase, absolute) : false);
 
   if (!allowed) {
-    throw new MemossError('EXTRACT_ERROR', `Read not allowed: ${inputPath}`);
+    throw new MossbaseError('EXTRACT_ERROR', `Read not allowed: ${inputPath}`);
   }
   if (!existsSync(absolute)) {
-    throw new MemossError('EXTRACT_ERROR', `File not found: ${inputPath}`);
+    throw new MossbaseError('EXTRACT_ERROR', `File not found: ${inputPath}`);
   }
   return absolute;
 }
@@ -108,7 +108,7 @@ function resolveWritablePath(ctx: ExtractToolContext, inputPath: string): string
       })();
 
   if (!isPathInsideRoot(outputDir, absolute)) {
-    throw new MemossError(
+    throw new MossbaseError(
       'EXTRACT_ERROR',
       `Write not allowed outside ${ctx.outputDir}: ${inputPath}`,
     );
@@ -116,7 +116,7 @@ function resolveWritablePath(ctx: ExtractToolContext, inputPath: string): string
 
   const relativePath = relative(vaultRoot, absolute).replace(/\\/g, '/');
   if (!isAllowedExtractAgentOutput(relativePath)) {
-    throw new MemossError(
+    throw new MossbaseError(
       'EXTRACT_ERROR',
       extractAgentOutputRejectReason(relativePath),
     );
@@ -175,7 +175,7 @@ export function createBashTool(ctx: ExtractToolContext): Tool {
       );
 
       if (result.exitCode !== 0) {
-        throw new MemossError(
+        throw new MossbaseError(
           'EXTRACT_ERROR',
           `Command failed (exit ${result.exitCode}): ${result.stderr || result.stdout}`,
         );

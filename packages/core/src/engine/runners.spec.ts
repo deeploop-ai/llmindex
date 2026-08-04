@@ -7,7 +7,7 @@ import { runIngest } from './ingest-runner.js';
 import { runValidate } from './validate-runner.js';
 import { runLintDeterministic } from './lint-runner.js';
 import { FsKnowledgeStore } from '../adapters/fs-store.js';
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 
 vi.mock('ai', async (importOriginal) => {
   const actual = await importOriginal<typeof import('ai')>();
@@ -35,12 +35,12 @@ afterEach(() => {
 });
 
 function createVault(): string {
-  const root = mkdtempSync(join(tmpdir(), 'memoss-runner-'));
+  const root = mkdtempSync(join(tmpdir(), 'mossbase-runner-'));
   tempDirs.push(root);
-  mkdirSync(join(root, '.memoss'), { recursive: true });
+  mkdirSync(join(root, '.mossbase'), { recursive: true });
   mkdirSync(join(root, 'topics'), { recursive: true });
   writeFileSync(
-    join(root, '.memoss', 'config.yaml'),
+    join(root, '.mossbase', 'config.yaml'),
     [
       'name: runner-vault',
       'okf_version: "0.1"',
@@ -66,7 +66,7 @@ function createVault(): string {
       '  track_source_hash: false',
     ].join('\n'),
   );
-  writeFileSync(join(root, '.memoss', 'instructions.md'), 'Test instructions.');
+  writeFileSync(join(root, '.mossbase', 'instructions.md'), 'Test instructions.');
   writeFileSync(join(root, 'index.md'), '# Index\n');
   return root;
 }
@@ -75,7 +75,7 @@ describe('runQuery', () => {
   it('throws when vault is missing', async () => {
     await expect(
       runQuery({ vaultRoot: '/nonexistent/vault', question: 'hello?' }),
-    ).rejects.toThrow(MemossError);
+    ).rejects.toThrow(MossbaseError);
   });
 
   it('calls generateText with query system prompt and lightweight tools', async () => {
@@ -142,7 +142,7 @@ describe('runIngest', () => {
     });
 
     expect(result.status).toBe('complete');
-    expect(result.draftBranch).toMatch(/^memoss\/draft\/ingest-/);
+    expect(result.draftBranch).toMatch(/^mossbase\/draft\/ingest-/);
 
     const ingestCall = mockedGenerateText.mock.calls.at(-1)?.[0];
     expect(ingestCall?.system).toContain('Ingest Agent');
@@ -286,7 +286,7 @@ describe('E2E: ingest → query → lint pipeline', () => {
     });
 
     expect(ingestResult.status).toBe('complete');
-    expect(ingestResult.draftBranch).toMatch(/^memoss\/draft\/ingest-/);
+    expect(ingestResult.draftBranch).toMatch(/^mossbase\/draft\/ingest-/);
 
     // Verify ingest agent received correct tools
     const ingestCall = mockedGenerateText.mock.calls.at(-1)?.[0];

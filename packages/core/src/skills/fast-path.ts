@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawn } from 'node:child_process';
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 
 const SCRIPT_CANDIDATES = [
   'scripts/extract.sh',
@@ -81,7 +81,7 @@ export async function runFastPathExtract(input: {
       clearTimeout(timer);
       if (timedOut) {
         reject(
-          new MemossError(
+          new MossbaseError(
             'EXTRACT_ERROR',
             `Fast-path script timed out after ${input.timeoutMs}ms`,
           ),
@@ -90,7 +90,7 @@ export async function runFastPathExtract(input: {
       }
       if (code !== 0) {
         reject(
-          new MemossError(
+          new MossbaseError(
             'EXTRACT_ERROR',
             `Fast-path script failed (exit ${code}): ${stderr || 'unknown error'}`,
           ),
@@ -99,7 +99,7 @@ export async function runFastPathExtract(input: {
       }
       if (!existsSync(input.outputPath)) {
         reject(
-          new MemossError(
+          new MossbaseError(
             'EXTRACT_ERROR',
             `Fast-path script did not write output: ${input.outputPath}`,
           ),

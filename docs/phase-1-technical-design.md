@@ -1,4 +1,4 @@
-# Memoss — Phase 1 Technical Design
+# Mossbase — Phase 1 Technical Design
 
 **Version:** 0.1  
 **Date:** 2026-06-23  
@@ -15,12 +15,12 @@
 
 | Phase | Engineering focus |
 |-------|-------------------|
-| **1a** | `@memoss/core` · `@memoss/cli` · `@memoss/mcp-server` · schema packs · graph viewer |
+| **1a** | `@mossbase/core` · `@mossbase/cli` · `@mossbase/mcp-server` · schema packs · graph viewer |
 | **1b** | Web crawl runner · interactive ingest UX · provenance · lint health score · examples |
 
 ### 1.2 Design principles (engineering)
 
-1. **Thin apps, fat core** — CLI 与 MCP 只做 I/O 编排；业务逻辑全部在 `@memoss/core`。
+1. **Thin apps, fat core** — CLI 与 MCP 只做 I/O 编排；业务逻辑全部在 `@mossbase/core`。
 2. **File-system truth** — 不引入数据库；vault 即数据源。
 3. **Portable CLI** — 单文件 bundle + Node 20+，无 native 二进制依赖（Phase 1 不绑定 `rg`）。
 4. **Test the policies** — read-before-write、citation、draft branch 等信任原语必须有单元测试。
@@ -28,7 +28,7 @@
 
 ### 1.3 Explicit non-goals (Phase 1)
 
-- 向量检索 / hybrid search（Phase 2b `@memoss/search`）
+- 向量检索 / hybrid search（Phase 2b `@mossbase/search`）
 - MaC sync / catalog-bridge（Phase 2a）
 - Desktop / Web UI（Phase 2b）
 - 多 vault workspace、云端存储
@@ -71,9 +71,9 @@ Node CI 版本：**22 LTS**（与本地开发 Node 20+ 兼容；CI 用较新 LTS
 
 | Project | Bundler | Output | Notes |
 |---------|---------|--------|-------|
-| `@memoss/core` | `tsc` (`@nx/js:tsc`) | `dist/` ESM + `.d.ts` | 可发布库；保持类型导出完整 |
-| `@memoss/mcp-server` | `tsc` | `dist/` ESM + `.d.ts` | 薄包装层 |
-| `@memoss/cli` | **esbuild** (`bundle: true`) | `dist/main.js` 单文件 | `bin.memoss` → `node dist/main.js`；便于 `npm i -g` |
+| `@mossbase/core` | `tsc` (`@nx/js:tsc`) | `dist/` ESM + `.d.ts` | 可发布库；保持类型导出完整 |
+| `@mossbase/mcp-server` | `tsc` | `dist/` ESM + `.d.ts` | 薄包装层 |
+| `@mossbase/cli` | **esbuild** (`bundle: true`) | `dist/main.js` 单文件 | `bin.mossbase` → `node dist/main.js`；便于 `npm i -g` |
 
 **CLI esbuild 配置要点：**
 
@@ -88,12 +88,12 @@ Node CI 版本：**22 LTS**（与本地开发 Node 20+ 兼容；CI 用较新 LTS
 ## 3. Repository Layout (target)
 
 ```
-memoss/
+mossbase/
 ├── apps/
-│   └── cli/                         @memoss/cli
+│   └── cli/                         @mossbase/cli
 ├── packages/
-│   ├── core/                        @memoss/core
-│   └── mcp/                         @memoss/mcp-server
+│   ├── core/                        @mossbase/core
+│   └── mcp/                         @mossbase/mcp-server
 ├── schema-packs/
 │   ├── personal/
 │   └── research/
@@ -115,7 +115,7 @@ memoss/
 移除 Nx 模板占位包，避免与真实架构混淆：
 
 - 删除 `packages/{strings,colors,async,utils}`
-- 更新 `eslint.config.mjs` 的 `depConstraints` 为 Memoss 边界规则（见 §4.2）
+- 更新 `eslint.config.mjs` 的 `depConstraints` 为 Mossbase 边界规则（见 §4.2）
 - 更新 `NX.md` 或删除（避免误导贡献者）
 
 ---
@@ -126,24 +126,24 @@ memoss/
 
 ```mermaid
 flowchart TD
-  CLI["@memoss/cli"]
-  MCP["@memoss/mcp-server"]
-  CORE["@memoss/core"]
+  CLI["@mossbase/cli"]
+  MCP["@mossbase/mcp-server"]
+  CORE["@mossbase/core"]
 
   CLI --> CORE
   MCP --> CORE
 ```
 
-- `@memoss/core` **不依赖** 任何 `@memoss/*` 包
-- 外部消费者（未来 Desktop）只引 `@memoss/core` + 自选 UI
+- `@mossbase/core` **不依赖** 任何 `@mossbase/*` 包
+- 外部消费者（未来 Desktop）只引 `@mossbase/core` + 自选 UI
 
 ### 4.2 Nx module boundary tags
 
 | Project | Tags | May depend on |
 |---------|------|---------------|
-| `@memoss/core` | `scope:core`, `type:lib`, `publishable` | npm 依赖 only |
-| `@memoss/mcp-server` | `scope:mcp`, `type:lib`, `publishable` | `scope:core` |
-| `@memoss/cli` | `scope:cli`, `type:app` | `scope:core` |
+| `@mossbase/core` | `scope:core`, `type:lib`, `publishable` | npm 依赖 only |
+| `@mossbase/mcp-server` | `scope:mcp`, `type:lib`, `publishable` | `scope:core` |
+| `@mossbase/cli` | `scope:cli`, `type:app` | `scope:core` |
 
 ```javascript
 // eslint depConstraints (target)
@@ -152,7 +152,7 @@ flowchart TD
 { sourceTag: 'scope:core', onlyDependOnLibsWithTags: [] },
 ```
 
-### 4.3 `@memoss/core` public API surface
+### 4.3 `@mossbase/core` public API surface
 
 ```typescript
 // packages/core/src/index.ts — intentional exports only
@@ -178,7 +178,7 @@ export { createToolRegistry } from './tools/registry.js';
 export { generateGraphHtml } from './viewer/generate.js';
 
 // Errors
-export { MemossError, ErrorCode } from './errors.js';
+export { MossbaseError, ErrorCode } from './errors.js';
 ```
 
 内部模块（`policies/`、`prompts/`）不导出，减少 API 冻结面。
@@ -195,7 +195,7 @@ packages/core/src/
 ├── errors.ts
 ├── config/
 │   ├── vault-config.ts          # Zod schema + YAML load
-│   └── vault-discovery.ts       # walk up for .memoss/config.yaml
+│   └── vault-discovery.ts       # walk up for .mossbase/config.yaml
 ├── okf/
 │   ├── types.ts
 │   ├── document.ts              # parse / serialize (custom, not gray-matter)
@@ -253,11 +253,11 @@ packages/core/src/
 
 gray-matter 是优秀的通用 Markdown frontmatter 库，但 OKF 是 **Agent 高频读写的知识制品格式**，要求比「拆出 frontmatter + body」更严格。具体原因：
 
-| 维度 | gray-matter 行为 | OKF / Memoss 需求 | 冲突 |
+| 维度 | gray-matter 行为 | OKF / Mossbase 需求 | 冲突 |
 |------|------------------|-------------------|------|
 | **无 frontmatter 的文档** | 静默返回 `{ data: {}, content: fullText }` | 第三方 bundle 可能无 `---`；Agent **写入**必须是合法 OKF 块 | 读/写语义需在解析层区分，不能靠 gray-matter 默认行为 |
 | **未闭合的 `---`** | 行为不一致，可能整篇当 body | 必须抛出明确的 `OKFDocumentError`（与 k-c `document.py` 一致） | 错误语义不可控 |
-| **序列化 round-trip** | 经 `js-yaml` 输出，key 顺序、引号、多行字符串风格与输入不同 | Agent augment 后 `git diff` 应 **尽量只显示内容变更**；未知 frontmatter key 必须原样保留 | 纯语义变更也会触发大量 frontmatter 格式 diff，干扰 `memoss approve` |
+| **序列化 round-trip** | 经 `js-yaml` 输出，key 顺序、引号、多行字符串风格与输入不同 | Agent augment 后 `git diff` 应 **尽量只显示内容变更**；未知 frontmatter key 必须原样保留 | 纯语义变更也会触发大量 frontmatter 格式 diff，干扰 `mossbase approve` |
 | **校验边界** | 库不负责校验 | 需要 `validateForRead`（仅 `type`）与 `validateForWrite`（`type`+`title`+`description`）两套模式 | 校验与解析耦合在同一模块更清晰 |
 | **参考实现对齐** | — | knowledge-catalog `OKFDocument.parse/serialize` 是 **delimiter + PyYAML** 自定义实现 | 移植逻辑、对照测试更直接，而非再包一层 gray-matter |
 
@@ -329,12 +329,12 @@ export const vaultConfigSchema = z.object({
 });
 ```
 
-`memoss init` 默认 `schema_pack: research`（可用 `--pack` 覆盖）；`loadVaultConfig(path)` 在每次操作前调用。
+`mossbase init` 默认 `schema_pack: research`（可用 `--pack` 覆盖）；`loadVaultConfig(path)` 在每次操作前调用。
 
-**`.memoss/config.yaml` 示例（模型段）：**
+**`.mossbase/config.yaml` 示例（模型段）：**
 
 ```yaml
-schema_pack: research          # 默认；memoss init 不传 --pack 时使用
+schema_pack: research          # 默认；mossbase init 不传 --pack 时使用
 
 agent:
   default_model:               # Ingest / WebCrawl
@@ -399,13 +399,13 @@ interface GitAdapter {
 **Draft branch 命名规范：**
 
 ```
-memoss/draft/<operation>-<YYYYMMDD-HHmmss>
-// 例: memoss/draft/ingest-20260623-143022
+mossbase/draft/<operation>-<YYYYMMDD-HHmmss>
+// 例: mossbase/draft/ingest-20260623-143022
 ```
 
-**`memoss approve` 流程：**
+**`mossbase approve` 流程：**
 
-1. 检测当前分支是否为 `memoss/draft/*`
+1. 检测当前分支是否为 `mossbase/draft/*`
 2. `git checkout main`（或用户配置的 default branch）
 3. `git merge --ff-only <draft-branch>`（失败则提示手动解决）
 4. `git branch -d <draft-branch>`
@@ -512,7 +512,7 @@ interface SourceContent {
 
 ```typescript
 // fetch.ts pipeline
-// 1. fetch(url, { headers: { 'User-Agent': 'memoss/0.1 (+https://github.com/...)' } })
+// 1. fetch(url, { headers: { 'User-Agent': 'mossbase/0.1 (+https://github.com/...)' } })
 // 2. if content-type is text/markdown → return as-is
 // 3. if text/html → Readability.parse → TurndownService.turndown
 // 4. truncate to 40KB UTF-8（与 k-c fetcher 一致）
@@ -569,7 +569,7 @@ const DEFAULT_KEY_ENV: Record<ModelProvider, string> = {
 export function resolveModel(spec: ModelSpec): LanguageModel {
   const apiKey = process.env[spec.api_key_env ?? DEFAULT_KEY_ENV[spec.provider]];
   if (!apiKey) {
-    throw new MemossError('MISSING_API_KEY', `Set ${spec.api_key_env ?? DEFAULT_KEY_ENV[spec.provider]}`);
+    throw new MossbaseError('MISSING_API_KEY', `Set ${spec.api_key_env ?? DEFAULT_KEY_ENV[spec.provider]}`);
   }
 
   switch (spec.provider) {
@@ -600,8 +600,8 @@ export function resolveModel(spec: ModelSpec): LanguageModel {
 **CLI 覆盖（可选）：**
 
 ```bash
-memoss query "..." --model openai/gpt-4.1-mini
-memoss ingest "..." --model openai/deepseek-chat --base-url https://api.deepseek.com/v1
+mossbase query "..." --model openai/gpt-4.1-mini
+mossbase ingest "..." --model openai/deepseek-chat --base-url https://api.deepseek.com/v1
 ```
 
 `--model` 格式：`<provider>/<model>`；`--base-url` 仅对 `openai` provider 生效。覆盖只影响当次命令，不写回 config。
@@ -624,7 +624,7 @@ export async function runAgentLoop(opts: {
 
 - 每步记录 tool calls 供 CLI 打印进度（`consola` info 级别）
 - 达到 `max_steps` 未终止 → 返回 `INCOMPLETE` 状态，不静默成功
-- 用户中断（SIGINT）→ 若在 draft branch，提示 `memoss reject`
+- 用户中断（SIGINT）→ 若在 draft branch，提示 `mossbase reject`
 
 ### 7.4 Runner 与 tool 子集
 
@@ -637,7 +637,7 @@ export async function runAgentLoop(opts: {
 
 Prompt 模板从 `engine/prompts/*.md` 加载，注入：
 
-- `{{vault_name}}`, `{{schema_pack}}`, `{{instructions}}`（`.memoss/instructions.md` 内容）
+- `{{vault_name}}`, `{{schema_pack}}`, `{{instructions}}`（`.mossbase/instructions.md` 内容）
 - `{{date}}` ISO 格式
 
 ### 7.5 Testing AI paths
@@ -650,7 +650,7 @@ Prompt 模板从 `engine/prompts/*.md` 加载，注入：
 
 ---
 
-## 8. CLI Design (`@memoss/cli`)
+## 8. CLI Design (`@mossbase/cli`)
 
 ### 8.1 Stack
 
@@ -659,7 +659,7 @@ Prompt 模板从 `engine/prompts/*.md` 加载，注入：
 | CLI framework | **`citty`** | 轻量、TS 原生、与 unjs 生态一致；子命令即对象树 |
 | Output | **`consola`** | 分级日志；`--verbose` / `--quiet` |
 | Prompts (1b) | **`@clack/prompts`** | interactive ingest 确认流 |
-| Open browser | **`open`** | `memoss view` |
+| Open browser | **`open`** | `mossbase view` |
 | Path | **`pathe`** | 跨平台路径 |
 
 **不采用 oclif** — 生成代码多、与 Nx monorepo 集成成本高。
@@ -667,7 +667,7 @@ Prompt 模板从 `engine/prompts/*.md` 加载，注入：
 ### 8.2 Command tree
 
 ```
-memoss
+mossbase
 ├── init [path] [--pack personal|research]  # 默认 research
 ├── ingest <source> [--type auto|file|web|github] [--no-draft]
 │   └── (1b) --crawl --seeds --max-pages --hosts --interactive
@@ -685,8 +685,8 @@ memoss
 ```typescript
 // 优先级
 // 1. --vault / -C flag
-// 2. MEMOSS_VAULT_PATH env
-// 3. 从 cwd 向上查找 .memoss/config.yaml
+// 2. MOSSBASE_VAULT_PATH env
+// 3. 从 cwd 向上查找 .mossbase/config.yaml
 // 4. 报错：未找到 vault
 ```
 
@@ -702,12 +702,12 @@ memoss
 
 ---
 
-## 9. MCP Server (`@memoss/mcp-server`)
+## 9. MCP Server (`@mossbase/mcp-server`)
 
 ### 9.1 Stack
 
 - `@modelcontextprotocol/sdk` **stdio transport**（默认）
-- Phase 1 不实现 SSE/HTTP（`memoss serve --port` 在 plan 中标注为预留）
+- Phase 1 不实现 SSE/HTTP（`mossbase serve --port` 在 plan 中标注为预留）
 
 ### 9.2 Tool exposure
 
@@ -729,7 +729,7 @@ MCP tool 的 `inputSchema` 直接由 Zod → JSON Schema 生成，与 CLI agent 
 ### 9.3 Server lifecycle
 
 ```typescript
-// memoss serve
+// mossbase serve
 // 1. discover vault
 // 2. load config
 // 3. create ToolContext
@@ -749,9 +749,9 @@ MCP tool 的 `inputSchema` 直接由 Zod → JSON Schema 生成，与 CLI agent 
 | `viz.html`, `viz.js`, `viz.css` | 复制到 `viewer/assets/`，构建时作为 static assets |
 | 数据注入 | `window.BUNDLE = {...}` JSON 内联到 HTML（与 k-c 相同） |
 
-`memoss view`：
+`mossbase view`：
 
-1. `generateGraphHtml(vaultRoot)` → 写入 `.memoss/viz.html`（或 `--output`）
+1. `generateGraphHtml(vaultRoot)` → 写入 `.mossbase/viz.html`（或 `--output`）
 2. `open(fileUrl)` 打开默认浏览器
 
 节点颜色：按 `type` 映射；palette 可通过 `schema_pack` 扩展。
@@ -764,7 +764,7 @@ MCP tool 的 `inputSchema` 直接由 Zod → JSON Schema 生成，与 CLI agent 
 
 ```
 schema-packs/research/
-├── .memoss/
+├── .mossbase/
 │   ├── config.yaml          # 含 {{name}} {{description}}
 │   └── instructions.md
 ├── index.md
@@ -776,8 +776,8 @@ schema-packs/research/
 ```
 
 - **不用 Handlebars** — 仅替换 `{{name}}`、`{{description}}`、`{{date}}`
-- `memoss init --pack research` → `fs.cp` + replace
-- **默认 pack：`research`**（`memoss init` 不传 `--pack` 时）
+- `mossbase init --pack research` → `fs.cp` + replace
+- **默认 pack：`research`**（`mossbase init` 不传 `--pack` 时）
 
 ---
 
@@ -895,7 +895,7 @@ packages/mcp/
 |---|----------|---------|----------------|
 | O1 | **ingest 默认是否走 draft** | 总是 draft vs `--no-draft` 可选 | 总是 draft（`git.enabled: false` 除外） |
 | O2 | **交互式 ingest 放 1a 还是 1b** | 计划写 1b | 保持 1b；1a 用非交互 |
-| O3 | **npm 包名** | `memoss` vs `@memoss/cli` 全局 bin | 发布 `memoss` bin；scope 包 `@memoss/cli` |
+| O3 | **npm 包名** | `mossbase` vs `@mossbase/cli` 全局 bin | 发布 `mossbase` bin；scope 包 `@mossbase/cli` |
 
 ---
 

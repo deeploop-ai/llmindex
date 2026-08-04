@@ -6,7 +6,7 @@ import {
 } from 'node:fs';
 import { dirname, extname, join, resolve, sep } from 'node:path';
 import type { ExtractionConfig } from '../config/vault-config.js';
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 import { hashBuffer, hashFileContent, isHttpSource, resolveLocalSourcePath } from './source-identity.js';
 import { sourceToSlug } from './slug.js';
 import type { ExtractKind } from './types.js';
@@ -22,7 +22,7 @@ export interface SourceArchive {
 }
 
 const USER_AGENT =
-  'memoss/0.1 (+https://github.com/deeploop-ai/memoss)';
+  'mossbase/0.1 (+https://github.com/deeploop-ai/mossbase)';
 
 const BINARY_EXTENSIONS = new Set([
   '.pdf',
@@ -216,7 +216,7 @@ async function archiveHttpSource(input: {
   });
 
   if (!response.ok) {
-    throw new MemossError(
+    throw new MossbaseError(
       'FETCH_ERROR',
       `HTTP ${response.status} archiving ${input.source}`,
     );
@@ -250,7 +250,7 @@ function archiveLocalSource(input: {
   const absolute = resolveLocalPath(input.source, input.vaultRoot);
 
   if (!existsSync(absolute)) {
-    throw new MemossError('EXTRACT_ERROR', `Source file not found: ${input.source}`);
+    throw new MossbaseError('EXTRACT_ERROR', `Source file not found: ${input.source}`);
   }
 
   if (isInsideVault(input.vaultRoot, absolute)) {

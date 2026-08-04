@@ -1,4 +1,4 @@
-# Memoss — Phase 1 Implementation Plan
+# Mossbase — Phase 1 Implementation Plan
 
 > **文档状态：** ✅ **已完成（归档）** — M0–M10 全部交付（2026-06-30 核对）。  
 > 当前活跃计划见 [Phase 2 Plan](phase-2-plan.md) · 文档索引见 [DOC-STATUS](DOC-STATUS.md)。
@@ -19,9 +19,9 @@
 
 | Package | npm Name | Content |
 |---------|----------|---------|
-| `packages/core` | `@memoss/core` | OKF parser, ingest/query/lint agents, tool registry, policies, interfaces + adapters |
-| `apps/cli` | `@memoss/cli` | CLI: `init` / `ingest` / `query` / `lint` / `status` / `view` / `serve` / `approve` |
-| `packages/mcp` | `@memoss/mcp-server` | MCP server exposing all core tools + operation runners |
+| `packages/core` | `@mossbase/core` | OKF parser, ingest/query/lint agents, tool registry, policies, interfaces + adapters |
+| `apps/cli` | `@mossbase/cli` | CLI: `init` / `ingest` / `query` / `lint` / `status` / `view` / `serve` / `approve` |
+| `packages/mcp` | `@mossbase/mcp-server` | MCP server exposing all core tools + operation runners |
 | `schema-packs/` | — | `personal`, `research` templates |
 
 ### Phase 1b (Months 4–6) — Crawl, Provenance, Quality
@@ -51,7 +51,7 @@
    pnpm nx g @nx/js:lib packages/mcp --bundler=tsc --unitTestRunner=vitest --linter=eslint
    pnpm nx g @nx/js:app apps/cli --bundler=tsc --unitTestRunner=vitest --linter=eslint
    ```
-3. Set up `@memoss/cli` with `bin` entry pointing to `src/main.ts`
+3. Set up `@mossbase/cli` with `bin` entry pointing to `src/main.ts`
 4. Configure dependencies: `cli → core`, `mcp → core`
 5. Set up GitHub Actions: lint → test → build on PR
 
@@ -146,7 +146,7 @@ interface GitAdapter {
   init(): Promise<void>;
   createBranch(name: string): Promise<void>;   // draft branch support
   checkout(branch: string): Promise<void>;
-  merge(branch: string): Promise<void>;        // memoss approve
+  merge(branch: string): Promise<void>;        // mossbase approve
   deleteBranch(name: string): Promise<void>;
 }
 ```
@@ -230,7 +230,7 @@ engine/
 7. write_index at affected directories
 8. append_log
 9. git_commit on draft branch
-10. Print diff summary; user runs memoss approve
+10. Print diff summary; user runs mossbase approve
 ```
 
 **Ingest prompt rules:**
@@ -281,21 +281,21 @@ engine/
 
 **Commands:**
 ```bash
-memoss init [path]                    # Create vault from schema pack
-memoss ingest <source> [--type web|file|github]
-memoss query "<question>" [--save]
-memoss lint [--fix]
-memoss approve                        # Merge draft branch to main
-memoss reject [--branch <name>]       # Discard draft branch
-memoss status                         # Page count, links, last ops, git state
-memoss view                           # Generate and open viz.html
-memoss serve [--port]                 # MCP server on stdio
+mossbase init [path]                    # Create vault from schema pack
+mossbase ingest <source> [--type web|file|github]
+mossbase query "<question>" [--save]
+mossbase lint [--fix]
+mossbase approve                        # Merge draft branch to main
+mossbase reject [--branch <name>]       # Discard draft branch
+mossbase status                         # Page count, links, last ops, git state
+mossbase view                           # Generate and open viz.html
+mossbase serve [--port]                 # MCP server on stdio
 ```
 
-**`memoss init` creates:**
+**`mossbase init` creates:**
 ```
-.memoss/config.yaml
-.memoss/instructions.md       # From schema pack template
+.mossbase/config.yaml
+.mossbase/instructions.md       # From schema pack template
 index.md
 log.md
 sources/
@@ -304,7 +304,7 @@ references/
 notes/
 ```
 
-**`.memoss/config.yaml`:**
+**`.mossbase/config.yaml`:**
 ```yaml
 name: my-knowledge
 description: ""
@@ -349,12 +349,12 @@ provenance:
 ```
 
 **Exit criteria:**
-- [x] `memoss init` creates valid vault from schema pack
-- [x] `memoss ingest` end-to-end on web URL with draft branch
-- [x] `memoss approve` merges draft to main
-- [x] `memoss query --save` persists answer
-- [x] `memoss lint` produces actionable report
-- [x] `memoss serve` starts MCP server
+- [x] `mossbase init` creates valid vault from schema pack
+- [x] `mossbase ingest` end-to-end on web URL with draft branch
+- [x] `mossbase approve` merges draft to main
+- [x] `mossbase query --save` persists answer
+- [x] `mossbase lint` produces actionable report
+- [x] `mossbase serve` starts MCP server
 
 ---
 
@@ -364,7 +364,7 @@ provenance:
 
 **Location:** `packages/mcp/src/`
 
-- stdio transport (default for `memoss serve`)
+- stdio transport (default for `mossbase serve`)
 - All core tools + `run_ingest`, `run_query`, `run_lint` runners
 - Vault path configured at server start
 
@@ -390,7 +390,7 @@ provenance:
 3. **Schema packs:** `schema-packs/personal/`, `schema-packs/research/`
 
 **Exit criteria:**
-- [x] `memoss view` opens interactive graph
+- [x] `mossbase view` opens interactive graph
 - [x] Quickstart: zero to first ingest in < 5 minutes
 - [x] Two schema packs available
 
@@ -415,7 +415,7 @@ policies/
 
 **Web crawl ingest:**
 ```bash
-memoss ingest --crawl --seeds "https://docs.example.com" --max-pages 20 [--hosts docs.example.com]
+mossbase ingest --crawl --seeds "https://docs.example.com" --max-pages 20 [--hosts docs.example.com]
 ```
 
 - `fetch_url` enforces `max_pages` budget
@@ -424,7 +424,7 @@ memoss ingest --crawl --seeds "https://docs.example.com" --max-pages 20 [--hosts
 
 **Interactive ingest:**
 ```bash
-memoss ingest <source> --interactive
+mossbase ingest <source> --interactive
 ```
 - Agent presents key takeaways before writing
 - User can steer emphasis in follow-up messages
@@ -468,13 +468,13 @@ sources:
 - Missing citations on factual claims → error
 - Output `lint-report.json` + `health_score` (0–100)
 
-**Config:** `provenance.enabled: true` in `.memoss/config.yaml`
+**Config:** `provenance.enabled: true` in `.mossbase/config.yaml`
 
 **Exit criteria:**
 - [x] Ingest updates manifest with content hash
 - [x] Agent writes `sources` + `verified_at` in frontmatter
 - [x] Lint detects stale pages when source re-ingested with new hash
-- [x] `health_score` computed and displayed in `memoss lint` output
+- [x] `health_score` computed and displayed in `mossbase lint` output
 
 ---
 
@@ -553,7 +553,7 @@ M1–M3 can partially overlap. M4 depends on M1–M3. M5–M7 depend on M4. M8�
 | **Default models** | Sonnet ingest, Haiku query/lint; explicit `provider` per model | 支持第三方 OpenAI-compatible API；禁止从模型名猜测 provider |
 | **Default schema pack** | `research` | 与 quickstart、技术文章 ingest 场景一致 |
 | **Search Phase 1** | Index-first + grep | Karpathy-validated to ~200 pages |
-| **Draft workflow** | Agent writes draft branch; `memoss approve` merges | Trust primitive from day one |
+| **Draft workflow** | Agent writes draft branch; `mossbase approve` merges | Trust primitive from day one |
 | **Reference pages** | Four-condition minting (Phase 1b) | knowledge-catalog web agent proven rules |
 | **Provenance** | `sources/manifest.yaml` + frontmatter (Phase 1b) | Enables staleness-aware lint |
 | **Git commit** | One commit per approved operation | Coherent changeset per action |
@@ -568,16 +568,16 @@ M1–M3 can partially overlap. M4 depends on M1–M3. M5–M7 depend on M4. M8�
 
 | Item | Phase |
 |------|-------|
-| `@memoss/catalog-bridge` (MaC sync) | 3+ (on demand) |
-| `memoss enrich` | 2c (on demand) |
-| `memoss discover` (local) | 2b |
-| `memoss publish` / `memoss bridge` | 2b / 3 |
-| `memoss sync` | 3+ |
-| Hybrid vector search (`@memoss/search`) | 2b |
+| `@mossbase/catalog-bridge` (MaC sync) | 3+ (on demand) |
+| `mossbase enrich` | 2c (on demand) |
+| `mossbase discover` (local) | 2b |
+| `mossbase publish` / `mossbase bridge` | 2b / 3 |
+| `mossbase sync` | 3+ |
+| Hybrid vector search (`@mossbase/search`) | 2b |
 | Desktop / Web UI | deferred |
 | BigQuery, Snowflake, dbt connectors | 3+ |
 | Query `--format marp` | 2b |
-| `memoss read` / Serial Read (`runSerialIngest`) | **2a (P0)** |
+| `mossbase read` / Serial Read (`runSerialIngest`) | **2a (P0)** |
 | [Serial Read Design](serial-read-design.md) | 2a |
 
 ---

@@ -1,16 +1,16 @@
 {
-  "name": "@memoss/mcp-server",
+  "name": "@mossbase/mcp-server",
   "version": "0.0.14",
-  "description": "MCP server exposing Memoss core tools and agent runners.",
+  "description": "MCP server exposing Mossbase core tools and agent runners.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deeploop-ai/memoss.git",
+    "url": "git+https://github.com/deeploop-ai/mossbase.git",
     "directory": "packages/mcp"
   },
-  "homepage": "https://github.com/deeploop-ai/memoss#readme",
+  "homepage": "https://github.com/deeploop-ai/mossbase#readme",
   "bugs": {
-    "url": "https://github.com/deeploop-ai/memoss/issues"
+    "url": "https://github.com/deeploop-ai/mossbase/issues"
   },
   "publishConfig": {
     "access": "public"
@@ -35,7 +35,7 @@
     "!**/*.tsbuildinfo"
   ],
   "dependencies": {
-    "@memoss/core": "workspace:*",
+    "@mossbase/core": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.29.0",
     "tslib": "^2.3.0",
     "zod": "^4.4.3"

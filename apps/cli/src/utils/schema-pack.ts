@@ -9,7 +9,7 @@ import {
 } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MemossError, resolveSchemaPacksRoot as resolveCoreSchemaPacksRoot } from '@memoss/core';
+import { MossbaseError, resolveSchemaPacksRoot as resolveCoreSchemaPacksRoot } from '@mossbase/core';
 
 export type SchemaPackName = 'research' | 'personal' | 'data-catalog';
 
@@ -32,8 +32,8 @@ export function initVaultFromSchemaPack(
   pack: SchemaPackName,
   vars: { name: string; description: string },
 ): void {
-  if (existsSync(join(targetPath, '.memoss', 'config.yaml'))) {
-    throw new MemossError(
+  if (existsSync(join(targetPath, '.mossbase', 'config.yaml'))) {
+    throw new MossbaseError(
       'VAULT_NOT_FOUND',
       `Vault already exists at ${targetPath}`,
     );
@@ -41,7 +41,7 @@ export function initVaultFromSchemaPack(
 
   const sourceRoot = join(resolveSchemaPacksRoot(), pack);
   if (!existsSync(sourceRoot)) {
-    throw new MemossError(
+    throw new MossbaseError(
       'VAULT_NOT_FOUND',
       `Schema pack "${pack}" not found at ${sourceRoot}`,
     );

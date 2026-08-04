@@ -14,7 +14,7 @@ afterEach(() => {
 
 describe('regenerateIndexes', () => {
   it('writes index.md files for directories with pages', () => {
-    const root = mkdtempSync(join(tmpdir(), 'memoss-index-'));
+    const root = mkdtempSync(join(tmpdir(), 'mossbase-index-'));
     tempDirs.push(root);
 
     const topics = join(root, 'topics');

@@ -22,12 +22,12 @@ afterEach(() => {
 });
 
 function createVault(): string {
-  const root = mkdtempSync(join(tmpdir(), 'memoss-provenance-wb-'));
+  const root = mkdtempSync(join(tmpdir(), 'mossbase-provenance-wb-'));
   tempDirs.push(root);
-  mkdirSync(join(root, '.memoss'), { recursive: true });
+  mkdirSync(join(root, '.mossbase'), { recursive: true });
   mkdirSync(join(root, 'topics'), { recursive: true });
   writeFileSync(
-    join(root, '.memoss', 'config.yaml'),
+    join(root, '.mossbase', 'config.yaml'),
     [
       'name: provenance-wb-vault',
       'okf_version: "0.1"',

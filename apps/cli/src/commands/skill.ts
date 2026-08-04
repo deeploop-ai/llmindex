@@ -5,7 +5,7 @@ import {
   discoverSkills,
   isProjectSkillsTrusted,
   writeProjectSkillTrust,
-} from '@memoss/core';
+} from '@mossbase/core';
 import { resolveVaultRoot } from '../utils/vault.js';
 
 function runNpxSkills(args: string[]): Promise<number> {
@@ -115,7 +115,7 @@ export const skillCommand = defineCommand({
         }
 
         if (skills.size === 0) {
-          consola.info('No skills found. Install one with: memoss skill add <owner/repo>');
+          consola.info('No skills found. Install one with: mossbase skill add <owner/repo>');
           return;
         }
 

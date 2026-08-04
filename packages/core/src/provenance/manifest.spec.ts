@@ -18,7 +18,7 @@ afterEach(() => {
 
 describe('source manifest', () => {
   it('records extract and ingest provenance', () => {
-    const vaultRoot = mkdtempSync(join(tmpdir(), 'memoss-manifest-'));
+    const vaultRoot = mkdtempSync(join(tmpdir(), 'mossbase-manifest-'));
     tempDirs.push(vaultRoot);
 
     registerExtractProvenance(vaultRoot, {

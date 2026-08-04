@@ -1,11 +1,11 @@
 {
-  "name": "@memoss/source",
+  "name": "@mossbase/source",
   "version": "0.0.0",
   "license": "Apache-2.0",
   "packageManager": "pnpm@9.15.9",
   "scripts": {
-    "publish:libs": "nx release publish -p @memoss/core,@memoss/mcp-server -y",
-    "publish:cli": "nx run @memoss/cli:publish",
+    "publish:libs": "nx release publish -p @mossbase/core,@mossbase/mcp-server -y",
+    "publish:cli": "nx run @mossbase/cli:publish",
     "publish:all": "pnpm publish:libs && pnpm publish:cli"
   },
   "private": true,

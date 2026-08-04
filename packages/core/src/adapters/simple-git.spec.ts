@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { afterEach, describe, expect, it } from 'vitest';
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 import { createDraftBranchName, SimpleGitAdapter } from './simple-git.js';
 
 const tempDirs: string[] = [];
@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 function createWorkspace(): { dir: string; git: SimpleGitAdapter } {
-  const dir = mkdtempSync(join(tmpdir(), 'memoss-git-'));
+  const dir = mkdtempSync(join(tmpdir(), 'mossbase-git-'));
   tempDirs.push(dir);
   writeFileSync(join(dir, 'README.md'), '# Vault\n', 'utf8');
   return { dir, git: new SimpleGitAdapter(dir) };
@@ -29,7 +29,7 @@ describe('SimpleGitAdapter', () => {
     expect(await git.isRepo()).toBe(true);
 
     const draft = createDraftBranchName('ingest', new Date('2026-06-23T14:30:22Z'));
-    expect(draft).toBe('memoss/draft/ingest-20260623-143022');
+    expect(draft).toBe('mossbase/draft/ingest-20260623-143022');
 
     await git.commit('init vault');
 
@@ -45,6 +45,6 @@ describe('SimpleGitAdapter', () => {
 
   it('fails gracefully outside a git repository', async () => {
     const { git } = createWorkspace();
-    await expect(git.commit('nope')).rejects.toThrow(MemossError);
+    await expect(git.commit('nope')).rejects.toThrow(MossbaseError);
   });
 });

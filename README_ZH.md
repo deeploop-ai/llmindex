@@ -1,4 +1,4 @@
-# Memoss
+# Mossbase
 
 > **像苔藓一样自然生长的记忆。**
 >
@@ -12,11 +12,11 @@
 
 ---
 
-## Memoss 是什么？
+## Mossbase 是什么？
 
-Memoss 是一个 **面向 Agent 的知识运行时** —— LLM Agent 从你的原始资料（文档、网页、数据 schema、代码、对话等）持续构建并维护一个「活」的知识库，全部以文件系统上的纯 Markdown 文件存储。
+Mossbase 是一个 **面向 Agent 的知识运行时** —— LLM Agent 从你的原始资料（文档、网页、数据 schema、代码、对话等）持续构建并维护一个「活」的知识库，全部以文件系统上的纯 Markdown 文件存储。
 
-与传统 Wiki 需要 **人工维护**（且容易过时）不同，也与 RAG 在每次查询时 **从头推导** 不同 —— 在 Memoss 中，**Agent 负责维护**，知识 **一次编译、持续更新、随时可用**。
+与传统 Wiki 需要 **人工维护**（且容易过时）不同，也与 RAG 在每次查询时 **从头推导** 不同 —— 在 Mossbase 中，**Agent 负责维护**，知识 **一次编译、持续更新、随时可用**。
 
 ### 核心理念
 
@@ -29,15 +29,15 @@ Memoss 是一个 **面向 Agent 的知识运行时** —— LLM Agent 从你的�
 - **Ingest（入库）** — 放入 URL、文件或仓库。Agent 阅读内容、提取知识、更新相关页面，并提交（默认写入 draft 分支供你审核）。
 - **Query（查询）** — 提出问题。Agent 检索知识库、综合带引用的答案，并可将答案写回为新页面。
 - **Lint（检查）** — Agent 检查矛盾、过时陈述、孤立页面和断链，保持知识库健康。
-- **Extract（提取）** — 使用 [skills.sh](https://skills.sh) 技能将资料转为 `sources/extracted/` 下的 Markdown（入库时自动调用，也可通过 `memoss extract` 单独使用）。
+- **Extract（提取）** — 使用 [skills.sh](https://skills.sh) 技能将资料转为 `sources/extracted/` 下的 Markdown（入库时自动调用，也可通过 `mossbase extract` 单独使用）。
 
-**Phase 2a 进行中（M11 ✅）：** Provenance 写回 · E2E 信任测试 · 下一步 `memoss read`（Serial Read）
+**Phase 2a 进行中（M11 ✅）：** Provenance 写回 · E2E 信任测试 · 下一步 `mossbase read`（Serial Read）
 
 **Phase 2 规划（2b+）：** Discover · Publish · 混合检索 · Bridge（OKF ↔ 企业目录，Phase 3+）
 
 ### 双轨知识
 
-Memoss 支持两条可独立或组合使用的知识轨道：
+Mossbase 支持两条可独立或组合使用的知识轨道：
 
 | 轨道 | 格式 | 适用场景 |
 |------|------|----------|
@@ -57,15 +57,15 @@ Memoss 支持两条可独立或组合使用的知识轨道：
 ### 从源码运行（开发）
 
 ```bash
-git clone https://github.com/deeploop-ai/memoss.git
-cd memoss
+git clone https://github.com/deeploop-ai/mossbase.git
+cd mossbase
 pnpm install
 pnpm nx build core cli mcp-server
 
 # 设置 LLM API Key
 export ANTHROPIC_API_KEY=sk-ant-...
 
-# 创建知识库（默认：~/.memoss-vault）
+# 创建知识库（默认：~/.mossbase-vault）
 node apps/cli/dist/main.js init --pack research
 
 # 或指定路径
@@ -99,32 +99,32 @@ node apps/cli/dist/main.js mcp serve --capabilities full
 ### 全局安装
 
 ```bash
-npm install -g @memoss/cli
-memoss --version
+npm install -g @mossbase/cli
+mossbase --version
 
-# 默认知识库位于 ~/.memoss-vault
-memoss init
-memoss ingest "https://example.com/article" --type web
-memoss approve
-memoss query "what does this article say about X?"
-memoss graph
-memoss mcp serve
+# 默认知识库位于 ~/.mossbase-vault
+mossbase init
+mossbase ingest "https://example.com/article" --type web
+mossbase approve
+mossbase query "what does this article say about X?"
+mossbase graph
+mossbase mcp serve
 ```
 
 ### 配置
 
 | 路径 | 用途 |
 |------|------|
-| `~/.memoss-vault` | 未指定时的默认知识库位置 |
-| `~/.memoss/config.yaml` | 用户级共享配置（模型默认值等，合并进仓库配置） |
-| `MEMOSS_VAULT_PATH` | 覆盖知识库路径 |
-| `MEMOSS_MCP_CAPABILITIES` | MCP 工具级别：`agent`、`read`、`write` 或 `full` |
+| `~/.mossbase-vault` | 未指定时的默认知识库位置 |
+| `~/.mossbase/config.yaml` | 用户级共享配置（模型默认值等，合并进仓库配置） |
+| `MOSSBASE_VAULT_PATH` | 覆盖知识库路径 |
+| `MOSSBASE_MCP_CAPABILITIES` | MCP 工具级别：`agent`、`read`、`write` 或 `full` |
 
-知识库发现顺序：`--vault` / `-C` → `MEMOSS_VAULT_PATH` → 从当前目录向上查找 → `~/.memoss-vault`。
+知识库发现顺序：`--vault` / `-C` → `MOSSBASE_VAULT_PATH` → 从当前目录向上查找 → `~/.mossbase-vault`。
 
 ### 入库限制与策略
 
-`memoss ingest` 在写入页面前后会经过以下流水线：
+`mossbase ingest` 在写入页面前后会经过以下流水线：
 
 ```
 Extract（可选）→ Validate（默认开启）→ Tuning（默认开启）→ Ingest Agent → draft 分支待审
@@ -146,7 +146,7 @@ Extract（可选）→ Validate（默认开启）→ Tuning（默认开启）→
 
 **Extract 失败** 也可能在 validate 之前中止入库，例如 `audio` / `video` / 未知格式且无可用提取 skill、也无内置 fallback。
 
-> `memoss extract` 在内容被标为 `needs_manual_review`（如破碎 PDF）时会**退出**；**`memoss ingest` 仅警告并继续**。
+> `mossbase extract` 在内容被标为 `needs_manual_review`（如破碎 PDF）时会**退出**；**`mossbase ingest` 仅警告并继续**。
 
 #### 软限制（允许入库，但可能取舍内容）
 
@@ -154,16 +154,16 @@ Extract（可选）→ Validate（默认开启）→ Tuning（默认开启）→
 |------|-------------|------|
 | **Tuning** | 否 | 规划要创建/更新的页面；`skip_patterns` 只针对源内**低信号段落**（页脚导航、changelog 索引等），不能拒绝整份用户提交的源。可用 `--emphasis` 覆盖。 |
 | **Ingest Agent** | 否 | 跳过源内低价值**段落**（营销废话、导航栏等），不会跳过整份源；主题与 vault 不符时会新建 `topics/` 页。可能省略规范级细节（原始 BNF、历史附录）以换取概念页 — 见 Agent 摘要中的 **Skipped** 说明。 |
-| **写入策略** | 在 `write_page` 时 | 默认见 `.memoss/config.yaml` → `policies`：更新前须 `read_page`；保留已有 `#` 标题与 `resource` frontmatter（违反则 `error`）；正文大幅缩短、缺少 `# Citations`、元页面式 reference slug 等会 `warn`。 |
+| **写入策略** | 在 `write_page` 时 | 默认见 `.mossbase/config.yaml` → `policies`：更新前须 `read_page`；保留已有 `#` 标题与 `resource` frontmatter（违反则 `error`）；正文大幅缩短、缺少 `# Citations`、元页面式 reference slug 等会 `warn`。 |
 
 #### 入库之后
 
-`git.draft_branch` 默认开启时，改动在 draft 分支上 — 用 `memoss approve` 或 `memoss reject` 审核。若 ingest 完成但未创建/更新任何页面，可用 `--emphasis` 或 `--skip-tuning` 重试。
+`git.draft_branch` 默认开启时，改动在 draft 分支上 — 用 `mossbase approve` 或 `mossbase reject` 审核。若 ingest 完成但未创建/更新任何页面，可用 `--emphasis` 或 `--skip-tuning` 重试。
 
 #### 常用开关
 
 ```bash
-memoss ingest <source> \
+mossbase ingest <source> \
   --skip-validate    # 跳过 validate 门禁（慎用）
   --skip-tuning      # 跳过 tuning 规划
   --no-extract       # 不 extract，直接入库原文件
@@ -171,7 +171,7 @@ memoss ingest <source> \
   --no-draft         # 直接写入当前分支
 ```
 
-提取 skill 与信任配置见 `.memoss/config.yaml` 的 `extraction.*`。详见 [Extraction Skills 设计](docs/extraction-skills-design.md)。
+提取 skill 与信任配置见 `.mossbase/config.yaml` 的 `extraction.*`。详见 [Extraction Skills 设计](docs/extraction-skills-design.md)。
 
 ### 在 Cherry Studio 中使用 MCP
 
@@ -179,9 +179,9 @@ memoss ingest <source> \
 
 | 字段 | 值 |
 |------|-----|
-| Command | `memoss` |
+| Command | `mossbase` |
 | Arguments | `mcp` / `serve` |
-| Environment | `MEMOSS_VAULT_PATH=/path/to/vault` |
+| Environment | `MOSSBASE_VAULT_PATH=/path/to/vault` |
 
 #### Agent 工具（默认）
 
@@ -200,8 +200,8 @@ memoss ingest <source> \
 如需暴露底层读写工具：
 
 ```bash
-memoss mcp serve --capabilities agent,read
-memoss mcp serve --capabilities full
+mossbase mcp serve --capabilities agent,read
+mossbase mcp serve --capabilities full
 ```
 
 完整命令参考：[docs/cli-reference.md](docs/cli-reference.md) · OKF 格式：[docs/okf-spec.md](docs/okf-spec.md)
@@ -212,13 +212,13 @@ memoss mcp serve --capabilities full
 
 ```
 apps/
-└── cli/                    @memoss/cli     init · ingest · query · lint · approve · graph · mcp
+└── cli/                    @mossbase/cli     init · ingest · query · lint · approve · graph · mcp
 
 packages/
-├── core/                   @memoss/core    OKF · agents · tools · policies
-├── mcp/                    @memoss/mcp-server
-├── catalog-bridge/         @memoss/catalog-bridge   (Phase 2a — MaC 同步)
-└── search/                 @memoss/search           (Phase 2b — 混合检索)
+├── core/                   @mossbase/core    OKF · agents · tools · policies
+├── mcp/                    @mossbase/mcp-server
+├── catalog-bridge/         @mossbase/catalog-bridge   (Phase 2a — MaC 同步)
+└── search/                 @mossbase/search           (Phase 2b — 混合检索)
 
 schema-packs/               personal · research · data-catalog 模板
 ```
@@ -235,7 +235,7 @@ Phase 2 将加入 `apps/web/`（Next.js UI）和 `apps/desktop/`（Obsidian 兼�
 
 ## 设计来源
 
-Memoss 将两套独立设计收敛为可产品化的运行时：
+Mossbase 将两套独立设计收敛为可产品化的运行时：
 
 - **[Google knowledge-catalog](https://github.com/GoogleCloudPlatform/knowledge-catalog)** — OKF 格式、Metadata-as-Code 同步、enrich/discover Agent、MCP 优先架构。
 - **[Karpathy LLM Wiki Pattern](https://gist.githubusercontent.com/karpathy/442a6bf555914893e9891c11519de94f/raw/ac46de1ad27f92b28ac95459c782c07f6b8c964a/llm-wiki.md)** — 三层模型（sources → wiki → schema）、ingest/query/lint、交互式策展、Obsidian 工作流。
@@ -260,10 +260,10 @@ Memoss 将两套独立设计收敛为可产品化的运行时：
 
 ## 贡献
 
-Memoss 处于早期开发阶段。贡献指南见 [CONTRIBUTING.md](CONTRIBUTING.md)（即将推出）。
+Mossbase 处于早期开发阶段。贡献指南见 [CONTRIBUTING.md](CONTRIBUTING.md)（即将推出）。
 
 ---
 
 ## 许可证
 
-Memoss 以 [Apache License 2.0](LICENSE) 开源。
+Mossbase 以 [Apache License 2.0](LICENSE) 开源。

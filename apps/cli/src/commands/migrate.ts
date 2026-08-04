@@ -1,6 +1,6 @@
 import { defineCommand } from 'citty';
 import { consola } from 'consola';
-import { runMigrate } from '@memoss/core';
+import { runMigrate } from '@mossbase/core';
 import { resolveVaultRoot } from '../utils/vault.js';
 
 export const migrateCommand = defineCommand({

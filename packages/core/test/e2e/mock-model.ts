@@ -63,13 +63,13 @@ export function createMockGenerateTextFromSteps(steps: MockAgentStep[]) {
 /** Approve the current draft branch (mirrors CLI draft-workflow). */
 export async function approveDraftBranch(vaultRoot: string): Promise<string> {
   const { SimpleGitAdapter } = await import('../../src/adapters/simple-git.js');
-  const { MemossError } = await import('../../src/errors.js');
+  const { MossbaseError } = await import('../../src/errors.js');
 
   const git = new SimpleGitAdapter(vaultRoot);
   const draftBranch = await git.getCurrentBranch();
 
-  if (!draftBranch.startsWith('memoss/draft/')) {
-    throw new MemossError(
+  if (!draftBranch.startsWith('mossbase/draft/')) {
+    throw new MossbaseError(
       'GIT_ERROR',
       `Not on a draft branch (current: ${draftBranch})`,
     );

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 import { parseModelOverride, resolveModel } from './model-registry.js';
 
 const originalEnv = { ...process.env };
@@ -14,7 +14,7 @@ describe('resolveModel', () => {
 
     expect(() =>
       resolveModel({ provider: 'anthropic', model: 'claude-haiku-4-5' }),
-    ).toThrow(MemossError);
+    ).toThrow(MossbaseError);
   });
 
   it('creates anthropic model when key is present', () => {
@@ -67,8 +67,8 @@ describe('parseModelOverride', () => {
       parseModelOverride('invalid');
       expect.unreachable('should throw');
     } catch (error) {
-      expect(error).toBeInstanceOf(MemossError);
-      expect((error as MemossError).code).toBe('INVALID_ARGUMENT');
+      expect(error).toBeInstanceOf(MossbaseError);
+      expect((error as MossbaseError).code).toBe('INVALID_ARGUMENT');
     }
   });
 
@@ -77,8 +77,8 @@ describe('parseModelOverride', () => {
       parseModelOverride('gemini/gemini-pro');
       expect.unreachable('should throw');
     } catch (error) {
-      expect(error).toBeInstanceOf(MemossError);
-      expect((error as MemossError).code).toBe('INVALID_ARGUMENT');
+      expect(error).toBeInstanceOf(MossbaseError);
+      expect((error as MossbaseError).code).toBe('INVALID_ARGUMENT');
     }
   });
 });

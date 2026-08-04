@@ -1,4 +1,4 @@
-import type { ShellTaskProposal, ShellTaskType } from '@memoss/core';
+import type { ShellTaskProposal, ShellTaskType } from '@mossbase/core';
 
 export type LogRole = 'user' | 'assistant' | 'system' | 'stream' | 'error';
 

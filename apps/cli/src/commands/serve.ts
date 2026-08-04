@@ -1,5 +1,5 @@
 import { defineCommand } from 'citty';
-import { parseMcpCapabilities, startMcpServer } from '@memoss/mcp-server';
+import { parseMcpCapabilities, startMcpServer } from '@mossbase/mcp-server';
 import { resolveVaultRoot } from '../utils/vault.js';
 
 export const serveCommand = defineCommand({
@@ -23,7 +23,7 @@ export const serveCommand = defineCommand({
   async run({ args }) {
     const vaultRoot = resolveVaultRoot(args);
     const capabilities = parseMcpCapabilities(
-      args.capabilities ?? process.env.MEMOSS_MCP_CAPABILITIES,
+      args.capabilities ?? process.env.MOSSBASE_MCP_CAPABILITIES,
     );
     await startMcpServer({ vaultRoot, capabilities });
   },

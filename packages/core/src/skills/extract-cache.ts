@@ -16,7 +16,7 @@ export interface ExtractCacheRecord {
 }
 
 function cacheDir(vaultRoot: string): string {
-  return join(vaultRoot, '.memoss', 'cache', 'extract');
+  return join(vaultRoot, '.mossbase', 'cache', 'extract');
 }
 
 function cacheFilePath(vaultRoot: string, cacheKey: string): string {

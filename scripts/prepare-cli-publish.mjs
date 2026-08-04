@@ -31,7 +31,7 @@ if (existsSync(schemaPackSrc)) {
 }
 
 const prepared = {
-  name: '@memoss/cli',
+  name: '@mossbase/cli',
   version: cliPkg.version,
   description:
     'Agent-native knowledge runtime - ingest, query, and lint your OKF knowledge base from the CLI.',
@@ -41,17 +41,17 @@ const prepared = {
   engines: { node: '^20.0.0 || ^22.0.0 || ^24.0.0' },
   repository: {
     type: 'git',
-    url: 'git+https://github.com/deeploop-ai/memoss.git',
+    url: 'git+https://github.com/deeploop-ai/mossbase.git',
     directory: 'apps/cli',
   },
-  homepage: 'https://github.com/deeploop-ai/memoss#readme',
-  bugs: { url: 'https://github.com/deeploop-ai/memoss/issues' },
-  keywords: ['memoss', 'knowledge-base', 'okf', 'cli', 'mcp', 'ai', 'wiki'],
-  bin: { memoss: 'main.js' },
+  homepage: 'https://github.com/deeploop-ai/mossbase#readme',
+  bugs: { url: 'https://github.com/deeploop-ai/mossbase/issues' },
+  keywords: ['mossbase', 'knowledge-base', 'okf', 'cli', 'mcp', 'ai', 'wiki'],
+  bin: { mossbase: 'main.js' },
   files: ['main.js', 'cli.js', 'version.js', 'exit-codes.js', 'commands', 'utils', 'tui'],
   dependencies: {
-    '@memoss/core': `^${corePkg.version}`,
-    '@memoss/mcp-server': `^${mcpPkg.version}`,
+    '@mossbase/core': `^${corePkg.version}`,
+    '@mossbase/mcp-server': `^${mcpPkg.version}`,
     ...externalDeps(cliPkg),
   },
 };
@@ -70,6 +70,6 @@ writeFileSync(
 );
 
 console.log(
-  `Prepared ${pkgPath} for npm publish as @memoss/cli@${prepared.version} ` +
-    `(deps: @memoss/core@^${corePkg.version}, @memoss/mcp-server@^${mcpPkg.version})`,
+  `Prepared ${pkgPath} for npm publish as @mossbase/cli@${prepared.version} ` +
+    `(deps: @mossbase/core@^${corePkg.version}, @mossbase/mcp-server@^${mcpPkg.version})`,
 );

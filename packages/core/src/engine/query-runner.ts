@@ -13,11 +13,11 @@ import {
   vaultExists,
 } from './runner-setup.js';
 import type { QueryRunOptions, QueryRunResult } from './types.js';
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 
 export async function runQuery(opts: QueryRunOptions): Promise<QueryRunResult> {
   if (!vaultExists(opts.vaultRoot)) {
-    throw new MemossError(
+    throw new MossbaseError(
       'VAULT_NOT_FOUND',
       `No vault found at ${opts.vaultRoot}`,
     );

@@ -9,7 +9,7 @@ export interface ProjectSkillTrust {
 }
 
 export function getProjectSkillTrustPath(vaultRoot: string): string {
-  return join(vaultRoot, '.memoss', TRUST_FILE);
+  return join(vaultRoot, '.mossbase', TRUST_FILE);
 }
 
 export function isProjectSkillsTrusted(
@@ -32,8 +32,8 @@ export function isProjectSkillsTrusted(
 }
 
 export function writeProjectSkillTrust(vaultRoot: string): ProjectSkillTrust {
-  const memossDir = join(vaultRoot, '.memoss');
-  mkdirSync(memossDir, { recursive: true });
+  const mossbaseDir = join(vaultRoot, '.mossbase');
+  mkdirSync(mossbaseDir, { recursive: true });
   const record: ProjectSkillTrust = {
     trusted: true,
     trusted_at: new Date().toISOString(),

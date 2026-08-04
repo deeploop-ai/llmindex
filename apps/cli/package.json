@@ -1,5 +1,5 @@
 {
-  "name": "@memoss/cli",
+  "name": "@mossbase/cli",
   "version": "0.0.20",
   "description": "Agent-native knowledge runtime - ingest, query, and lint your OKF knowledge base from the CLI.",
   "license": "Apache-2.0",
@@ -8,15 +8,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deeploop-ai/memoss.git",
+    "url": "git+https://github.com/deeploop-ai/mossbase.git",
     "directory": "apps/cli"
   },
-  "homepage": "https://github.com/deeploop-ai/memoss#readme",
+  "homepage": "https://github.com/deeploop-ai/mossbase#readme",
   "bugs": {
-    "url": "https://github.com/deeploop-ai/memoss/issues"
+    "url": "https://github.com/deeploop-ai/mossbase/issues"
   },
   "keywords": [
-    "memoss",
+    "mossbase",
     "knowledge-base",
     "okf",
     "cli",
@@ -29,11 +29,11 @@
   },
   "type": "module",
   "bin": {
-    "memoss": "./dist/main.js"
+    "mossbase": "./dist/main.js"
   },
   "dependencies": {
-    "@memoss/core": "workspace:*",
-    "@memoss/mcp-server": "workspace:^",
+    "@mossbase/core": "workspace:*",
+    "@mossbase/mcp-server": "workspace:^",
     "citty": "^0.2.2",
     "consola": "^3.4.2",
     "ink": "^7.1.0",

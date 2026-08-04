@@ -34,7 +34,7 @@ afterEach(() => {
 
 describe('openInDefaultBrowser', () => {
   it('opens an absolute file path with the open package', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'memoss-open-browser-'));
+    const dir = mkdtempSync(join(tmpdir(), 'mossbase-open-browser-'));
     tempDirs.push(dir);
     const htmlPath = join(dir, 'viz.html');
     writeFileSync(htmlPath, '<html></html>');

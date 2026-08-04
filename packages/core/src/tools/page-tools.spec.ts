@@ -6,7 +6,7 @@ import { FsKnowledgeStore } from '../adapters/fs-store.js';
 import { SimpleGitAdapter } from '../adapters/simple-git.js';
 import { loadVaultConfig } from '../config/vault-config.js';
 import { PolicyRunner } from '../policies/runner.js';
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 import { createWritePageTool, createDeletePageTool, createWriteIndexTool, createAppendLogTool, createReadIndexTool, createReadLogTool } from './page-tools.js';
 import type { ToolContext } from './context.js';
 
@@ -19,9 +19,9 @@ afterEach(() => {
 });
 
 function createContext(ingestSourceId?: string): ToolContext {
-  const vaultRoot = mkdtempSync(join(tmpdir(), 'memoss-page-tools-'));
+  const vaultRoot = mkdtempSync(join(tmpdir(), 'mossbase-page-tools-'));
   tempDirs.push(vaultRoot);
-  mkdirSync(join(vaultRoot, '.memoss'), { recursive: true });
+  mkdirSync(join(vaultRoot, '.mossbase'), { recursive: true });
   mkdirSync(join(vaultRoot, 'topics'), { recursive: true });
 
   const configYaml = [
@@ -38,7 +38,7 @@ function createContext(ingestSourceId?: string): ToolContext {
     'git:',
     '  enabled: false',
   ].join('\n');
-  writeFileSync(join(vaultRoot, '.memoss', 'config.yaml'), configYaml);
+  writeFileSync(join(vaultRoot, '.mossbase', 'config.yaml'), configYaml);
 
   const config = loadVaultConfig(vaultRoot);
   return {
@@ -139,7 +139,7 @@ describe('page tool policies', () => {
         { path: 'topics/remove-me.md' },
         { toolCallId: 'test', messages: [] },
       ),
-    ).rejects.toThrow(MemossError);
+    ).rejects.toThrow(MossbaseError);
 
     ctx.policies.augment.markRead('topics/remove-me.md');
     await deletePage.execute!(
@@ -161,7 +161,7 @@ describe('page tool policies', () => {
         { dir: 'topics', content: '# Topics\n' },
         { toolCallId: 'test', messages: [] },
       ),
-    ).rejects.toThrow(MemossError);
+    ).rejects.toThrow(MossbaseError);
 
     await readIndex.execute!(
       { dir: 'topics' },
@@ -177,7 +177,7 @@ describe('page tool policies', () => {
         { line: '- ingest complete' },
         { toolCallId: 'test', messages: [] },
       ),
-    ).rejects.toThrow(MemossError);
+    ).rejects.toThrow(MossbaseError);
 
     await readLog.execute!({}, { toolCallId: 'test', messages: [] });
     await appendLog.execute!(

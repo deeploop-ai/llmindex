@@ -3,4 +3,4 @@ export {
   isDraftBranch,
   rejectDraftBranch,
   resolveMainBranch,
-} from '@memoss/core';
+} from '@mossbase/core';

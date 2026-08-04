@@ -18,7 +18,7 @@ export default [
         {
           ignoredFiles: ['{projectRoot}/eslint.config.{js,cjs,mjs,ts,cts,mts}'],
           ignoredDependencies: [
-            '@memoss/core',
+            '@mossbase/core',
             'vite',
             'react',
             'ink',

@@ -11,7 +11,7 @@ const ROLE_COLORS: Record<LogEntry['role'], string> = {
 
 const ROLE_LABELS: Record<LogEntry['role'], string> = {
   user: 'you',
-  assistant: 'memoss',
+  assistant: 'mossbase',
   system: '·',
   stream: '···',
   error: '!',

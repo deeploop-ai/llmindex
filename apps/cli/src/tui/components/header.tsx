@@ -11,7 +11,7 @@ export function Header({
   return (
     <Box flexDirection="column" marginBottom={1}>
       <Text bold color="magenta">
-        Memoss Shell
+        Mossbase Shell
       </Text>
       <Text dimColor>
         Vault: {header.name} · pages: {header.pageCount} · health:{' '}

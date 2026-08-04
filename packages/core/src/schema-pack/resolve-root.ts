@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 
 function existsDir(path: string): boolean {
   return existsSync(path);
@@ -13,7 +13,7 @@ export function resolveSchemaPacksRoot(override?: string): string {
     return override;
   }
 
-  const envRoot = process.env.MEMOSS_SCHEMA_PACKS_ROOT;
+  const envRoot = process.env.MOSSBASE_SCHEMA_PACKS_ROOT;
   if (envRoot && existsDir(envRoot)) {
     return envRoot;
   }
@@ -44,9 +44,9 @@ export function resolveSchemaPacksRoot(override?: string): string {
     dir = parent;
   }
 
-  throw new MemossError(
+  throw new MossbaseError(
     'VAULT_NOT_FOUND',
-    'Could not locate schema-packs directory. Set MEMOSS_SCHEMA_PACKS_ROOT or reinstall @memoss/core.',
+    'Could not locate schema-packs directory. Set MOSSBASE_SCHEMA_PACKS_ROOT or reinstall @mossbase/core.',
   );
 }
 

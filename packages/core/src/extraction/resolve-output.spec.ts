@@ -18,7 +18,7 @@ afterEach(() => {
 });
 
 function createVault(): string {
-  const vaultRoot = mkdtempSync(join(tmpdir(), 'memoss-extract-cleanup-'));
+  const vaultRoot = mkdtempSync(join(tmpdir(), 'mossbase-extract-cleanup-'));
   tempDirs.push(vaultRoot);
   mkdirSync(join(vaultRoot, 'sources', 'extracted'), { recursive: true });
   return vaultRoot;
@@ -73,7 +73,7 @@ describe('resolveExtractMarkdownOutput', () => {
 describe('resolveSkillLocalExtractOutput', () => {
   it('finds markdown misplaced under skill sources/extracted', () => {
     const vaultRoot = createVault();
-    const skillDir = mkdtempSync(join(tmpdir(), 'memoss-skill-local-'));
+    const skillDir = mkdtempSync(join(tmpdir(), 'mossbase-skill-local-'));
     tempDirs.push(skillDir);
     const expected = resolve(vaultRoot, 'sources/extracted', 'example-com.md');
     const misplaced = join(
@@ -91,7 +91,7 @@ describe('resolveSkillLocalExtractOutput', () => {
 
   it('finds a single firecrawl scrape output under .firecrawl', () => {
     const vaultRoot = createVault();
-    const skillDir = mkdtempSync(join(tmpdir(), 'memoss-skill-firecrawl-'));
+    const skillDir = mkdtempSync(join(tmpdir(), 'mossbase-skill-firecrawl-'));
     tempDirs.push(skillDir);
     const expected = resolve(vaultRoot, 'sources/extracted', 'example-com.md');
     const scraped = join(skillDir, '.firecrawl', 'page.md');

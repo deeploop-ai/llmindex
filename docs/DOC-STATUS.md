@@ -1,4 +1,4 @@
-# Memoss 文档状态索引
+# Mossbase 文档状态索引
 
 **最后核对：** 2026-06-30  
 **代码基准：** `main` + M11 交付（Provenance 写回 + E2E）
@@ -53,7 +53,7 @@
 | **M11** Provenance + E2E | ✅ | 2026-06-30 关闭 |
 | M12 Works 基础设施 | 📋 | `packages/core/src/works/` 未创建 |
 | M13 Serial Read 编排 | 📋 | 依赖 M12 |
-| M14 `memoss read` + MCP | 📋 | 依赖 M13 |
+| M14 `mossbase read` + MCP | 📋 | 依赖 M13 |
 | M15 图片 ingest + 收尾 | 📋 | — |
 
 ### Phase 2b / 2c — 📋 未开始

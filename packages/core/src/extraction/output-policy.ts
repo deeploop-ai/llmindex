@@ -43,7 +43,7 @@ export function extractAgentOutputRejectReason(relativePath: string): string {
   const ext = extname(normalized).toLowerCase();
 
   if (ext === '.meta.json' || normalized.endsWith('.meta.json')) {
-    return 'Sidecar metadata is written by Memoss; do not write .meta.json files.';
+    return 'Sidecar metadata is written by Mossbase; do not write .meta.json files.';
   }
 
   if (ARTIFACT_EXTENSIONS.has(ext)) {

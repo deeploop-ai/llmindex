@@ -1,6 +1,6 @@
 import { defineCommand } from 'citty';
 import { consola } from 'consola';
-import { runIngest, type SourceKind } from '@memoss/core';
+import { runIngest, type SourceKind } from '@mossbase/core';
 import { resolveVaultRoot } from '../utils/vault.js';
 import { resolveModelArgs } from '../utils/model-args.js';
 import { logAgentStep } from '../utils/errors.js';
@@ -108,7 +108,7 @@ export const ingestCommand = defineCommand({
     if (result.diff?.trim()) {
       consola.box('Diff summary');
       consola.log(result.diff);
-      consola.info('Review changes, then run `memoss approve` or `memoss reject`.');
+      consola.info('Review changes, then run `mossbase approve` or `mossbase reject`.');
     }
 
     if (result.status === 'rejected') {

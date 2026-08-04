@@ -1,12 +1,12 @@
-# Contributing to Memoss
+# Contributing to Mossbase
 
-Thank you for your interest in contributing to Memoss.
+Thank you for your interest in contributing to Mossbase.
 
 ## Development setup
 
 ```bash
-git clone https://github.com/deeploop-ai/memoss.git
-cd memoss
+git clone https://github.com/deeploop-ai/mossbase.git
+cd mossbase
 pnpm install
 pnpm nx build core cli mcp-server
 ```
@@ -37,13 +37,13 @@ pnpm nx build cli
 
 - `packages/core` — OKF model, agent engine, tools, policies, adapters
 - `packages/mcp` — MCP server exposing core tools and agent runners
-- `apps/cli` — `memoss` CLI and TUI shell
+- `apps/cli` — `mossbase` CLI and TUI shell
 - `schema-packs/` — vault templates (personal, research, data-catalog)
 - `docs/` — design docs and CLI reference
 
 ## Code guidelines
 
-- Keep business logic in `@memoss/core`; CLI and MCP should be thin I/O layers.
+- Keep business logic in `@mossbase/core`; CLI and MCP should be thin I/O layers.
 - Match existing TypeScript style: strict mode, ESM, colocated `*.spec.ts` tests.
 - Prefer minimal, focused diffs. Do not refactor unrelated code in the same PR.
 - Run `pnpm nx format:check` before submitting.
@@ -57,7 +57,7 @@ pnpm nx build cli
 
 ## Reporting issues
 
-Include: Memoss version (`memoss --version`), Node version, vault schema pack, reproduction steps, and expected vs actual behavior.
+Include: Mossbase version (`mossbase --version`), Node version, vault schema pack, reproduction steps, and expected vs actual behavior.
 
 ## License
 

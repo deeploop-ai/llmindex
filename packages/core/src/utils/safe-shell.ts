@@ -1,6 +1,6 @@
 import { basename } from 'node:path';
 import { spawn } from 'node:child_process';
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 
 const ALLOWED_EXECUTABLES = new Set([
   'bash',
@@ -68,13 +68,13 @@ export function parseCommandArgv(command: string): string[] {
   }
 
   if (quote) {
-    throw new MemossError('EXTRACT_ERROR', 'Unterminated quote in command');
+    throw new MossbaseError('EXTRACT_ERROR', 'Unterminated quote in command');
   }
   if (current) {
     args.push(current);
   }
   if (args.length === 0) {
-    throw new MemossError('EXTRACT_ERROR', 'Empty command');
+    throw new MossbaseError('EXTRACT_ERROR', 'Empty command');
   }
   return args;
 }
@@ -82,10 +82,10 @@ export function parseCommandArgv(command: string): string[] {
 export function assertSafeShellCommand(command: string): string[] {
   const trimmed = command.trim();
   if (!trimmed) {
-    throw new MemossError('EXTRACT_ERROR', 'Empty command');
+    throw new MossbaseError('EXTRACT_ERROR', 'Empty command');
   }
   if (BLOCKED_SHELL_CHARS.test(trimmed)) {
-    throw new MemossError(
+    throw new MossbaseError(
       'EXTRACT_ERROR',
       'Shell metacharacters (;|&`></newlines) are not allowed in commands',
     );
@@ -94,7 +94,7 @@ export function assertSafeShellCommand(command: string): string[] {
   const argv = parseCommandArgv(trimmed);
   const exe = basename(argv[0]).toLowerCase().replace(/\.(exe|cmd|bat)$/i, '');
   if (!ALLOWED_EXECUTABLES.has(exe)) {
-    throw new MemossError('EXTRACT_ERROR', `Command not allowed: ${argv[0]}`);
+    throw new MossbaseError('EXTRACT_ERROR', `Command not allowed: ${argv[0]}`);
   }
   return argv;
 }
@@ -138,7 +138,7 @@ export function runSafeCommand(
       clearTimeout(timer);
       if (timedOut) {
         reject(
-          new MemossError(
+          new MossbaseError(
             'EXTRACT_ERROR',
             `Command timed out after ${timeoutMs}ms`,
           ),

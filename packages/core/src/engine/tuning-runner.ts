@@ -1,4 +1,4 @@
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 import { buildSystemPrompt, createPromptContext } from './context.js';
 import { runAgentLoop } from './orchestrator.js';
 import {
@@ -36,7 +36,7 @@ export async function runTuningPass(
   opts: TuningRunOptions,
 ): Promise<TuningRunResult> {
   if (!vaultExists(opts.vaultRoot)) {
-    throw new MemossError(
+    throw new MossbaseError(
       'VAULT_NOT_FOUND',
       `No vault found at ${opts.vaultRoot}`,
     );

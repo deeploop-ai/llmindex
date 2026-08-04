@@ -1,4 +1,4 @@
-import { discoverVaultPath } from '@memoss/core';
+import { discoverVaultPath } from '@mossbase/core';
 
 export interface VaultFlagContext {
   vault?: string;

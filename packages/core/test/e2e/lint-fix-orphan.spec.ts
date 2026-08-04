@@ -41,7 +41,7 @@ afterEach(() => {
 });
 
 function copyFixtureVault(): string {
-  const root = mkdtempSync(join(tmpdir(), 'memoss-orphan-fix-'));
+  const root = mkdtempSync(join(tmpdir(), 'mossbase-orphan-fix-'));
   tempDirs.push(root);
   cpSync(fixtureRoot, root, { recursive: true });
   return root;

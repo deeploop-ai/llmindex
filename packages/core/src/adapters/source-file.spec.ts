@@ -14,7 +14,7 @@ afterEach(() => {
 
 describe('FileSourceAdapter', () => {
   it('lists and reads markdown files from a directory', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'memoss-source-'));
+    const dir = mkdtempSync(join(tmpdir(), 'mossbase-source-'));
     tempDirs.push(dir);
     writeFileSync(join(dir, 'notes.md'), '# Notes\n', 'utf8');
     writeFileSync(join(dir, 'readme.txt'), 'plain text', 'utf8');

@@ -1,7 +1,7 @@
 import { accessSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import fg from 'fast-glob';
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 import { parseOKF, serializeOKF } from '../okf/document.js';
 import { isReservedFilename } from '../okf/paths.js';
 import type { OKFDocument } from '../okf/types.js';
@@ -72,7 +72,7 @@ export class FsKnowledgeStore implements KnowledgeStore {
       return parseOKF(readFileSync(absolute, 'utf8'));
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-        throw new MemossError('VAULT_NOT_FOUND', `Page not found: ${relativePath}`);
+        throw new MossbaseError('VAULT_NOT_FOUND', `Page not found: ${relativePath}`);
       }
       throw error;
     }
@@ -90,7 +90,7 @@ export class FsKnowledgeStore implements KnowledgeStore {
       unlinkSync(absolute);
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-        throw new MemossError('VAULT_NOT_FOUND', `Page not found: ${relativePath}`);
+        throw new MossbaseError('VAULT_NOT_FOUND', `Page not found: ${relativePath}`);
       }
       throw error;
     }

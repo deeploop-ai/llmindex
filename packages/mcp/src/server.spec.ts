@@ -9,15 +9,15 @@ import {
   runIngestSchema,
   runExtractSchema,
   runQuerySchema,
-} from '@memoss/core';
+} from '@mossbase/core';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import {
-  createMemossMcpContext,
-  createMemossMcpServer,
+  createMossbaseMcpContext,
+  createMossbaseMcpServer,
   MCP_TOOL_NAMES,
   RUN_EXTRACT_TOOL_DESCRIPTION,
   RUN_INGEST_TOOL_DESCRIPTION,
-  registerMemossTools,
+  registerMossbaseTools,
 } from './mcp-tools.js';
 import { resolveMcpToolNames } from './capabilities.js';
 
@@ -30,12 +30,12 @@ afterEach(() => {
 });
 
 function createVault(): string {
-  const root = mkdtempSync(join(tmpdir(), 'memoss-mcp-'));
+  const root = mkdtempSync(join(tmpdir(), 'mossbase-mcp-'));
   tempDirs.push(root);
-  mkdirSync(join(root, '.memoss'), { recursive: true });
+  mkdirSync(join(root, '.mossbase'), { recursive: true });
   mkdirSync(join(root, 'topics'), { recursive: true });
   writeFileSync(
-    join(root, '.memoss', 'config.yaml'),
+    join(root, '.mossbase', 'config.yaml'),
     [
       'name: mcp-vault',
       'okf_version: "0.1"',
@@ -79,7 +79,7 @@ describe('MCP tool inventory', () => {
 
   it('attaches Zod schemas to core tools', () => {
     const vaultRoot = createVault();
-    const { registry } = createMemossMcpContext(vaultRoot);
+    const { registry } = createMossbaseMcpContext(vaultRoot);
     const schema = getToolInputSchema(registry.read_page);
     expect(() => schema.parse({ path: 'topics/alpha.md' })).not.toThrow();
     expect(() => schema.parse({})).toThrow();
@@ -97,10 +97,10 @@ describe('MCP tool inventory', () => {
   });
 });
 
-describe('registerMemossTools', () => {
+describe('registerMossbaseTools', () => {
   it('registers only agent tools by default', async () => {
     const vaultRoot = createVault();
-    const ctx = createMemossMcpContext(vaultRoot);
+    const ctx = createMossbaseMcpContext(vaultRoot);
     const handlers = new Map<string, (args: Record<string, unknown>) => Promise<unknown>>();
 
     const mockServer = {
@@ -115,7 +115,7 @@ describe('registerMemossTools', () => {
       ),
     } as unknown as McpServer;
 
-    registerMemossTools(mockServer, ctx, {
+    registerMossbaseTools(mockServer, ctx, {
       runIngest: async () => ({ ok: true }),
       runIngestStatus: async () => ({ status: 'complete' }),
       runExtract: async () => ({ ok: true }),
@@ -130,7 +130,7 @@ describe('registerMemossTools', () => {
 
   it('registers read tools when read capability is enabled', async () => {
     const vaultRoot = createVault();
-    const ctx = createMemossMcpContext(vaultRoot);
+    const ctx = createMossbaseMcpContext(vaultRoot);
     const handlers = new Map<string, (args: Record<string, unknown>) => Promise<unknown>>();
 
     const mockServer = {
@@ -145,7 +145,7 @@ describe('registerMemossTools', () => {
       ),
     } as unknown as McpServer;
 
-    registerMemossTools(
+    registerMossbaseTools(
       mockServer,
       ctx,
       {
@@ -171,7 +171,7 @@ describe('registerMemossTools', () => {
 
   it('documents ingest vs extract for MCP clients', () => {
     const vaultRoot = createVault();
-    const ctx = createMemossMcpContext(vaultRoot);
+    const ctx = createMossbaseMcpContext(vaultRoot);
     const toolConfigs = new Map<string, { description: string }>();
 
     const mockServer = {
@@ -186,7 +186,7 @@ describe('registerMemossTools', () => {
       ),
     } as unknown as McpServer;
 
-    registerMemossTools(mockServer, ctx, {
+    registerMossbaseTools(mockServer, ctx, {
       runIngest: async () => ({ ok: true }),
       runIngestStatus: async () => ({ status: 'complete' }),
       runExtract: async () => ({ ok: true }),
@@ -207,10 +207,10 @@ describe('registerMemossTools', () => {
   });
 });
 
-describe('createMemossMcpServer', () => {
+describe('createMossbaseMcpServer', () => {
   it('constructs an MCP server for a vault', () => {
     const vaultRoot = createVault();
-    const server = createMemossMcpServer(vaultRoot);
+    const server = createMossbaseMcpServer(vaultRoot);
     expect(server).toBeInstanceOf(McpServer);
   });
 });

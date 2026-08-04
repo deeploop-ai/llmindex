@@ -22,15 +22,15 @@ afterEach(() => {
 });
 
 function createVault(): string {
-  const root = mkdtempSync(join(tmpdir(), 'memoss-engine-'));
+  const root = mkdtempSync(join(tmpdir(), 'mossbase-engine-'));
   tempDirs.push(root);
-  mkdirSync(join(root, '.memoss'), { recursive: true });
+  mkdirSync(join(root, '.mossbase'), { recursive: true });
   writeFileSync(
-    join(root, '.memoss', 'config.yaml'),
+    join(root, '.mossbase', 'config.yaml'),
     'name: test-vault\nokf_version: "0.1"\nschema_pack: research\nagent:\n  default_model:\n    provider: anthropic\n    model: claude-sonnet-4-6\n  flash_model:\n    provider: anthropic\n    model: claude-haiku-4-5\n',
   );
   writeFileSync(
-    join(root, '.memoss', 'instructions.md'),
+    join(root, '.mossbase', 'instructions.md'),
     'Always prefer concise titles.',
   );
   return root;
@@ -104,9 +104,9 @@ describe('createPromptContext', () => {
 
 describe('loadVaultInstructions', () => {
   it('returns placeholder when instructions file is missing', () => {
-    const vaultRoot = mkdtempSync(join(tmpdir(), 'memoss-no-inst-'));
+    const vaultRoot = mkdtempSync(join(tmpdir(), 'mossbase-no-inst-'));
     tempDirs.push(vaultRoot);
-    mkdirSync(join(vaultRoot, '.memoss'), { recursive: true });
+    mkdirSync(join(vaultRoot, '.mossbase'), { recursive: true });
 
     expect(loadVaultInstructions(vaultRoot)).toContain('No vault-specific instructions');
   });

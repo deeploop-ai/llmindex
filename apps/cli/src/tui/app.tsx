@@ -14,7 +14,7 @@ import {
   runTuningPass,
   saveShellSession,
   type ShellTaskProposal,
-} from '@memoss/core';
+} from '@mossbase/core';
 import { Header } from './components/header.js';
 import { PromptArea } from './components/prompt-area.js';
 import { Transcript } from './components/transcript.js';

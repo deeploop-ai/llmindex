@@ -17,9 +17,9 @@ afterEach(() => {
 });
 
 function createVault(): string {
-  const root = mkdtempSync(join(tmpdir(), 'memoss-mcp-job-'));
+  const root = mkdtempSync(join(tmpdir(), 'mossbase-mcp-job-'));
   tempDirs.push(root);
-  mkdirSync(join(root, '.memoss'), { recursive: true });
+  mkdirSync(join(root, '.mossbase'), { recursive: true });
   return root;
 }
 

@@ -1,23 +1,23 @@
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-/** Default vault location when none is specified (`~/.memoss-vault`). */
+/** Default vault location when none is specified (`~/.mossbase-vault`). */
 export function getDefaultVaultPath(): string {
-  return join(homedir(), '.memoss-vault');
+  return join(homedir(), '.mossbase-vault');
 }
 
-/** User-level shared Memoss config directory (`~/.memoss`). */
+/** User-level shared Mossbase config directory (`~/.mossbase`). */
 export function getUserConfigDir(): string {
-  return join(homedir(), '.memoss');
+  return join(homedir(), '.mossbase');
 }
 
-/** User-level shared config file (`~/.memoss/config.yaml`). */
+/** User-level shared config file (`~/.mossbase/config.yaml`). */
 export function getUserConfigPath(): string {
   return join(getUserConfigDir(), 'config.yaml');
 }
 
-/** User-level Memoss skills (`~/.memoss/skills/`). */
-export function getUserMemossSkillsDir(): string {
+/** User-level Mossbase skills (`~/.mossbase/skills/`). */
+export function getUserMossbaseSkillsDir(): string {
   return join(getUserConfigDir(), 'skills');
 }
 

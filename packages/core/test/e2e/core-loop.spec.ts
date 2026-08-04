@@ -50,12 +50,12 @@ async function initVaultGit(vaultRoot: string): Promise<void> {
 }
 
 function createVault(): string {
-  const root = mkdtempSync(join(tmpdir(), 'memoss-e2e-'));
+  const root = mkdtempSync(join(tmpdir(), 'mossbase-e2e-'));
   tempDirs.push(root);
-  mkdirSync(join(root, '.memoss'), { recursive: true });
+  mkdirSync(join(root, '.mossbase'), { recursive: true });
   mkdirSync(join(root, 'topics'), { recursive: true });
   writeFileSync(
-    join(root, '.memoss', 'config.yaml'),
+    join(root, '.mossbase', 'config.yaml'),
     [
       'name: e2e-vault',
       'okf_version: "0.1"',
@@ -82,7 +82,7 @@ function createVault(): string {
       '    stale_check_on_lint: warn',
     ].join('\n'),
   );
-  writeFileSync(join(root, '.memoss', 'instructions.md'), 'E2E vault.');
+  writeFileSync(join(root, '.mossbase', 'instructions.md'), 'E2E vault.');
   writeFileSync(join(root, 'index.md'), '# Index\n');
   return root;
 }
@@ -150,7 +150,7 @@ describe('E2E core loop @e2e', () => {
     });
 
     expect(ingestResult.status).toBe('complete');
-    expect(ingestResult.draftBranch).toMatch(/^memoss\/draft\/ingest-/);
+    expect(ingestResult.draftBranch).toMatch(/^mossbase\/draft\/ingest-/);
     expect(ingestResult.affects).toContain('topics/data-pipeline.md');
 
     const store = new FsKnowledgeStore(vaultRoot);
@@ -159,7 +159,7 @@ describe('E2E core loop @e2e', () => {
     expect(typeof written.frontmatter.verified_at).toBe('string');
 
     const mergedDraft = await approveDraftBranch(vaultRoot);
-    expect(mergedDraft).toMatch(/^memoss\/draft\/ingest-/);
+    expect(mergedDraft).toMatch(/^mossbase\/draft\/ingest-/);
 
     const searchResults = await searchKb(store, 'data pipeline');
     expect(searchResults.some((entry) => entry.path === 'topics/data-pipeline.md')).toBe(

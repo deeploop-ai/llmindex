@@ -11,16 +11,16 @@
 
 ### 1.1 目标
 
-- 将 **整本书 / 长文档（数百页）** 的导入流程固化为 Memoss 一等能力：Extract → 拆章 → 逐章 Ingest → 综合页收尾。
+- 将 **整本书 / 长文档（数百页）** 的导入流程固化为 Mossbase 一等能力：Extract → 拆章 → 逐章 Ingest → 综合页收尾。
 - 提供 **断点续跑、失败重试、进度追踪**，避免用户手写 shell 循环。
-- 保持 Memoss 核心范式：**Agent 编译知识、Runner 控制流程**；每章仍目标 5–15 页交叉更新，而非整书摘要 dump。
+- 保持 Mossbase 核心范式：**Agent 编译知识、Runner 控制流程**；每章仍目标 5–15 页交叉更新，而非整书摘要 dump。
 - 与现有 **draft 分支、provenance、extract cache、MCP async job** 机制对齐。
 
 ### 1.2 非目标（本阶段）
 
 - 不实现「单个 Agent 读完全书再一次性写 vault」。
 - 不为此单独新增 schema pack（目录约定可通过 vault `instructions.md` 或后续 profile 扩展；见 §11）。
-- 不替换现有单次 `memoss ingest` 语义。
+- 不替换现有单次 `mossbase ingest` 语义。
 - 不实现向量检索 / hybrid search（Query 侧仍走现有 index + grep；Phase 2 另行规划）。
 - 本文档 **为 M12–M14 实现规格**；代码尚未落地（2026-06-30）。
 
@@ -39,7 +39,7 @@
 | 内置 PDF | `pdf-parse` 纯文本 | 复杂排版质量差，validate 可能拒绝 |
 | Web 抓取 | 40KB 截断 | 不适用整书 |
 
-Memoss 的价值在于 **知识编译**（交叉引用、概念页、持续 augment），不是 RAG 式切块。整本书的正确粒度是 **按章 ingest，跨章累积概念图谱**。
+Mossbase 的价值在于 **知识编译**（交叉引用、概念页、持续 augment），不是 RAG 式切块。整本书的正确粒度是 **按章 ingest，跨章累积概念图谱**。
 
 ### 2.2 已有可复用先例
 
@@ -69,7 +69,7 @@ Memoss 的价值在于 **知识编译**（交叉引用、概念页、持续 augm
 ```
 ┌─────────────────┐     ┌──────────────────────────────┐     ┌─────────────────────┐
 │ 用户 / MCP      │     │ runSerialIngest（编排，无 LLM）│     │ sources/works/      │
-│ memoss read …   │────▶│ · load work manifest         │◀───▶│ <id>.yaml           │
+│ mossbase read …   │────▶│ · load work manifest         │◀───▶│ <id>.yaml           │
 └─────────────────┘     │ · splitChapters（确定性）      │     │ progress / chapters │
                         │ · 阶段调度 + resume            │     └─────────────────────┘
                         └──────────────┬───────────────┘
@@ -153,7 +153,7 @@ chapters: []                            # extract+split 后填充；也可手工
 长时间任务可写：
 
 ```
-.memoss/works/<work-id>.state.json
+.mossbase/works/<work-id>.state.json
 ```
 
 内容与 `progress` 段同步，避免频繁整文件 rewrite manifest；完成时 merge 回 yaml。
@@ -212,10 +212,10 @@ export interface SerialIngestReport {
 
 ### 5.3 Draft / Git 策略
 
-1. 编排开始时：若 `git.draft_branch` 且尚无进行中的 draft → 创建 `memoss/draft/read-<work-id>-<timestamp>`，写入 manifest `progress.draft_branch`。
+1. 编排开始时：若 `git.draft_branch` 且尚无进行中的 draft → 创建 `mossbase/draft/read-<work-id>-<timestamp>`，写入 manifest `progress.draft_branch`。
 2. 每章 `runIngest` 传 `noDraft: true`（已在 draft 分支上）。
 3. `commit_every: N` 时每 N 章 `git commit`；否则全部完成后一次 commit。
-4. 用户 `memoss approve` 合并整本书变更。
+4. 用户 `mossbase approve` 合并整本书变更。
 
 ### 5.4 Resume 语义
 
@@ -332,26 +332,26 @@ This ingest is chapter {{chapter_index}} of work «{{work_title}}».
 
 ## 9. 用户入口
 
-### 9.1 CLI：`memoss read`
+### 9.1 CLI：`mossbase read`
 
 推荐 **独立子命令**（与单次 `ingest` 区分），作为产品层第 8 种核心操作 **Read（长文编译）**。
 
 ```bash
 # 一键：extract + split + plan + 逐章 ingest
-memoss read ./book.pdf --work deep-learning
+mossbase read ./book.pdf --work deep-learning
 
 # 分阶段
-memoss read ./book.pdf --work deep-learning --phase extract
-memoss read --work deep-learning --phase ingest --resume
+mossbase read ./book.pdf --work deep-learning --phase extract
+mossbase read --work deep-learning --phase ingest --resume
 
 # 从已拆章目录（split=none）
-memoss read sources/extracted/my-book/ --work my-book
+mossbase read sources/extracted/my-book/ --work my-book
 
 # 重试失败章
-memoss read --work deep-learning --retry-failed
+mossbase read --work deep-learning --retry-failed
 
 #  dry-run：列出将处理的章节
-memoss read --work deep-learning --dry-run
+mossbase read --work deep-learning --dry-run
 ```
 
 | Flag | 说明 |
@@ -366,7 +366,7 @@ memoss read --work deep-learning --dry-run
 | `--no-draft` | 直接写当前分支 |
 | `--vault` / `-C` | Vault 根 |
 
-**折中方案：** 若 CLI 表面不宜增命令，可用 `memoss ingest --serial --work <id> <source>`；设计文档倾向 `read` 语义更清晰。
+**折中方案：** 若 CLI 表面不宜增命令，可用 `mossbase ingest --serial --work <id> <source>`；设计文档倾向 `read` 语义更清晰。
 
 ### 9.2 MCP
 
@@ -382,7 +382,7 @@ run_read_status({ jobId: '…' })
 ```
 
 - Job 类型扩展 `McpIngestJob.type: 'read'`
-- 状态持久化：`.memoss/mcp-jobs/<id>.json` + work manifest progress
+- 状态持久化：`.mossbase/mcp-jobs/<id>.json` + work manifest progress
 
 ### 9.3 Shell REPL
 
@@ -396,7 +396,7 @@ run_read_status({ jobId: '…' })
 
 ## 10. 配置与 Provenance
 
-### 10.1 Vault 默认（`.memoss/config.yaml`）
+### 10.1 Vault 默认（`.mossbase/config.yaml`）
 
 ```yaml
 works:
@@ -469,7 +469,7 @@ packages/core/src/engine/prompts/
 ├── book-tuning.md              # 书级 tuning prompt
 
 apps/cli/src/commands/
-└── read.ts                     # memoss read
+└── read.ts                     # mossbase read
 
 packages/mcp/src/
 └── mcp-jobs.ts                 # 扩展 type: 'read'
@@ -481,7 +481,7 @@ packages/mcp/src/
 
 | 里程碑 | 交付 | 用户价值 |
 |--------|------|----------|
-| **M1** | Work manifest schema、`splitChapters`、`runSerialIngest`（extract+ingest 循环）、`memoss read`、resume | 可一键跑通，可断点续跑 |
+| **M1** | Work manifest schema、`splitChapters`、`runSerialIngest`（extract+ingest 循环）、`mossbase read`、resume | 可一键跑通，可断点续跑 |
 | **M2** | `runBookTuning`、ingest serial_context overlay、synthesis finalize、MCP async | 质量接近手工 emphasis |
 | **M3** | manifest `work_id`/`chapter_id`、lint 完整性检查、Shell `read` task | 长期可维护 |
 
@@ -504,7 +504,7 @@ M1 可复用约 70% `runRebuild` 循环骨架；差异在 manifest、emphasis �
 
 ## 15. 开放问题
 
-1. **CLI 命名：** `memoss read` vs `memoss ingest --serial` — 倾向 `read`，待 CLI review。
+1. **CLI 命名：** `mossbase read` vs `mossbase ingest --serial` — 倾向 `read`，待 CLI review。
 2. **Work manifest 格式：** 纯 YAML vs JSON — 倾向 YAML（与 manifest.yaml 一致）。
 3. **Finalize 是否需 Agent：** M1 可仅 `regenerateIndexes` + 模板写 synthesis 骨架；M2 再 Agent 润色。
 4. **多本书并行：** 同一 vault 多 work 并行 ingest 是否允许 — 初期串行，避免 draft 冲突。

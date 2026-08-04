@@ -1,7 +1,7 @@
 import { defineCommand } from 'citty';
 import { consola } from 'consola';
 import { join } from 'pathe';
-import { generateGraphHtml, loadVaultConfig } from '@memoss/core';
+import { generateGraphHtml, loadVaultConfig } from '@mossbase/core';
 import { resolveVaultRoot } from '../utils/vault.js';
 import { openInDefaultBrowser } from '../utils/open-browser.js';
 
@@ -29,7 +29,7 @@ export const graphCommand = defineCommand({
   async run({ args }) {
     const vaultRoot = resolveVaultRoot(args);
     const config = loadVaultConfig(vaultRoot);
-    const output = args.output ?? join(vaultRoot, '.memoss', 'viz.html');
+    const output = args.output ?? join(vaultRoot, '.mossbase', 'viz.html');
 
     const result = generateGraphHtml({
       bundleRoot: vaultRoot,

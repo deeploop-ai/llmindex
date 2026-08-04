@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   getUserAgentsSkillsDir,
-  getUserMemossSkillsDir,
+  getUserMossbaseSkillsDir,
 } from '../config/user-paths.js';
 import { parseSkillMd } from './parse-skill-md.js';
 import { isProjectSkillsTrusted } from './trust.js';
@@ -73,8 +73,8 @@ function buildScanTargets(opts: DiscoverSkillsOptions): ScanTarget[] {
       enabled: true,
     },
     {
-      dir: getUserMemossSkillsDir(),
-      scope: 'user-memoss',
+      dir: getUserMossbaseSkillsDir(),
+      scope: 'user-mossbase',
       enabled: true,
     },
     {
@@ -83,14 +83,14 @@ function buildScanTargets(opts: DiscoverSkillsOptions): ScanTarget[] {
       enabled: Boolean(vaultRoot && projectTrusted),
     },
     {
-      dir: vaultRoot ? join(vaultRoot, '.memoss', 'skills') : '',
-      scope: 'vault-memoss',
+      dir: vaultRoot ? join(vaultRoot, '.mossbase', 'skills') : '',
+      scope: 'vault-mossbase',
       enabled: Boolean(vaultRoot),
     },
   ];
 }
 
-/** Later scan targets override earlier ones (vault-memoss wins). */
+/** Later scan targets override earlier ones (vault-mossbase wins). */
 export function discoverSkills(
   opts: DiscoverSkillsOptions = {},
 ): DiscoverSkillsResult {

@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import { z } from 'zod';
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 import {
   parsePoliciesConfig,
   policiesConfigSchema,
@@ -132,7 +132,7 @@ export function loadUserConfig(): UserConfig | undefined {
   } catch (error) {
     const message =
       error instanceof Error ? error.message : 'Unknown user config error';
-    throw new MemossError(
+    throw new MossbaseError(
       'VAULT_NOT_FOUND',
       `Failed to load user config at ${configPath}: ${message}`,
     );
@@ -141,7 +141,7 @@ export function loadUserConfig(): UserConfig | undefined {
 
 export function loadVaultConfig(vaultRoot: string): VaultConfig {
   const userDefaults = loadUserConfig();
-  const configPath = join(vaultRoot, '.memoss', 'config.yaml');
+  const configPath = join(vaultRoot, '.mossbase', 'config.yaml');
 
   let vaultRaw: Record<string, unknown> | undefined;
   try {
@@ -155,7 +155,7 @@ export function loadVaultConfig(vaultRoot: string): VaultConfig {
     }
     const message =
       error instanceof Error ? error.message : 'Unknown vault config error';
-    throw new MemossError(
+    throw new MossbaseError(
       'VAULT_NOT_FOUND',
       `Failed to load vault config at ${configPath}: ${message}`,
     );

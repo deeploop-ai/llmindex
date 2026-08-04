@@ -19,5 +19,5 @@ function resolvePackageVersion(): string {
   );
 }
 
-/** @memoss/core version from package.json */
+/** @mossbase/core version from package.json */
 export const CORE_VERSION = resolvePackageVersion();

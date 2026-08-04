@@ -25,7 +25,7 @@ const GLOBAL_FLAGS = new Set([
 ]);
 
 export function shouldLaunchShell(rawArgs: string[]): boolean {
-  if (process.env.MEMOSS_NO_TUI === '1') {
+  if (process.env.MOSSBASE_NO_TUI === '1') {
     return false;
   }
   if (rawArgs.includes('--no-tui') || rawArgs.includes('--noTui')) {
@@ -53,7 +53,7 @@ export function shouldLaunchShell(rawArgs: string[]): boolean {
     'rebuild',
   ]);
   const positional = rawArgs.filter(
-    (arg) => !arg.startsWith('-') && arg !== 'memoss',
+    (arg) => !arg.startsWith('-') && arg !== 'mossbase',
   );
   if (positional.length === 0) {
     return true;
@@ -63,7 +63,7 @@ export function shouldLaunchShell(rawArgs: string[]): boolean {
 
 export const mainCommand = defineCommand({
   meta: {
-    name: 'memoss',
+    name: 'mossbase',
     version: CLI_VERSION,
     description: 'Agent-native knowledge runtime',
   },

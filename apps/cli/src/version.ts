@@ -19,5 +19,5 @@ function resolveCliVersion(): string {
   );
 }
 
-/** @memoss/cli version from package.json */
+/** @mossbase/cli version from package.json */
 export const CLI_VERSION = resolveCliVersion();

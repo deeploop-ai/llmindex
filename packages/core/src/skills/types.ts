@@ -8,7 +8,7 @@ export interface SkillRecord {
   readonly scope: SkillScope;
 }
 
-export type SkillScope = 'vault-memoss' | 'vault-agents' | 'user-memoss' | 'user-agents';
+export type SkillScope = 'vault-mossbase' | 'vault-agents' | 'user-mossbase' | 'user-agents';
 
 export interface ActivatedSkill {
   readonly record: SkillRecord;

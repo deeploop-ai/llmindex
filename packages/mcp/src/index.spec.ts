@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CORE_VERSION } from '@memoss/core';
+import { CORE_VERSION } from '@mossbase/core';
 import { getCoreVersion, MCP_SERVER_VERSION } from './index.js';
 
-describe('@memoss/mcp-server', () => {
+describe('@mossbase/mcp-server', () => {
   it('exports versions from package.json', () => {
     const mcpPkg = JSON.parse(
       readFileSync(join(import.meta.dirname, '..', 'package.json'), 'utf8'),

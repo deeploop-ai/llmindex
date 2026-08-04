@@ -18,7 +18,7 @@ afterEach(() => {
 
 describe('source identity', () => {
   it('hashes local file bytes', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'memoss-identity-'));
+    const dir = mkdtempSync(join(tmpdir(), 'mossbase-identity-'));
     tempDirs.push(dir);
     const fileA = join(dir, 'llm.pdf');
     const fileB = join(dir, 'llm-copy.pdf');
@@ -41,7 +41,7 @@ describe('source identity', () => {
   });
 
   it('matches hashFileContent and tryHashLocalSource', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'memoss-identity-'));
+    const dir = mkdtempSync(join(tmpdir(), 'mossbase-identity-'));
     tempDirs.push(dir);
     const filePath = join(dir, 'note.txt');
     writeFileSync(filePath, 'hello');

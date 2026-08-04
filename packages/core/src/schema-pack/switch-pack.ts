@@ -9,7 +9,7 @@ import {
 import { dirname, join } from 'node:path';
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 import { loadVaultConfig, type VaultConfig } from '../config/vault-config.js';
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 import {
   resolveSchemaPacksRoot,
   type SchemaPackName,
@@ -59,7 +59,7 @@ function resolvePackRoot(
 ): string {
   const root = join(resolveSchemaPacksRoot(schemaPacksRoot), pack);
   if (!existsSync(root)) {
-    throw new MemossError(
+    throw new MossbaseError(
       'VAULT_NOT_FOUND',
       `Schema pack "${pack}" not found at ${root}`,
     );
@@ -120,10 +120,10 @@ function copyMissingScaffold(
         .slice(targetRoot.length + 1)
         .replace(/\\/g, '/');
 
-      if (relative === '.memoss/config.yaml') {
+      if (relative === '.mossbase/config.yaml') {
         continue;
       }
-      if (relative === '.memoss/instructions.md') {
+      if (relative === '.mossbase/instructions.md') {
         continue;
       }
       if (!options.updateIndex && (relative === 'index.md' || relative === 'README.md')) {
@@ -151,16 +151,16 @@ function copyMissingScaffold(
 export async function runSwitchSchemaPack(
   opts: SwitchSchemaPackOptions,
 ): Promise<SwitchSchemaPackReport> {
-  const configPath = join(opts.vaultRoot, '.memoss', 'config.yaml');
+  const configPath = join(opts.vaultRoot, '.mossbase', 'config.yaml');
   if (!existsSync(configPath)) {
-    throw new MemossError(
+    throw new MossbaseError(
       'VAULT_NOT_FOUND',
       `No vault found at ${opts.vaultRoot}`,
     );
   }
 
   if (!SCHEMA_PACKS.includes(opts.pack)) {
-    throw new MemossError(
+    throw new MossbaseError(
       'VAULT_NOT_FOUND',
       `Unsupported schema pack "${opts.pack}". Use personal, research, or data-catalog.`,
     );
@@ -181,13 +181,13 @@ export async function runSwitchSchemaPack(
   }
 
   const packRoot = resolvePackRoot(opts.pack, opts.schemaPacksRoot);
-  const instructionsSource = join(packRoot, '.memoss', 'instructions.md');
-  const instructionsTarget = join(opts.vaultRoot, '.memoss', 'instructions.md');
+  const instructionsSource = join(packRoot, '.mossbase', 'instructions.md');
+  const instructionsTarget = join(opts.vaultRoot, '.mossbase', 'instructions.md');
 
   if (!existsSync(instructionsSource)) {
-    throw new MemossError(
+    throw new MossbaseError(
       'VAULT_NOT_FOUND',
-      `Schema pack "${opts.pack}" is missing .memoss/instructions.md`,
+      `Schema pack "${opts.pack}" is missing .mossbase/instructions.md`,
     );
   }
 

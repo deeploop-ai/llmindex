@@ -26,7 +26,7 @@ afterEach(() => {
 });
 
 function makeVault(): string {
-  const vaultRoot = mkdtempSync(join(tmpdir(), 'memoss-archive-'));
+  const vaultRoot = mkdtempSync(join(tmpdir(), 'mossbase-archive-'));
   tempDirs.push(vaultRoot);
   mkdirSync(join(vaultRoot, 'sources', 'inbox'), { recursive: true });
   return vaultRoot;
@@ -97,7 +97,7 @@ describe('maybeArchiveOriginal', () => {
 
   it('copies external binary files into sources/raw', async () => {
     const vaultRoot = makeVault();
-    const externalDir = mkdtempSync(join(tmpdir(), 'memoss-external-'));
+    const externalDir = mkdtempSync(join(tmpdir(), 'mossbase-external-'));
     tempDirs.push(externalDir);
     const externalPdf = join(externalDir, 'notes.pdf');
     writeFileSync(externalPdf, '%PDF-1.4 external');
@@ -119,7 +119,7 @@ describe('maybeArchiveOriginal', () => {
 
   it('uses distinct raw paths for same-named files with different bytes', async () => {
     const vaultRoot = makeVault();
-    const externalDir = mkdtempSync(join(tmpdir(), 'memoss-external-'));
+    const externalDir = mkdtempSync(join(tmpdir(), 'mossbase-external-'));
     tempDirs.push(externalDir);
     const fileA = join(externalDir, 'llm.pdf');
     const fileB = join(externalDir, 'subdir', 'llm.pdf');

@@ -1,5 +1,5 @@
 import type { SourceAdapter, SourceKind } from '../adapters/types.js';
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 import { checkSourceContent } from '../validation/content-heuristics.js';
 import {
   createValidateToolRegistry,
@@ -68,7 +68,7 @@ export async function runValidate(
   opts: ValidateRunOptions,
 ): Promise<ValidateRunResult> {
   if (!vaultExists(opts.vaultRoot)) {
-    throw new MemossError(
+    throw new MossbaseError(
       'VAULT_NOT_FOUND',
       `No vault found at ${opts.vaultRoot}`,
     );

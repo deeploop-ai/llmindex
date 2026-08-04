@@ -1,5 +1,5 @@
 import { fetchUrl } from './fetch.js';
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 import type { SourceAdapter, SourceContent, SourceItem } from './types.js';
 
 export class WebSourceAdapter implements SourceAdapter {
@@ -16,7 +16,7 @@ export class WebSourceAdapter implements SourceAdapter {
 
   async readItem(id: string): Promise<SourceContent> {
     if (id !== this.uri) {
-      throw new MemossError(
+      throw new MossbaseError(
         'SOURCE_ERROR',
         `Web source id must match adapter uri: expected ${this.uri}, got ${id}`,
       );

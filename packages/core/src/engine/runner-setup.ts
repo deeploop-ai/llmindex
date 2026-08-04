@@ -92,5 +92,5 @@ export function resolveRunnerModel(
 }
 
 export function vaultExists(vaultRoot: string): boolean {
-  return existsSync(vaultRoot) && existsSync(`${vaultRoot}/.memoss/config.yaml`);
+  return existsSync(vaultRoot) && existsSync(`${vaultRoot}/.mossbase/config.yaml`);
 }

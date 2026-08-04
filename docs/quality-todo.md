@@ -1,4 +1,4 @@
-# Memoss 知识库质量 — 待办与延后项
+# Mossbase 知识库质量 — 待办与延后项
 
 > **文档状态：** 🚧 活跃 backlog（2026-06-30）。M11 / E2E / orphan-fix 已关闭 — 见 [DOC-STATUS.md](DOC-STATUS.md)。  
 > 本文档记录 v2 质量方案中 **暂未实现** 或 **仅部分实现** 的优化项。  
@@ -35,7 +35,7 @@
 
 - [x] Ink 完整 TUI（`apps/cli/src/tui/` —  transcript、确认门、流式 query）
 - [~] 流式输出（query step 文本 delta；非 token 级）
-- [x] 会话持久化到 `~/.memoss/sessions/<vault-hash>.json`（跨进程恢复）
+- [x] 会话持久化到 `~/.mossbase/sessions/<vault-hash>.json`（跨进程恢复）
 - [x] Obsidian / 浏览器一键打开引用页
 - [ ] 图片附件 ingest（Karpathy 本地下载图片工作流）
 - [ ] 语音输入适配
@@ -53,19 +53,19 @@
 ### Enrich Agent
 
 - [ ] 单概念垂直 enrichment（schema 采样 + MCP 外部源）
-- [ ] `memoss enrich --target <concept-id>`
+- [ ] `mossbase enrich --target <concept-id>`
 
 ### Discover Agent
 
 - [ ] 语义分解 + 并行搜索 + rerank
 - [ ] 外部 catalog connector（Dataplex 等）
-- [ ] `memoss discover "<question>"`
+- [ ] `mossbase discover "<question>"`
 
 ### Bridge / Sync / Publish
 
-- [ ] `memoss bridge mac-to-okf` / `okf-to-mac`
+- [ ] `mossbase bridge mac-to-okf` / `okf-to-mac`
 - [ ] mdcode 兼容 sync pull/push
-- [ ] `memoss publish` 闭包打包 + viz.html
+- [ ] `mossbase publish` 闭包打包 + viz.html
 
 ### 搜索
 

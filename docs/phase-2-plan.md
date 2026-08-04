@@ -1,4 +1,4 @@
-# Memoss — Phase 2 开发计划（个人与小团队）
+# Mossbase — Phase 2 开发计划（个人与小团队）
 
 > **文档状态：** 🚧 **活跃** — M11 ✅ 已完成（2026-06-30）；**当前焦点 M12**（Works 基础设施）。  
 > 完成度索引：[DOC-STATUS.md](DOC-STATUS.md)
@@ -21,7 +21,7 @@ Phase 1 已验证 **Ingest → Query → Lint → Approve** 核心环。Phase 2 
 
 | 瓶颈 | 用户场景 | Phase 2 答案 |
 |------|----------|--------------|
-| **读不进** | 整本书、几百页 PDF、系列文章 | `memoss read`（Serial Read 编排） |
+| **读不进** | 整本书、几百页 PDF、系列文章 | `mossbase read`（Serial Read 编排） |
 | **信不过** | vault 变大后不敢 approve；溯源断裂 | Provenance 写回闭环 + E2E + lint 加固 |
 | **查不准 / 分不出** | >100 页检索漏页；想分享给队友 | Local Discover + 混合检索 + `publish` |
 
@@ -29,7 +29,7 @@ Phase 1 已验证 **Ingest → Query → Lint → Approve** 核心环。Phase 2 
 
 | 项目 | 原因 | 归属 |
 |------|------|------|
-| `@memoss/catalog-bridge` / mdcode sync | 个人用户无 Dataplex；小团队用 Git 即可 | Phase 3+ 或按需分支 |
+| `@mossbase/catalog-bridge` / mdcode sync | 个人用户无 Dataplex；小团队用 Git 即可 | Phase 3+ 或按需分支 |
 | Dataplex / BigQuery 实时连接器 | 企业基础设施依赖 | Phase 3 可选 |
 | RBAC / 审计日志 / 托管 SaaS | 超出小团队刚需 | Phase 3 |
 | Web UI / Desktop 应用 | 核心环未稳前不做大 UI 投入 | Phase 2b 末期评估 |
@@ -39,7 +39,7 @@ Phase 1 已验证 **Ingest → Query → Lint → Approve** 核心环。Phase 2 
 
 - **继承：** OKF 格式、专用 Agent 边界、MCP 出口、metrics/joins 参考页约定  
 - **不竞争：** always-on 元数据采集、IAM 检索、血缘治理、Data Products 控制面  
-- **定位句：** *Memoss 是 Agent 知识编译运行时；OKF 是与 KC 生态互操作的格式，不是 GCP KC Cloud 的开源替代。*
+- **定位句：** *Mossbase 是 Agent 知识编译运行时；OKF 是与 KC 生态互操作的格式，不是 GCP KC Cloud 的开源替代。*
 
 ---
 
@@ -51,7 +51,7 @@ Phase 1 已验证 **Ingest → Query → Lint → Approve** 核心环。Phase 2 
 |------|---------|----------|------|
 | Provenance 写回闭环 | ingest prompt + policies | 页 frontmatter 含 `sources` / `verified_at` | ✅ M11 |
 | E2E 信任测试 | `packages/core/test/e2e/` | CI 全链路绿 | ✅ M11 |
-| Serial Read 编排 | `packages/core/src/works/` | `memoss read` | 📋 M12–M14 |
+| Serial Read 编排 | `packages/core/src/works/` | `mossbase read` | 📋 M12–M14 |
 | 书级 Tuning | `packages/core/src/engine/book-tuning-runner.ts` | 整书 ingest 质量 | 📋 M13 |
 | 图片附件 ingest | extract skill + ingest 适配 | 本地图片进 vault | 📋 M15 |
 | MCP `run_read` | `packages/mcp/` | Cherry Studio 长文入库 | 📋 M14 |
@@ -60,10 +60,10 @@ Phase 1 已验证 **Ingest → Query → Lint → Approve** 核心环。Phase 2 
 
 | 交付 | 包/路径 | 用户可见 |
 |------|---------|----------|
-| Local Discover | `packages/core/src/engine/discover-runner.ts` | `memoss discover` |
+| Local Discover | `packages/core/src/engine/discover-runner.ts` | `mossbase discover` |
 | 混合检索 | `packages/search/` | 大 vault 自动增强检索 |
-| Publish bundle | `packages/core/src/publish/` | `memoss publish` |
-| Retrieval eval（最小） | `packages/core/test/eval/` | `memoss eval retrieval` |
+| Publish bundle | `packages/core/src/publish/` | `mossbase publish` |
+| Retrieval eval（最小） | `packages/core/test/eval/` | `mossbase eval retrieval` |
 | Query save UX | TUI + shell | 高价值回答一键写回 |
 
 ### Phase 2c（按需，不阻塞主线）— 数据文档用户
@@ -71,7 +71,7 @@ Phase 1 已验证 **Ingest → Query → Lint → Approve** 核心环。Phase 2 
 | 交付 | 条件 | 用户可见 |
 |------|------|----------|
 | Golden queries | `data-catalog` pack 有明确需求 | `references/queries/` |
-| `memoss enrich --target` | 用户反馈单表深化刚需 | 单资产 enrich |
+| `mossbase enrich --target` | 用户反馈单表深化刚需 | 单资产 enrich |
 
 ---
 
@@ -83,14 +83,14 @@ Phase 2a（Week 1–8）— 信任 + 长文
 M11: Provenance 写回 + E2E           (W1–2)  ✅ 已完成
 M12: Works 基础设施                  (W2–3)  ← 当前
 M13: Serial Read 核心编排            (W3–5)
-M14: memoss read CLI + MCP           (W5–6)
+M14: mossbase read CLI + MCP           (W5–6)
 M15: 图片 ingest + 体验收尾          (W6–8)
 
 Phase 2b（Week 9–20）— 检索 + 分享
 ──────────────────────────────────
 M16: Local Discover                  (W9–11)
-M17: 混合检索 @memoss/search         (W11–14)
-M18: memoss publish                  (W14–16)
+M17: 混合检索 @mossbase/search         (W11–14)
+M18: mossbase publish                  (W14–16)
 M19: Retrieval eval + Query UX       (W16–18)
 M20: 文档 + 示例 + Phase 2 收尾      (W18–20)
 ```
@@ -152,7 +152,7 @@ M20: 文档 + 示例 + Phase 2 收尾      (W18–20)
 |----|------|------|----------|
 | 12.1.1 | 定义 `WorkManifest` / `ChapterEntry` TypeScript 类型 | `packages/core/src/works/types.ts` | Zod schema 校验 |
 | 12.1.2 | `loadWorkManifest` / `saveWorkManifest` | `packages/core/src/works/manifest.ts` | 读写 `sources/works/<id>.yaml` |
-| 12.1.3 | 可选 sidecar `.memoss/works/<id>.state.json` | `packages/core/src/works/state.ts` | 长跑任务不频繁 rewrite yaml |
+| 12.1.3 | 可选 sidecar `.mossbase/works/<id>.state.json` | `packages/core/src/works/state.ts` | 长跑任务不频繁 rewrite yaml |
 | 12.1.4 | `initWorkManifest`：从 CLI 参数生成初始 manifest | `packages/core/src/works/init.ts` | `--init-work` 可用 |
 | 12.1.5 | 单测：manifest round-trip + 非法 schema 拒绝 | `packages/core/src/works/manifest.spec.ts` | 覆盖率 >90% |
 
@@ -190,7 +190,7 @@ M20: 文档 + 示例 + Phase 2 收尾      (W18–20)
 |----|------|------|----------|
 | 13.1.1 | 新增 prompt `book-tuning.md` | `packages/core/src/engine/prompts/book-tuning.md` | 只读；输出 overlay + proposed_pages |
 | 13.1.2 | `runBookTuning` runner | `packages/core/src/engine/book-tuning-runner.ts` | 输入：manifest + TOC/首章 16KB + list_pages |
-| 13.1.3 | 输出 `qualityOverlay` 缓存到 `.memoss/works/<id>.overlay.md` | `packages/core/src/works/overlay.ts` | 后续章 ingest 注入 |
+| 13.1.3 | 输出 `qualityOverlay` 缓存到 `.mossbase/works/<id>.overlay.md` | `packages/core/src/works/overlay.ts` | 后续章 ingest 注入 |
 | 13.1.4 | 创建空 `synthesis_page` 骨架（若不存在） | book-tuning-runner | frontmatter 合规 |
 | 13.1.5 | 单测：mock model 返回固定 overlay | `book-tuning-runner.spec.ts` | 不调用真实 API |
 
@@ -204,7 +204,7 @@ M20: 文档 + 示例 + Phase 2 收尾      (W18–20)
 | 13.2.4 | 阶段 `plan`：调用 `runBookTuning`（尊重 `skip_tuning`） | 同上 | `after_first` 默认 |
 | 13.2.5 | 阶段 `ingest`：循环 `runIngest` per chapter | 同上 | `noExtract: true`, emphasis 模板渲染 |
 | 13.2.6 | 阶段 `finalize`：`regenerateIndexes` + 可选 git commit | 同上 | 与 `commit_every` 策略一致 |
-| 13.2.7 | Draft 分支：`memoss/draft/read-<work>-<ts>` | 同上 | 复用 `SimpleGitAdapter` |
+| 13.2.7 | Draft 分支：`mossbase/draft/read-<work>-<ts>` | 同上 | 复用 `SimpleGitAdapter` |
 | 13.2.8 | Resume / retryFailed / stopOnError 语义 | 同上 | 单测覆盖 |
 | 13.2.9 | `onChapterStart` / `onChapterComplete` 回调 | 同上 | CLI 进度条可用 |
 
@@ -226,12 +226,12 @@ M20: 文档 + 示例 + Phase 2 收尾      (W18–20)
 **M13 退出标准：**
 
 - [ ] `runSerialIngest({ phase: 'auto' })` 对 10 章 fixture 全书完成
-- [ ] draft 分支上概念页交叉链接可 `memoss graph` 可视化
+- [ ] draft 分支上概念页交叉链接可 `mossbase graph` 可视化
 - [ ] 失败章记入 `failed_chapters`，`--retry-failed` 可重跑
 
 ---
 
-### Milestone 14：`memoss read` CLI + MCP（Week 5–6）
+### Milestone 14：`mossbase read` CLI + MCP（Week 5–6）
 
 **目标：** 产品层暴露 Read 操作；MCP 支持异步长任务。
 
@@ -239,11 +239,11 @@ M20: 文档 + 示例 + Phase 2 收尾      (W18–20)
 
 | ID | 任务 | 文件 | 验收标准 |
 |----|------|------|----------|
-| 14.1.1 | `memoss read <source> --work <id>` | `apps/cli/src/commands/read.ts` | 调用 `runSerialIngest` |
+| 14.1.1 | `mossbase read <source> --work <id>` | `apps/cli/src/commands/read.ts` | 调用 `runSerialIngest` |
 | 14.1.2 | Flags：`--phase` `--resume` `--retry-failed` `--dry-run` `--init-work` | 同上 | 与 design §9.1 一致 |
 | 14.1.3 | `--init-work` 从 PDF/路径自动创建 manifest | 同上 | 合理默认 split=heading |
 | 14.1.4 | 进度输出：章 N/M + 当前阶段 | 同上 | TUI 与非 TUI 均可读 |
-| 14.1.5 | 注册到 citty 命令树 | `apps/cli/src/main.ts` | `memoss read --help` |
+| 14.1.5 | 注册到 citty 命令树 | `apps/cli/src/main.ts` | `mossbase read --help` |
 | 14.1.6 | CLI 参考文档 | `docs/cli-reference.md` | 含示例 |
 
 #### 14.2 MCP
@@ -264,7 +264,7 @@ M20: 文档 + 示例 + Phase 2 收尾      (W18–20)
 
 **M14 退出标准：**
 
-- [ ] `memoss read ./book.pdf --work test --init-work` 端到端（真实 API 或 mock）
+- [ ] `mossbase read ./book.pdf --work test --init-work` 端到端（真实 API 或 mock）
 - [ ] Cherry Studio 调 `run_read` + 轮询 status 成功
 - [ ] README_ZH 快速开始含 read 示例
 
@@ -321,8 +321,8 @@ M20: 文档 + 示例 + Phase 2 收尾      (W18–20)
 | 16.1.2 | `runDiscover`：分解 → 并行 `search_kb` → 去重 | `packages/core/src/engine/discover-runner.ts` | 无外部 API |
 | 16.1.3 | LLM rerank：top-K 页 + 理由 | 同上 | 默认 K=10 |
 | 16.1.4 | 输出 `DiscoverResult { queries, hits[], ranked[] }` | 同上 | JSON 可序列化 |
-| 16.1.5 | `memoss discover "<q>"` CLI | `apps/cli/src/commands/discover.ts` | 人类可读 + `--json` |
-| 16.1.6 | `memoss query --discover` 链式调用 | query command | 先 discover 再 query |
+| 16.1.5 | `mossbase discover "<q>"` CLI | `apps/cli/src/commands/discover.ts` | 人类可读 + `--json` |
+| 16.1.6 | `mossbase query --discover` 链式调用 | query command | 先 discover 再 query |
 | 16.1.7 | MCP `run_discover` | `packages/mcp/` | agent 级工具 |
 
 #### 16.2 性能与阈值
@@ -335,11 +335,11 @@ M20: 文档 + 示例 + Phase 2 收尾      (W18–20)
 **M16 退出标准：**
 
 - [ ] 200 页 fixture vault：discover 召回率优于单次 search_kb（eval 集验证）
-- [ ] `memoss discover` P95 < 30s（本地 grep，不含 rerank LLM）
+- [ ] `mossbase discover` P95 < 30s（本地 grep，不含 rerank LLM）
 
 ---
 
-### Milestone 17：混合检索 `@memoss/search`（Week 11–14）
+### Milestone 17：混合检索 `@mossbase/search`（Week 11–14）
 
 **目标：** vault >200 页时自动 BM25 + vector，用户无感切换。
 
@@ -348,8 +348,8 @@ M20: 文档 + 示例 + Phase 2 收尾      (W18–20)
 | ID | 任务 | 文件 | 验收标准 |
 |----|------|------|----------|
 | 17.1.1 | Nx lib `packages/search` | `packages/search/` | `pnpm nx build search` |
-| 17.1.2 | 依赖：`@memoss/core` 只读 vault 路径 | `package.json` | 无循环依赖 |
-| 17.1.3 | 索引存储：`.memoss/search-index/` | `packages/search/src/index-store.ts` | gitignore 文档化 |
+| 17.1.2 | 依赖：`@mossbase/core` 只读 vault 路径 | `package.json` | 无循环依赖 |
+| 17.1.3 | 索引存储：`.mossbase/search-index/` | `packages/search/src/index-store.ts` | gitignore 文档化 |
 
 #### 17.2 索引实现
 
@@ -366,7 +366,7 @@ M20: 文档 + 示例 + Phase 2 收尾      (W18–20)
 | ID | 任务 | 文件 | 验收标准 |
 |----|------|------|----------|
 | 17.3.1 | `search_kb` 工具：超阈值走 hybrid | `packages/core/src/tools/search-kb.ts` | 配置 `search.mode: auto` |
-| 17.3.2 | `memoss index rebuild` CLI | `apps/cli/src/commands/index.ts` | 手动重建 |
+| 17.3.2 | `mossbase index rebuild` CLI | `apps/cli/src/commands/index.ts` | 手动重建 |
 | 17.3.3 | lint：索引陈旧检测（可选 warning） | `packages/core/src/lint/checks.ts` | mtime 比对 |
 
 **M17 退出标准：**
@@ -376,7 +376,7 @@ M20: 文档 + 示例 + Phase 2 收尾      (W18–20)
 
 ---
 
-### Milestone 18：`memoss publish`（Week 14–16）
+### Milestone 18：`mossbase publish`（Week 14–16）
 
 **目标：** 小团队通过 git / zip 分享自包含知识 bundle。
 
@@ -389,7 +389,7 @@ M20: 文档 + 示例 + Phase 2 收尾      (W18–20)
 | 18.1.3 | 重写相对链接（可选扁平化） | `packages/core/src/publish/rewrite-links.ts` | 单测 |
 | 18.1.4 | 生成 `bundle.yaml` manifest | `packages/core/src/publish/manifest.ts` | 含 version、created_at、scope |
 | 18.1.5 | 附带 `viz.html`（复用 graph viewer） | 调用 `viewer/generate.ts` | 零依赖打开 |
-| 18.1.6 | `memoss publish --scope topics/foo --output ./dist/foo-bundle` | `apps/cli/src/commands/publish.ts` | — |
+| 18.1.6 | `mossbase publish --scope topics/foo --output ./dist/foo-bundle` | `apps/cli/src/commands/publish.ts` | — |
 | 18.1.7 | `--tag` 过滤 frontmatter tags | publish command | 多主题打包 |
 
 #### 18.2 轻量 Data Product manifest（可选）
@@ -400,7 +400,7 @@ M20: 文档 + 示例 + Phase 2 收尾      (W18–20)
 
 **M18 退出标准：**
 
-- [ ] 发布的 bundle 在新目录 `memoss query` 可回答（含引用）
+- [ ] 发布的 bundle 在新目录 `mossbase query` 可回答（含引用）
 - [ ] zip 解压后 `viz.html` 可浏览图谱
 
 ---
@@ -412,7 +412,7 @@ M20: 文档 + 示例 + Phase 2 收尾      (W18–20)
 | ID | 任务 | 文件 | 验收标准 |
 |----|------|------|----------|
 | 19.1.1 | Eval 集格式：`eval/queries.yaml` | `docs/eval-format.md` | query + expected_pages[] |
-| 19.1.2 | `memoss eval retrieval [--discover] [--search-mode]` | `apps/cli/src/commands/eval.ts` | 输出 recall@k |
+| 19.1.2 | `mossbase eval retrieval [--discover] [--search-mode]` | `apps/cli/src/commands/eval.ts` | 输出 recall@k |
 | 19.1.3 | 内置 eval 集：`examples/ga4-ecommerce/eval/` | examples | CI 回归 |
 | 19.1.4 | CI：recall@5 不低于 baseline | `.github/workflows/` | 防退化 |
 
@@ -424,7 +424,7 @@ M20: 文档 + 示例 + Phase 2 收尾      (W18–20)
 
 **M19 退出标准：**
 
-- [ ] `memoss eval retrieval` 在 GA4 示例上 recall@5 ≥ 0.6
+- [ ] `mossbase eval retrieval` 在 GA4 示例上 recall@5 ≥ 0.6
 - [ ] discover 开启后 recall 高于 baseline（同 eval 集）
 
 ---
@@ -454,8 +454,8 @@ M20: 文档 + 示例 + Phase 2 收尾      (W18–20)
 |----|------|------|------|
 | 2c.1 | `references/queries/<slug>.md` golden SQL 类型 | 1 周 | frontmatter: `validated`, `dialect` |
 | 2c.2 | lint：query 引用表存在于 vault | 3 天 | data-catalog checks 扩展 |
-| 2c.3 | `memoss enrich --target <page>` | 2 周 | 单页垂直；MCP 外部源可选 |
-| 2c.4 | `memoss bridge` 只读 mac-to-okf（无 sync） | 1 周 | 导入 KC 样例 bundle |
+| 2c.3 | `mossbase enrich --target <page>` | 2 周 | 单页垂直；MCP 外部源可选 |
+| 2c.4 | `mossbase bridge` 只读 mac-to-okf（无 sync） | 1 周 | 导入 KC 样例 bundle |
 
 ---
 
@@ -527,7 +527,7 @@ M20: 文档 + 示例 + Phase 2 收尾      (W18–20)
 | 7 日二次 ingest/read 率 | ≥25%（内测） | ≥35% | 匿名 CLI telemetry（opt-in）或访谈 |
 | Read 完成率 | ≥70% 启动用户 approve | — | work manifest `status=complete` |
 | Lint health_score 中位数 | ≥75 | ≥80 | 示例 vault CI |
-| Retrieval recall@5 | — | ≥0.6（GA4 eval） | `memoss eval` |
+| Retrieval recall@5 | — | ≥0.6（GA4 eval） | `mossbase eval` |
 | Publish 采用 | — | ≥3 次外部 bundle 使用 | 社区反馈 |
 
 ---
@@ -570,10 +570,10 @@ docs/serial-read-design.md §5.2
 
 | Phase 1 延后项 | Phase 2 本计划处置 |
 |----------------|-------------------|
-| `memoss read` / Serial Read | **M12–M14，P0** |
-| `memoss discover` | **M16，本地版** |
+| `mossbase read` / Serial Read | **M12–M14，P0** |
+| `mossbase discover` | **M16，本地版** |
 | Hybrid search | **M17** |
-| `memoss publish` | **M18** |
+| `mossbase publish` | **M18** |
 | catalog-bridge / sync | **推迟 Phase 3** |
-| `memoss enrich` | **Phase 2c 按需** |
+| `mossbase enrich` | **Phase 2c 按需** |
 | Web/Desktop UI | **不纳入 Phase 2** |

@@ -1,4 +1,4 @@
-# Memoss — Product Design Document
+# Mossbase — Product Design Document
 
 **Version:** 0.2
 **Date:** 2026-06-23
@@ -26,11 +26,11 @@
 
 ### One-liner
 
-**Memoss is an agent-native knowledge runtime — your file system *is* your knowledge base, and agents compile, maintain, and cross-reference it continuously.**
+**Mossbase is an agent-native knowledge runtime — your file system *is* your knowledge base, and agents compile, maintain, and cross-reference it continuously.**
 
 ### Positioning Statement
 
-For AI agent developers, data engineers, and knowledge workers who need their data and documents to be understood by both humans and AI, Memoss is an open knowledge runtime that treats **markdown files as the universal knowledge format** and **LLM agents as the maintainers**. Unlike traditional data catalogs (Alation, Collibra) that require manual curation, RAG systems that re-derive knowledge on every query, or wiki tools (Notion, Confluence) where knowledge goes stale, Memoss agents continuously **ingest, enrich, discover, cross-link, lint, and sync** knowledge — making it a **living, compounding, agent-consumable asset**.
+For AI agent developers, data engineers, and knowledge workers who need their data and documents to be understood by both humans and AI, Mossbase is an open knowledge runtime that treats **markdown files as the universal knowledge format** and **LLM agents as the maintainers**. Unlike traditional data catalogs (Alation, Collibra) that require manual curation, RAG systems that re-derive knowledge on every query, or wiki tools (Notion, Confluence) where knowledge goes stale, Mossbase agents continuously **ingest, enrich, discover, cross-link, lint, and sync** knowledge — making it a **living, compounding, agent-consumable asset**.
 
 ### The Core Law
 
@@ -41,7 +41,7 @@ This is the difference between RAG and a compound wiki:
 | Mode | Per query | Knowledge shape | Maintenance |
 |------|-----------|-----------------|-------------|
 | RAG | Re-retrieve + stitch chunks | Unstructured fragments | Low (no accumulation) |
-| **Memoss** | Read compiled wiki pages | Cross-linked markdown graph | Agents (near-zero human bookkeeping) |
+| **Mossbase** | Read compiled wiki pages | Cross-linked markdown graph | Agents (near-zero human bookkeeping) |
 
 ### What We Are NOT
 
@@ -62,7 +62,7 @@ Data Catalogs          Wiki / Knowledge Bases        AI Agent Tools
          \                    |                        /
           ┌───────────────────┴──────────────────────┐
           │        Agent-Native Knowledge Runtime       │
-          │                 (Memoss)                    │
+          │                 (Mossbase)                    │
           └──────────────────────────────────────────┘
 ```
 
@@ -116,7 +116,7 @@ This product design is informed by two independent sources that converged on the
 | Visualization | Force-directed graph | Obsidian graph view |
 | Human loop | Git PR review | Interactive ingest + browse |
 
-**This is not coincidence.** Two independent efforts — one enterprise, one personal — arrived at the same architecture. Memoss productizes the **union** of both: a wiki runtime *and* a catalog bridge.
+**This is not coincidence.** Two independent efforts — one enterprise, one personal — arrived at the same architecture. Mossbase productizes the **union** of both: a wiki runtime *and* a catalog bridge.
 
 ---
 
@@ -217,7 +217,7 @@ The heart of the personal/team knowledge experience. A directory tree of OKF mar
 my-knowledge/
 ├── index.md                    # Top-level catalog of all pages
 ├── log.md                      # Chronological activity record (root scope)
-├── .memoss/                    # Schema layer
+├── .mossbase/                    # Schema layer
 │   ├── config.yaml             # KB metadata, mode, schema pack, search settings
 │   ├── instructions.md         # Agent behavior rules (co-evolves with user)
 │   ├── connectors.yaml         # Source connector configurations
@@ -293,7 +293,7 @@ Model-agnostic runtime (Claude, GPT, Gemini, open-source via LiteLLM or similar)
 
 | Interface | Purpose |
 |-----------|---------|
-| **CLI** (`memoss`) | Primary developer interface |
+| **CLI** (`mossbase`) | Primary developer interface |
 | **MCP Server** | Standard protocol for AI agents to read/write/lint knowledge |
 | **Desktop** | Obsidian-compatible vault + embedded agent chat + diff review |
 | **Web UI** | Browse knowledge graph, review agent changes, visualize relationships |
@@ -308,7 +308,7 @@ Model-agnostic runtime (Claude, GPT, Gemini, open-source via LiteLLM or similar)
 4. **Links are first-class.** The graph of cross-references is as important as individual documents. Cross-links use **file-relative paths** (`../topics/other.md`) so they resolve on GitHub, local filesystems, Obsidian, and any markdown renderer.
 5. **Sources are immutable.** Agents read sources; they never modify them. Provenance links pages back to source versions.
 6. **Explorations compound.** Query answers, comparisons, and analyses can be filed back as new knowledge pages.
-7. **Schema co-evolves.** `.memoss/instructions.md` is a living contract between user and agent, refined over time.
+7. **Schema co-evolves.** `.mossbase/instructions.md` is a living contract between user and agent, refined over time.
 8. **MCP-first.** Every capability is exposed as an MCP tool. If you can't use it from an agent, it doesn't exist.
 9. **Draft by default.** Agent writes go to a draft branch or worktree until human approval — trust is earned through transparency.
 
@@ -316,7 +316,7 @@ Model-agnostic runtime (Claude, GPT, Gemini, open-source via LiteLLM or similar)
 
 ## 5. Dual-Track Knowledge Model
 
-Memoss serves two knowledge tracks that can be used independently or together.
+Mossbase serves two knowledge tracks that can be used independently or together.
 
 ### 5.1 Wiki Track (OKF Vault)
 
@@ -349,7 +349,7 @@ Bridge respects:
 - Checksum conflict detection (fail-fast; require pull before push)
 - Layout auto-selection (Standard vs Documents)
 
-Implementation: `@memoss/catalog-bridge` package, compatible with knowledge-catalog's `toolbox/mdcode` semantics.
+Implementation: `@mossbase/catalog-bridge` package, compatible with knowledge-catalog's `toolbox/mdcode` semantics.
 
 ### 5.4 Schema Packs
 
@@ -361,11 +361,11 @@ Pre-built domain conventions to solve the cold-start problem (Karpathy's "co-evo
 | `research` | topics/ + papers/ | Thesis, Paper, Claim | Contradiction tracking |
 | `data-catalog` | data/ + references/ | BigQuery Table, Metric, Reference | Enrich + Sync |
 
-Selected via `.memoss/config.yaml` → `schema_pack: research`.
+Selected via `.mossbase/config.yaml` → `schema_pack: research`.
 
 ### 5.5 Extended Frontmatter (Trust & Lint)
 
-OKF allows extension keys. Memoss recommends these optional fields for agent-authored pages:
+OKF allows extension keys. Mossbase recommends these optional fields for agent-authored pages:
 
 ```yaml
 ---
@@ -409,7 +409,7 @@ User drops source → Agent reads source → (Interactive) Agent discusses takea
 - **Web crawl mode:** seed URLs + `max_pages` budget + `allowed_hosts` filter; agent follows links with judgment (knowledge-catalog web agent pattern)
 - **Reference minting rules:** new pages under `references/` only when four conditions hold (topic shape, not meta-page, citation test, reuse test) — see §7.3
 
-**CLI:** `memoss ingest <source> [--interactive] [--crawl --seeds <urls> --max-pages N]`
+**CLI:** `mossbase ingest <source> [--interactive] [--crawl --seeds <urls> --max-pages N]`
 
 **Priority:** Phase 1a (single source); Phase 1b (crawl + interactive + draft branch)
 
@@ -434,7 +434,7 @@ User asks question → Agent reads index.md → Identifies relevant pages (+ sea
 - `--save` writes to `notes/` as `type: Note`; duplicate slugs trigger augment-not-overwrite
 - Output formats: markdown (default), comparison tables; Marp slides and charts in Phase 2
 
-**CLI:** `memoss query "<question>" [--save] [--format md|marp]`
+**CLI:** `mossbase query "<question>" [--save] [--format md|marp]`
 
 **Priority:** Phase 1a
 
@@ -465,7 +465,7 @@ index gaps, missing citations on factual claims, deprecation candidates
 
 **Output:** Human-readable report + `lint-report.json` + **health_score (0–100)**.
 
-**CLI:** `memoss lint [--fix]`
+**CLI:** `mossbase lint [--fix]`
 
 **Priority:** Phase 1a (basic); Phase 1b (provenance-aware staleness)
 
@@ -490,7 +490,7 @@ Agent targets one concept/entry → Reads structured metadata (schema, partition
 - **Never overwrite real metadata** with hallucinated content
 - Pluggable external sources via MCP (`--tools-path`)
 
-**CLI:** `memoss enrich --target <concept-id|entry-id> [--tools <path>]`
+**CLI:** `mossbase enrich --target <concept-id|entry-id> [--tools <path>]`
 
 **Priority:** Phase 2a
 
@@ -513,7 +513,7 @@ User question → Semantic decomposition (entities, metrics, constraints)
 
 **Remote Discover:** `CatalogSearchAdapter` with predicate extraction (type, system, projectid, parent, etc.) per knowledge-catalog discovery SKILL.
 
-**CLI:** `memoss discover "<question>" [--catalog <connector>]`
+**CLI:** `mossbase discover "<question>" [--catalog <connector>]`
 
 **Priority:** Phase 2b
 
@@ -525,10 +525,10 @@ User question → Semantic decomposition (entities, metrics, constraints)
 
 **Flow:**
 ```
-memoss sync pull   → Download metadata from catalog → convert to local files
-memoss sync push   → Validate → push publishing subset → fail-fast on conflict
-memoss sync status → Compare local checksums vs .catalog.state
-memoss sync validate → Pre-push validation against live type definitions
+mossbase sync pull   → Download metadata from catalog → convert to local files
+mossbase sync push   → Validate → push publishing subset → fail-fast on conflict
+mossbase sync status → Compare local checksums vs .catalog.state
+mossbase sync validate → Pre-push validation against live type definitions
 ```
 
 **Key behavior:**
@@ -555,7 +555,7 @@ User selects subtree or tag filter → Bridge computes closure over cross-refere
 - Zero-dependency HTML viewer (Cytoscape.js graph, adapted from knowledge-catalog)
 - Auto-synthesized directory descriptions in index files (LLM one-liner per section)
 
-**CLI:** `memoss publish --scope <path|tag> --output <dir>`
+**CLI:** `mossbase publish --scope <path|tag> --output <dir>`
 
 **Priority:** Phase 2a
 
@@ -575,10 +575,10 @@ User provides book source → Extract (optional skill) → splitChapters (determ
 **Key behavior:**
 - **Orchestration, not a mega-agent** — `runSerialIngest` schedules existing runners; each chapter still targets 5–15 cross-linked page updates
 - **Work manifest** (`sources/works/<id>.yaml`) — chapter list, emphasis template, progress, resume
-- **Augment across chapters** — distinct from `memoss rebuild` (rewrite semantics)
+- **Augment across chapters** — distinct from `mossbase rebuild` (rewrite semantics)
 - **Book-level tuning once** — per-chapter tuning preview (~8k chars) is insufficient for full books
 
-**CLI (planned):** `memoss read <source> --work <id> [--phase auto|extract|ingest] [--resume]`
+**CLI (planned):** `mossbase read <source> --work <id> [--phase auto|extract|ingest] [--resume]`
 
 **Priority:** Phase 2a (after extract skills + provenance land). Design: [Serial Read Design (draft)](serial-read-design.md).
 
@@ -588,8 +588,8 @@ User provides book source → Extract (optional skill) → splitChapters (determ
 
 **CLI:**
 ```bash
-memoss bridge mac-to-okf --catalog-path . --vault-path ./wiki
-memoss bridge okf-to-mac --vault-path ./wiki --catalog-path .
+mossbase bridge mac-to-okf --catalog-path . --vault-path ./wiki
+mossbase bridge okf-to-mac --vault-path ./wiki --catalog-path .
 ```
 
 **Priority:** Phase 2a
@@ -628,7 +628,7 @@ Prompt structure (proven in knowledge-catalog reference agent):
 2. **Augment, don't rewrite** — preserve existing `# Heading` structure
 3. **Citation-required** — factual claims must have traceable sources in `# Citations`
 4. **Complete frontmatter on write** — `write_page` replaces full frontmatter dict; all existing keys must be preserved when augmenting
-5. **Draft branch default** — agent writes to `memoss/draft/<operation>-<timestamp>`; `memoss approve` merges to main
+5. **Draft branch default** — agent writes to `mossbase/draft/<operation>-<timestamp>`; `mossbase approve` merges to main
 
 ### 7.3 Reference Page Minting Rules
 
@@ -668,7 +668,7 @@ Page frontmatter `sources` array links back. Lint compares `verified_at` against
 | > 2000 pages | Hybrid BM25 + vector + LLM rerank (qmd-compatible; CLI + MCP) |
 | External catalog | Discover operation via CatalogSearchAdapter |
 
-Configured in `.memoss/config.yaml` → `search.strategy: auto`.
+Configured in `.mossbase/config.yaml` → `search.strategy: auto`.
 
 ### 7.6 Obsidian Integration
 
@@ -676,8 +676,8 @@ Karpathy's workflow is a product requirement, not an afterthought:
 
 - Vault layout is valid Obsidian vault (wikilinks compatible via relative paths)
 - Frontmatter fields support Dataview queries (`tags`, `type`, `verified_at`)
-- Web Clipper → `sources/inbox/` → `memoss ingest sources/inbox/`
-- Graph view in Obsidian complements `memoss view` (Cytoscape HTML)
+- Web Clipper → `sources/inbox/` → `mossbase ingest sources/inbox/`
+- Graph view in Obsidian complements `mossbase view` (Cytoscape HTML)
 - Desktop app (Phase 2) embeds agent chat alongside Obsidian-compatible viewer
 
 ---
@@ -705,17 +705,17 @@ Use AI SDK directly for Phase 1. Align directory conventions with Vercel eve ("a
 ### 8.3 Package Structure
 
 ```
-memoss/
+mossbase/
 ├── apps/
-│   ├── cli/                      # @memoss/cli
-│   ├── web/                      # @memoss/web (Phase 2)
-│   └── desktop/                  # @memoss/desktop (Phase 2)
+│   ├── cli/                      # @mossbase/cli
+│   ├── web/                      # @mossbase/web (Phase 2)
+│   └── desktop/                  # @mossbase/desktop (Phase 2)
 │
 ├── packages/
-│   ├── core/                     # @memoss/core — OKF, agents, tools, policies
-│   ├── catalog-bridge/           # @memoss/catalog-bridge — MaC sync (Phase 2)
-│   ├── search/                   # @memoss/search — grep → hybrid (Phase 2)
-│   └── mcp/                      # @memoss/mcp-server
+│   ├── core/                     # @mossbase/core — OKF, agents, tools, policies
+│   ├── catalog-bridge/           # @mossbase/catalog-bridge — MaC sync (Phase 2)
+│   ├── search/                   # @mossbase/search — grep → hybrid (Phase 2)
+│   └── mcp/                      # @mossbase/mcp-server
 │
 ├── schema-packs/                 # personal, research, data-catalog templates
 │
@@ -782,12 +782,12 @@ interface CatalogBridge {
 ┌──────────────────────────────────────────────┐
 │              Electron App                     │
 │  ┌──────────────────────────────────────┐    │
-│  │  Renderer: @memoss/web                │    │
+│  │  Renderer: @mossbase/web                │    │
 │  │  Vault browser · Agent chat · Diff    │    │
 │  └─────────────┬────────────────────────┘    │
 │                │ contextBridge                │
 │  ┌─────────────┴────────────────────────┐    │
-│  │  Main: @memoss/core + native fs/git   │    │
+│  │  Main: @mossbase/core + native fs/git   │    │
 │  └──────────────────────────────────────┘    │
 └──────────────────────────────────────────────┘
 ```
@@ -806,15 +806,15 @@ interface CatalogBridge {
 
 | Item | Description |
 |------|-------------|
-| `@memoss/core` | OKF parser/serializer/validator, ingest/query/lint agents, tool registry, policies |
-| `@memoss/cli` | `init` / `ingest` / `query` / `lint` / `status` / `view` / `serve` / `approve` |
-| `@memoss/mcp-server` | All core tools + operation runners |
+| `@mossbase/core` | OKF parser/serializer/validator, ingest/query/lint agents, tool registry, policies |
+| `@mossbase/cli` | `init` / `ingest` / `query` / `lint` / `status` / `view` / `serve` / `approve` |
+| `@mossbase/mcp-server` | All core tools + operation runners |
 | **OKF Spec** | Publish `docs/okf-spec.md` |
 | **Schema Packs** | `personal`, `research` templates |
 | **Source Connectors** | Local files, single URL, GitHub repos |
 | **Graph Viewer** | Self-contained `viz.html` |
 | **Git Integration** | One commit per approved operation |
-| **Draft branch** | Agent writes to draft; `memoss approve` merges |
+| **Draft branch** | Agent writes to draft; `mossbase approve` merges |
 
 **Validation scenario:** Karpathy-style research wiki from web articles and PDFs.
 
@@ -837,17 +837,17 @@ interface CatalogBridge {
 
 ### Phase 2a (Months 6–12): Catalog Bridge & Enrich ⚠️ 叙事已修订
 
-> **过期说明：** 下表含 `@memoss/catalog-bridge`、BigQuery connectors 等企业向项 — 已在 [phase-2-plan §1.2](phase-2-plan.md#12-非目标phase-2-明确不做) 明确 **不做**。  
+> **过期说明：** 下表含 `@mossbase/catalog-bridge`、BigQuery connectors 等企业向项 — 已在 [phase-2-plan §1.2](phase-2-plan.md#12-非目标phase-2-明确不做) 明确 **不做**。  
 > **实际 Phase 2a 焦点：** Provenance 信任（M11 ✅）→ Serial Read（M12–M14）→ 图片 ingest（M15）。
 
 **Goal:** Enterprise data catalog workflow; team-ready git review; long-form source compiles.
 
 | Item | Description |
 |------|-------------|
-| `@memoss/catalog-bridge` | MaC pull/push/status/validate; OKF ↔ MaC conversion |
+| `@mossbase/catalog-bridge` | MaC pull/push/status/validate; OKF ↔ MaC conversion |
 | **Enrich operation** | Single-target enrichment with MCP tool sources |
 | **Publish operation** | Bundle closure + viz.html |
-| **`memoss read` (Serial Read)** | Work manifest + chapter-at-a-time ingest with resume — [design draft](serial-read-design.md) |
+| **`mossbase read` (Serial Read)** | Work manifest + chapter-at-a-time ingest with resume — [design draft](serial-read-design.md) |
 | **`schema-packs/data-catalog`** | BigQuery table/metric conventions |
 | **Connectors** | BigQuery schema, dbt, Notion, Confluence |
 | **PR review workflow** | GitHub/GitLab integration for agent PRs |
@@ -862,9 +862,9 @@ interface CatalogBridge {
 
 | Item | Description |
 |------|-------------|
-| `@memoss/web` + `@memoss/desktop` | Vault browser, agent chat, diff review, Obsidian-compatible |
+| `@mossbase/web` + `@mossbase/desktop` | Vault browser, agent chat, diff review, Obsidian-compatible |
 | **Discover operation** | Local decomposition search + catalog connector |
-| `@memoss/search` | Hybrid BM25 + vector for large vaults |
+| `@mossbase/search` | Hybrid BM25 + vector for large vaults |
 | **Scheduled lint** | Background health checks |
 | **Query formats** | Marp slides, chart generation |
 | **Community Connector SDK** | Documented `SourceAdapter` + MCP enrich tools |
@@ -942,7 +942,7 @@ interface CatalogBridge {
 
 ## Appendix A: Traceability Matrix
 
-| Capability | Karpathy | knowledge-catalog | Memoss v0.2 |
+| Capability | Karpathy | knowledge-catalog | Mossbase v0.2 |
 |------------|----------|-------------------|-------------|
 | Three-layer model | ✓ | partial | ✓ + Catalog track |
 | Ingest | ✓ | web agent | ✓ + interactive + crawl |
@@ -965,11 +965,11 @@ interface CatalogBridge {
 
 ## Appendix B: Name & Branding
 
-**Memoss** — portmanteau of "mem" (memory) + "moss" (苔藓).
+**Mossbase** — portmanteau of "mem" (memory) + "moss" (苔藓).
 
 Knowledge that grows like moss — naturally, layer by layer, without deliberate maintenance. Agents are the ecosystem; humans are the gardeners.
 
-"A rolling stone gathers no moss" — to grow knowledge, you need a place for it to settle. Memoss is that place.
+"A rolling stone gathers no moss" — to grow knowledge, you need a place for it to settle. Mossbase is that place.
 
 ---
 

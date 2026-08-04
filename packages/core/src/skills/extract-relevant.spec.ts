@@ -67,9 +67,9 @@ describe('extract-relevant', () => {
     ).toBe(false);
   });
 
-  it('treats memoss-scoped skills as extract-relevant', () => {
+  it('treats mossbase-scoped skills as extract-relevant', () => {
     const record = skill('custom', '/tmp/custom', {
-      scope: 'user-memoss',
+      scope: 'user-mossbase',
       description: 'Generic helper.',
     });
     expect(isExtractRelevantSkill('custom', record, config)).toBe(true);

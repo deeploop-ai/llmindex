@@ -1,4 +1,4 @@
-# Memoss
+# Mossbase
 
 > **Memory that grows naturally, like moss.**
 >
@@ -12,11 +12,11 @@
 
 ---
 
-## What is Memoss?
+## What is Mossbase?
 
-Memoss is an **agent-native knowledge runtime** — a system where LLM agents continuously build and maintain a living knowledge base from your raw sources (documents, web pages, data schemas, code, conversations), stored as plain Markdown files on your file system.
+Mossbase is an **agent-native knowledge runtime** — a system where LLM agents continuously build and maintain a living knowledge base from your raw sources (documents, web pages, data schemas, code, conversations), stored as plain Markdown files on your file system.
 
-Unlike traditional wikis where **humans do the bookkeeping** (and it goes stale), or RAG systems where knowledge is **re-derived from scratch** on every query — in Memoss, **agents do the maintenance**, and knowledge is **compiled once, kept current, and always ready**.
+Unlike traditional wikis where **humans do the bookkeeping** (and it goes stale), or RAG systems where knowledge is **re-derived from scratch** on every query — in Mossbase, **agents do the maintenance**, and knowledge is **compiled once, kept current, and always ready**.
 
 ### The Core Idea
 
@@ -29,13 +29,13 @@ You drop sources. Agents build knowledge. You ask questions. Agents keep it aliv
 - **Ingest** — Drop a URL, file, or repo. The agent reads it, extracts knowledge, updates every related page, and commits (to a draft branch for your review).
 - **Query** — Ask a question. The agent searches the knowledge base, synthesizes an answer with citations, and can file the answer back as a new page.
 - **Lint** — The agent checks for contradictions, stale claims, orphan pages, and missing links. Knowledge stays healthy.
-- **Extract** — Convert a source to Markdown under `sources/extracted/` using [skills.sh](https://skills.sh) skills (used automatically during ingest, or standalone via `memoss extract`).
+- **Extract** — Convert a source to Markdown under `sources/extracted/` using [skills.sh](https://skills.sh) skills (used automatically during ingest, or standalone via `mossbase extract`).
 
 **Coming in Phase 2:** Enrich · Discover · Sync · Publish · Bridge (OKF ↔ enterprise catalog)
 
 ### Dual-Track Knowledge
 
-Memoss serves two tracks that can be used independently or together:
+Mossbase serves two tracks that can be used independently or together:
 
 | Track | Format | Best for |
 |-------|--------|----------|
@@ -55,15 +55,15 @@ Because **Markdown is the only format that is readable by humans, parseable by a
 ### From source (development)
 
 ```bash
-git clone https://github.com/deeploop-ai/memoss.git
-cd memoss
+git clone https://github.com/deeploop-ai/mossbase.git
+cd mossbase
 pnpm install
 pnpm nx build core cli mcp-server
 
 # Set your LLM API key
 export ANTHROPIC_API_KEY=sk-ant-...
 
-# Create a knowledge base (default: ~/.memoss-vault)
+# Create a knowledge base (default: ~/.mossbase-vault)
 node apps/cli/dist/main.js init --pack research
 
 # Or specify a path
@@ -97,32 +97,32 @@ node apps/cli/dist/main.js mcp serve --capabilities full
 ### Global install
 
 ```bash
-npm install -g @memoss/cli
-memoss --version
+npm install -g @mossbase/cli
+mossbase --version
 
-# Default vault at ~/.memoss-vault
-memoss init
-memoss ingest "https://example.com/article" --type web
-memoss approve
-memoss query "what does this article say about X?"
-memoss graph
-memoss mcp serve
+# Default vault at ~/.mossbase-vault
+mossbase init
+mossbase ingest "https://example.com/article" --type web
+mossbase approve
+mossbase query "what does this article say about X?"
+mossbase graph
+mossbase mcp serve
 ```
 
 ### Configuration
 
 | Path | Purpose |
 |------|---------|
-| `~/.memoss-vault` | Default vault when none is specified |
-| `~/.memoss/config.yaml` | User-level shared config (model defaults, merged into vault config) |
-| `MEMOSS_VAULT_PATH` | Override vault location |
-| `MEMOSS_MCP_CAPABILITIES` | MCP tool levels: `agent`, `read`, `write`, or `full` |
+| `~/.mossbase-vault` | Default vault when none is specified |
+| `~/.mossbase/config.yaml` | User-level shared config (model defaults, merged into vault config) |
+| `MOSSBASE_VAULT_PATH` | Override vault location |
+| `MOSSBASE_MCP_CAPABILITIES` | MCP tool levels: `agent`, `read`, `write`, or `full` |
 
-Vault discovery order: `--vault` / `-C` → `MEMOSS_VAULT_PATH` → walk up from cwd → `~/.memoss-vault`.
+Vault discovery order: `--vault` / `-C` → `MOSSBASE_VAULT_PATH` → walk up from cwd → `~/.mossbase-vault`.
 
 ### Ingest guards and policies
 
-`memoss ingest` runs a pipeline before and during writing pages:
+`mossbase ingest` runs a pipeline before and during writing pages:
 
 ```
 Extract (optional) → Validate (on by default) → Tuning (on by default) → Ingest Agent → draft branch for review
@@ -144,7 +144,7 @@ Extract (optional) → Validate (on by default) → Tuning (on by default) → I
 
 **Extract failures** can also stop ingest before validate — e.g. `audio` / `video` / unknown formats with no installed extraction skill and no built-in fallback.
 
-> `memoss extract` exits when extracted content is flagged `needs_manual_review` (e.g. broken PDF). **`memoss ingest` only warns** and continues.
+> `mossbase extract` exits when extracted content is flagged `needs_manual_review` (e.g. broken PDF). **`mossbase ingest` only warns** and continues.
 
 #### Soft limits (ingest proceeds, content may be trimmed)
 
@@ -152,16 +152,16 @@ Extract (optional) → Validate (on by default) → Tuning (on by default) → I
 |-------|----------------|--------------|
 | **Tuning** | No | Plans which pages to create/update; `skip_patterns` apply to low-signal **sections** inside a source (footer nav, changelog indexes), not the whole source. Override with `--emphasis`. |
 | **Ingest Agent** | No | Skips low-value **sections** (marketing fluff, nav chrome). Won't skip an entire user-submitted source. New topics get new `topics/` pages even when the vault theme differs. May omit spec-level detail (raw BNF, legacy appendices) in favor of concept pages — check the agent summary **Skipped** line. |
-| **Write policies** | On `write_page` | Defaults in `.memoss/config.yaml` → `policies`: must `read_page` before updating; preserve existing `#` headings and `resource` frontmatter (`error`); warn on large body shrink, missing `# Citations`, or meta-page reference slugs. |
+| **Write policies** | On `write_page` | Defaults in `.mossbase/config.yaml` → `policies`: must `read_page` before updating; preserve existing `#` headings and `resource` frontmatter (`error`); warn on large body shrink, missing `# Citations`, or meta-page reference slugs. |
 
 #### After ingest
 
-When `git.draft_branch` is enabled (default), changes land on a draft branch — review with `memoss approve` or `memoss reject`. If ingest completes but no pages were created or updated, retry with `--emphasis` or `--skip-tuning`.
+When `git.draft_branch` is enabled (default), changes land on a draft branch — review with `mossbase approve` or `mossbase reject`. If ingest completes but no pages were created or updated, retry with `--emphasis` or `--skip-tuning`.
 
 #### Useful flags
 
 ```bash
-memoss ingest <source> \
+mossbase ingest <source> \
   --skip-validate    # bypass validate gate (use with care)
   --skip-tuning      # skip tuning planning pass
   --no-extract       # ingest source as-is (no extract step)
@@ -169,7 +169,7 @@ memoss ingest <source> \
   --no-draft         # write directly to the current branch
 ```
 
-Configure extraction skills and trust in `.memoss/config.yaml` under `extraction.*`. See [Extraction Skills Design](docs/extraction-skills-design.md).
+Configure extraction skills and trust in `.mossbase/config.yaml` under `extraction.*`. See [Extraction Skills Design](docs/extraction-skills-design.md).
 
 ### MCP in Cherry Studio
 
@@ -177,9 +177,9 @@ Use **STDIO** transport. Put the executable in **Command** and subcommands in **
 
 | Field | Value |
 |-------|-------|
-| Command | `memoss` |
+| Command | `mossbase` |
 | Arguments | `mcp` / `serve` |
-| Environment | `MEMOSS_VAULT_PATH=/path/to/vault` |
+| Environment | `MOSSBASE_VAULT_PATH=/path/to/vault` |
 
 #### Agent tools (default)
 
@@ -198,8 +198,8 @@ By default, MCP exposes **agent** runners only:
 To expose low-level read/write tools:
 
 ```bash
-memoss mcp serve --capabilities agent,read
-memoss mcp serve --capabilities full
+mossbase mcp serve --capabilities agent,read
+mossbase mcp serve --capabilities full
 ```
 
 Full command reference: [docs/cli-reference.md](docs/cli-reference.md) · OKF format: [docs/okf-spec.md](docs/okf-spec.md)
@@ -210,13 +210,13 @@ Full command reference: [docs/cli-reference.md](docs/cli-reference.md) · OKF fo
 
 ```
 apps/
-└── cli/                    @memoss/cli     init · ingest · query · lint · approve · graph · mcp
+└── cli/                    @mossbase/cli     init · ingest · query · lint · approve · graph · mcp
 
 packages/
-├── core/                   @memoss/core    OKF · agents · tools · policies
-├── mcp/                    @memoss/mcp-server
-├── catalog-bridge/         @memoss/catalog-bridge   (Phase 2a — MaC sync)
-└── search/                 @memoss/search           (Phase 2b — hybrid retrieval)
+├── core/                   @mossbase/core    OKF · agents · tools · policies
+├── mcp/                    @mossbase/mcp-server
+├── catalog-bridge/         @mossbase/catalog-bridge   (Phase 2a — MaC sync)
+└── search/                 @mossbase/search           (Phase 2b — hybrid retrieval)
 
 schema-packs/               personal · research · data-catalog templates
 ```
@@ -233,7 +233,7 @@ Built with:
 
 ## Where This Comes From
 
-Memoss productizes the convergence of two independent designs:
+Mossbase productizes the convergence of two independent designs:
 
 - **[Google knowledge-catalog](https://github.com/GoogleCloudPlatform/knowledge-catalog)** — OKF format, Metadata-as-Code sync, enrichment/discovery agents, MCP-first architecture.
 - **[Karpathy's LLM Wiki Pattern](https://gist.githubusercontent.com/karpathy/442a6bf555914893e9891c11519de94f/raw/ac46de1ad27f92b28ac95459c782c07f6b8c964a/llm-wiki.md)** — Three-layer model (sources → wiki → schema), ingest/query/lint, interactive curation, Obsidian workflow.
@@ -258,10 +258,10 @@ Full details: [Product Design v0.2](docs/product-design.md) · [Phase 1 Plan](do
 
 ## Contributing
 
-Memoss is in early development. See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines (coming soon).
+Mossbase is in early development. See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines (coming soon).
 
 ---
 
 ## License
 
-Memoss is open source under the [Apache License 2.0](LICENSE).
+Mossbase is open source under the [Apache License 2.0](LICENSE).

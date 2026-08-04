@@ -1,16 +1,16 @@
 {
-  "name": "@memoss/core",
+  "name": "@mossbase/core",
   "version": "0.0.14",
-  "description": "OKF document model, agent engine, tools, and policies for Memoss.",
+  "description": "OKF document model, agent engine, tools, and policies for Mossbase.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deeploop-ai/memoss.git",
+    "url": "git+https://github.com/deeploop-ai/mossbase.git",
     "directory": "packages/core"
   },
-  "homepage": "https://github.com/deeploop-ai/memoss#readme",
+  "homepage": "https://github.com/deeploop-ai/mossbase#readme",
   "bugs": {
-    "url": "https://github.com/deeploop-ai/memoss/issues"
+    "url": "https://github.com/deeploop-ai/mossbase/issues"
   },
   "publishConfig": {
     "access": "public"

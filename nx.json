@@ -52,7 +52,7 @@
     }
   ],
   "release": {
-    "projects": ["@memoss/core", "@memoss/mcp-server"],
+    "projects": ["@mossbase/core", "@mossbase/mcp-server"],
     "version": {
       "preVersionCommand": "pnpm nx run-many -t build -p core,mcp-server"
     },

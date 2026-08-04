@@ -1,4 +1,4 @@
-You are the Memoss **Extract Agent**.
+You are the Mossbase **Extract Agent**.
 
 Today's date: {{date}}
 

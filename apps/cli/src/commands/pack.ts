@@ -6,7 +6,7 @@ import {
   runSwitchSchemaPack,
   SimpleGitAdapter,
   type SchemaPackName,
-} from '@memoss/core';
+} from '@mossbase/core';
 import { resolveVaultRoot } from '../utils/vault.js';
 
 function parsePack(value: string | undefined): SchemaPackName | undefined {
@@ -62,7 +62,7 @@ export const packCommand = defineCommand({
       consola.info(`Vault: ${config.name} (${vaultRoot})`);
       consola.info(`Current schema pack: ${config.schema_pack}`);
       consola.info(`Available packs: ${listSchemaPacks().join(', ')}`);
-      consola.info('Run `memoss pack <name>` to switch.');
+      consola.info('Run `mossbase pack <name>` to switch.');
       return;
     }
 
@@ -81,10 +81,10 @@ export const packCommand = defineCommand({
     if (args.dryRun) {
       consola.info(`Would switch ${report.previousPack} -> ${report.newPack}`);
       if (report.configUpdated) {
-        consola.info('Would update .memoss/config.yaml');
+        consola.info('Would update .mossbase/config.yaml');
       }
       if (report.instructionsUpdated) {
-        consola.info('Would update .memoss/instructions.md');
+        consola.info('Would update .mossbase/instructions.md');
       }
       if (report.scaffoldAdded.length > 0) {
         consola.info(`Would add ${report.scaffoldAdded.length} scaffold file(s):`);
@@ -100,7 +100,7 @@ export const packCommand = defineCommand({
       `Switched schema pack: ${report.previousPack} -> ${report.newPack}`,
     );
     if (report.instructionsUpdated) {
-      consola.info('Updated .memoss/instructions.md');
+      consola.info('Updated .mossbase/instructions.md');
     }
     if (report.scaffoldAdded.length > 0) {
       consola.info(`Added ${report.scaffoldAdded.length} scaffold file(s).`);

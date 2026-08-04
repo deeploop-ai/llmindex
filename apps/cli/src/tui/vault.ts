@@ -3,7 +3,7 @@ import {
   FsKnowledgeStore,
   loadVaultConfig,
   runDeterministicLint,
-} from '@memoss/core';
+} from '@mossbase/core';
 import { resolveVaultRoot } from '../utils/vault.js';
 import type { VaultHeader } from './types.js';
 
@@ -14,7 +14,7 @@ export async function resolveShellVault(vaultArg?: string): Promise<string> {
   try {
     return resolveVaultRoot({});
   } catch {
-    throw new Error('No vault found. Run memoss init or use -C <vault>.');
+    throw new Error('No vault found. Run mossbase init or use -C <vault>.');
   }
 }
 

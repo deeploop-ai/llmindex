@@ -10,11 +10,11 @@ import {
 import { dirname, join, resolve } from 'node:path';
 import { FsKnowledgeStore } from '../adapters/fs-store.js';
 import type { VaultConfig } from '../config/vault-config.js';
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 import { resolveSchemaPacksRoot } from '../schema-pack/resolve-root.js';
 
 const TOKEN_PATTERN = /\{\{(name|description|date)\}\}/g;
-const PRESERVE_PREFIXES = ['sources/', '.memoss/cache/'];
+const PRESERVE_PREFIXES = ['sources/', '.mossbase/cache/'];
 
 function shouldPreservePage(relativePath: string): boolean {
   const normalized = relativePath.replace(/\\/g, '/');
@@ -54,7 +54,7 @@ function copyWikiSkeleton(
       const relative = targetPath
         .slice(resolve(vaultRoot).length + 1)
         .replace(/\\/g, '/');
-      if (relative === '.memoss/config.yaml') {
+      if (relative === '.mossbase/config.yaml') {
         continue;
       }
 
@@ -93,7 +93,7 @@ export async function resetWikiContent(
     config.schema_pack,
   );
   if (!existsSync(schemaPackRoot)) {
-    throw new MemossError(
+    throw new MossbaseError(
       'VAULT_NOT_FOUND',
       `Schema pack "${config.schema_pack}" not found at ${schemaPackRoot}`,
     );

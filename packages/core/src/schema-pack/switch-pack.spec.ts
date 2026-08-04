@@ -21,11 +21,11 @@ const tempDirs: string[] = [];
 function makeTempVault(pack: 'research' | 'personal' = 'research'): string {
   const dir = join(
     tmpdir(),
-    `memoss-pack-switch-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    `mossbase-pack-switch-${Date.now()}-${Math.random().toString(36).slice(2)}`,
   );
   tempDirs.push(dir);
   cpSync(join(resolveSchemaPacksRoot(), pack), dir, { recursive: true });
-  const configPath = join(dir, '.memoss', 'config.yaml');
+  const configPath = join(dir, '.mossbase', 'config.yaml');
   writeFileSync(
     configPath,
     readFileSync(configPath, 'utf8')
@@ -62,7 +62,7 @@ describe('runSwitchSchemaPack', () => {
     expect(report.configUpdated).toBe(true);
     expect(report.instructionsUpdated).toBe(true);
     expect(loadVaultConfig(vaultRoot).schema_pack).toBe('personal');
-    expect(readFileSync(join(vaultRoot, '.memoss', 'instructions.md'), 'utf8')).toContain(
+    expect(readFileSync(join(vaultRoot, '.mossbase', 'instructions.md'), 'utf8')).toContain(
       'Personal Vault Instructions',
     );
   });
@@ -98,7 +98,7 @@ describe('runSwitchSchemaPack', () => {
 
   it('dry run does not write files', async () => {
     const vaultRoot = makeTempVault('research');
-    const before = readFileSync(join(vaultRoot, '.memoss', 'config.yaml'), 'utf8');
+    const before = readFileSync(join(vaultRoot, '.mossbase', 'config.yaml'), 'utf8');
 
     const report = await runSwitchSchemaPack({
       vaultRoot,
@@ -107,7 +107,7 @@ describe('runSwitchSchemaPack', () => {
     });
 
     expect(report.changed).toBe(true);
-    expect(readFileSync(join(vaultRoot, '.memoss', 'config.yaml'), 'utf8')).toBe(before);
+    expect(readFileSync(join(vaultRoot, '.mossbase', 'config.yaml'), 'utf8')).toBe(before);
     expect(loadVaultConfig(vaultRoot).schema_pack).toBe('research');
   });
 });

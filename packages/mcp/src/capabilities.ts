@@ -1,4 +1,4 @@
-import type { ToolName } from '@memoss/core';
+import type { ToolName } from '@mossbase/core';
 import type { McpToolName, RunnerToolName } from './mcp-tools.js';
 
 export const MCP_CAPABILITY_LEVELS = ['agent', 'read', 'write'] as const;

@@ -23,7 +23,7 @@ export interface BuildSystemPromptOptions extends PromptContext {
 }
 
 export function loadVaultInstructions(vaultRoot: string): string {
-  const path = join(vaultRoot, '.memoss', 'instructions.md');
+  const path = join(vaultRoot, '.mossbase', 'instructions.md');
   if (!existsSync(path)) {
     return '_No vault-specific instructions._';
   }

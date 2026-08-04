@@ -1,4 +1,4 @@
-import { parseModelOverride, type ModelSpec } from '@memoss/core';
+import { parseModelOverride, type ModelSpec } from '@mossbase/core';
 
 export function resolveModelArgs(args: {
   model?: string;

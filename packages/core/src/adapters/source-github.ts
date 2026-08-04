@@ -1,5 +1,5 @@
 import { Octokit } from '@octokit/rest';
-import { MemossError } from '../errors.js';
+import { MossbaseError } from '../errors.js';
 import type { SourceAdapter, SourceContent, SourceItem } from './types.js';
 
 const MAX_FILE_BYTES = 512 * 1024;
@@ -22,7 +22,7 @@ export function parseGitHubUri(uri: string): ParsedGitHubUri {
   );
   const parts = parsed.pathname.split('/').filter(Boolean);
   if (parts.length < 2 || parts[0] === 'blob' || parts[0] === 'tree') {
-    throw new MemossError('SOURCE_ERROR', `Invalid GitHub URI: ${uri}`);
+    throw new MossbaseError('SOURCE_ERROR', `Invalid GitHub URI: ${uri}`);
   }
 
   const owner = parts[0];
@@ -83,7 +83,7 @@ export class GitHubSourceAdapter implements SourceAdapter {
     const items = await this.loadItems();
     const item = items.find((entry) => entry.id === id);
     if (!item) {
-      throw new MemossError('SOURCE_ERROR', `Unknown GitHub source item: ${id}`);
+      throw new MossbaseError('SOURCE_ERROR', `Unknown GitHub source item: ${id}`);
     }
 
     const { owner, repo, ref } = this.parsed;
@@ -95,16 +95,16 @@ export class GitHubSourceAdapter implements SourceAdapter {
     });
 
     if (Array.isArray(response.data) || response.data.type !== 'file') {
-      throw new MemossError('SOURCE_ERROR', `Expected file content for ${id}`);
+      throw new MossbaseError('SOURCE_ERROR', `Expected file content for ${id}`);
     }
 
     if (typeof response.data.content !== 'string') {
-      throw new MemossError('SOURCE_ERROR', `Missing file content for ${id}`);
+      throw new MossbaseError('SOURCE_ERROR', `Missing file content for ${id}`);
     }
 
     const buffer = Buffer.from(response.data.content, response.data.encoding as BufferEncoding);
     if (buffer.byteLength > MAX_FILE_BYTES) {
-      throw new MemossError('SOURCE_ERROR', `GitHub file exceeds 512KB: ${id}`);
+      throw new MossbaseError('SOURCE_ERROR', `GitHub file exceeds 512KB: ${id}`);
     }
 
     return {

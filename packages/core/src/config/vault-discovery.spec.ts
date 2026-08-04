@@ -15,9 +15,9 @@ afterEach(() => {
 });
 
 function writeVaultConfig(root: string): void {
-  mkdirSync(join(root, '.memoss'), { recursive: true });
+  mkdirSync(join(root, '.mossbase'), { recursive: true });
   writeFileSync(
-    join(root, '.memoss', 'config.yaml'),
+    join(root, '.mossbase', 'config.yaml'),
     [
       'name: x',
       'okf_version: "0.1"',
@@ -34,7 +34,7 @@ function writeVaultConfig(root: string): void {
 
 describe('discoverVaultPath', () => {
   it('finds vault by walking up from cwd', () => {
-    const root = mkdtempSync(join(tmpdir(), 'memoss-discover-'));
+    const root = mkdtempSync(join(tmpdir(), 'mossbase-discover-'));
     tempDirs.push(root);
     writeVaultConfig(root);
 
@@ -47,11 +47,11 @@ describe('discoverVaultPath', () => {
   });
 
   it('falls back to the default vault when cwd is outside any vault', () => {
-    const defaultVault = mkdtempSync(join(tmpdir(), 'memoss-default-vault-'));
+    const defaultVault = mkdtempSync(join(tmpdir(), 'mossbase-default-vault-'));
     tempDirs.push(defaultVault);
     writeVaultConfig(defaultVault);
 
-    const unrelated = mkdtempSync(join(tmpdir(), 'memoss-unrelated-'));
+    const unrelated = mkdtempSync(join(tmpdir(), 'mossbase-unrelated-'));
     tempDirs.push(unrelated);
 
     vi.spyOn(userPaths, 'getDefaultVaultPath').mockReturnValue(defaultVault);
@@ -60,11 +60,11 @@ describe('discoverVaultPath', () => {
   });
 
   it('prefers an ancestor vault over the default vault', () => {
-    const defaultVault = mkdtempSync(join(tmpdir(), 'memoss-default-vault-'));
+    const defaultVault = mkdtempSync(join(tmpdir(), 'mossbase-default-vault-'));
     tempDirs.push(defaultVault);
     writeVaultConfig(defaultVault);
 
-    const projectVault = mkdtempSync(join(tmpdir(), 'memoss-project-vault-'));
+    const projectVault = mkdtempSync(join(tmpdir(), 'mossbase-project-vault-'));
     tempDirs.push(projectVault);
     writeVaultConfig(projectVault);
 
@@ -74,9 +74,9 @@ describe('discoverVaultPath', () => {
   });
 
   it('does not treat the user config directory as a vault root', () => {
-    const fakeHome = mkdtempSync(join(tmpdir(), 'memoss-home-'));
+    const fakeHome = mkdtempSync(join(tmpdir(), 'mossbase-home-'));
     tempDirs.push(fakeHome);
-    const userConfigDir = join(fakeHome, '.memoss');
+    const userConfigDir = join(fakeHome, '.mossbase');
     mkdirSync(userConfigDir, { recursive: true });
     writeFileSync(join(userConfigDir, 'config.yaml'), 'name: shared\nokf_version: "0.1"\n');
 

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://memoss.dev/schemas/lint-report.json",
-  "title": "Memoss Lint Report",
-  "description": "JSON output from `memoss lint --report lint-report.json` (Phase 2a / M11).",
+  "$id": "https://mossbase.dev/schemas/lint-report.json",
+  "title": "Mossbase Lint Report",
+  "description": "JSON output from `mossbase lint --report lint-report.json` (Phase 2a / M11).",
   "type": "object",
   "required": [
     "health_score",

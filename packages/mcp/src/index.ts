@@ -1,14 +1,14 @@
-import { CORE_VERSION } from '@memoss/core';
+import { CORE_VERSION } from '@mossbase/core';
 
 export { startMcpServer } from './server.js';
 export type { StartMcpServerOptions } from './server.js';
 export {
-  createMemossMcpServer,
-  createMemossMcpContext,
+  createMossbaseMcpServer,
+  createMossbaseMcpContext,
   MCP_TOOL_NAMES,
   RUNNER_TOOL_NAMES,
   type McpToolName,
-  type CreateMemossMcpServerOptions,
+  type CreateMossbaseMcpServerOptions,
 } from './mcp-tools.js';
 export {
   parseMcpCapabilities,

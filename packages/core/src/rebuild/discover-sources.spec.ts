@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 function createVault(): string {
-  const vaultRoot = mkdtempSync(join(tmpdir(), 'memoss-rebuild-'));
+  const vaultRoot = mkdtempSync(join(tmpdir(), 'mossbase-rebuild-'));
   tempDirs.push(vaultRoot);
   mkdirSync(join(vaultRoot, 'sources', 'raw'), { recursive: true });
   mkdirSync(join(vaultRoot, 'sources', 'inbox'), { recursive: true });

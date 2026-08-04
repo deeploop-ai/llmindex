@@ -1,6 +1,6 @@
-# Memoss CLI Reference
+# Mossbase CLI Reference
 
-Command-line interface for the Memoss knowledge runtime (`@memoss/cli`).
+Command-line interface for the Mossbase knowledge runtime (`@mossbase/cli`).
 
 ---
 
@@ -24,11 +24,11 @@ pnpm nx run cli:build && node apps/cli/dist/main.js status
 Global install:
 
 ```bash
-npm install -g @memoss/cli
-memoss --version
+npm install -g @mossbase/cli
+mossbase --version
 ```
 
-The npm package is `@memoss/cli`; the executable on your PATH is still `memoss`.
+The npm package is `@mossbase/cli`; the executable on your PATH is still `mossbase`.
 
 ---
 
@@ -37,14 +37,14 @@ The npm package is `@memoss/cli`; the executable on your PATH is still `memoss`.
 Commands that operate on a vault resolve its root in this order:
 
 1. `--vault` / `-C` flag
-2. `MEMOSS_VAULT_PATH` environment variable
-3. Walk up from the current directory looking for `.memoss/config.yaml`
+2. `MOSSBASE_VAULT_PATH` environment variable
+3. Walk up from the current directory looking for `.mossbase/config.yaml`
 
 ---
 
 ## Commands
 
-### `memoss init [path]`
+### `mossbase init [path]`
 
 Create a new vault from a schema pack.
 
@@ -55,14 +55,14 @@ Create a new vault from a schema pack.
 | `--description` | `""` | Vault description |
 
 ```bash
-memoss init ./my-knowledge --pack research
+mossbase init ./my-knowledge --pack research
 ```
 
-Creates `.memoss/config.yaml`, directory skeleton, `index.md`, `log.md`, and initializes git when available.
+Creates `.mossbase/config.yaml`, directory skeleton, `index.md`, `log.md`, and initializes git when available.
 
 ---
 
-### `memoss ingest <source>`
+### `mossbase ingest <source>`
 
 Run the ingest agent on a source. Writes to a draft branch when `git.draft_branch` is enabled.
 
@@ -73,16 +73,16 @@ Run the ingest agent on a source. Writes to a draft branch when `git.draft_branc
 | `--vault` / `-C` | auto | Vault root |
 
 ```bash
-memoss ingest "https://example.com/article" --type web
-memoss ingest ./paper.pdf --type file
-memoss approve   # merge draft branch after review
+mossbase ingest "https://example.com/article" --type web
+mossbase ingest ./paper.pdf --type file
+mossbase approve   # merge draft branch after review
 ```
 
-Requires API keys configured in `.memoss/config.yaml` (`agent.default_model`).
+Requires API keys configured in `.mossbase/config.yaml` (`agent.default_model`).
 
 ---
 
-### `memoss query <question>`
+### `mossbase query <question>`
 
 Search the knowledge base and synthesize a cited answer.
 
@@ -93,15 +93,15 @@ Search the knowledge base and synthesize a cited answer.
 | `--base-url` | — | OpenAI-compatible base URL override |
 
 ```bash
-memoss query "What is the data pipeline architecture?"
-memoss query "Compare batch vs streaming" --save
+mossbase query "What is the data pipeline architecture?"
+mossbase query "Compare batch vs streaming" --save
 ```
 
 Uses `agent.lightweight_model` by default.
 
 ---
 
-### `memoss lint`
+### `mossbase lint`
 
 Check vault health: contradictions, orphans, missing cross-refs, index gaps, provenance coverage.
 
@@ -115,26 +115,26 @@ Check vault health: contradictions, orphans, missing cross-refs, index gaps, pro
 The report JSON includes `provenance_coverage` (`sources_pct`, `verified_at_pct`) for M11 provenance tracking.
 
 ```bash
-memoss lint
-memoss lint --report lint-report.json
-memoss lint --fix && memoss approve
+mossbase lint
+mossbase lint --report lint-report.json
+mossbase lint --fix && mossbase approve
 ```
 
 Exit code `4` when error-level issues are found.
 
 ---
 
-### `memoss approve`
+### `mossbase approve`
 
 Merge the active draft branch into the main branch (fast-forward when possible).
 
 ```bash
-memoss approve
+mossbase approve
 ```
 
 ---
 
-### `memoss reject`
+### `mossbase reject`
 
 Discard the draft branch without merging.
 
@@ -143,12 +143,12 @@ Discard the draft branch without merging.
 | `--branch` | Specific draft branch name |
 
 ```bash
-memoss reject
+mossbase reject
 ```
 
 ---
 
-### `memoss status`
+### `mossbase status`
 
 Show vault summary: page count, links, recent activity, git state.
 
@@ -158,31 +158,31 @@ Show vault summary: page count, links, recent activity, git state.
 | `--vault` / `-C` | Vault root |
 
 ```bash
-memoss status
+mossbase status
 ```
 
 ---
 
-### `memoss view`
+### `mossbase view`
 
 Generate an interactive knowledge graph and open it in the default browser.
 
 | Flag | Default | Description |
 |------|---------|-------------|
 | `--no-open` | false | Generate HTML without opening browser |
-| `--output` | `.memoss/viz.html` | Output path |
+| `--output` | `.mossbase/viz.html` | Output path |
 | `--vault` / `-C` | auto | Vault root |
 
 ```bash
-memoss view
-memoss view --no-open --output ./graph.html
+mossbase view
+mossbase view --no-open --output ./graph.html
 ```
 
 Uses Cytoscape.js (CDN) for layout. Works offline for the vault data; CDN scripts require network on first load.
 
 ---
 
-### `memoss serve`
+### `mossbase serve`
 
 Start the MCP server on stdio. Exposes all core tools plus `run_ingest`, `run_query`, and `run_lint`.
 
@@ -195,9 +195,9 @@ Start the MCP server on stdio. Exposes all core tools plus `run_ingest`, `run_qu
 ```json
 {
   "mcpServers": {
-    "memoss": {
+    "mossbase": {
       "command": "node",
-      "args": ["/path/to/memoss/apps/cli/dist/main.js", "serve", "--vault", "/path/to/my-knowledge"]
+      "args": ["/path/to/mossbase/apps/cli/dist/main.js", "serve", "--vault", "/path/to/my-knowledge"]
     }
   }
 }
@@ -219,7 +219,7 @@ Start the MCP server on stdio. Exposes all core tools plus `run_ingest`, `run_qu
 
 ## Configuration
 
-See `.memoss/config.yaml` created by `memoss init`. Key sections:
+See `.mossbase/config.yaml` created by `mossbase init`. Key sections:
 
 ```yaml
 name: my-knowledge
@@ -250,10 +250,10 @@ API keys are read from environment variables (`ANTHROPIC_API_KEY`, `OPENAI_API_K
 
 ```bash
 npm login
-# Create the @memoss org on npmjs.com if publishing scoped libraries
+# Create the @mossbase org on npmjs.com if publishing scoped libraries
 
-pnpm publish:libs   # @memoss/core, @memoss/mcp-server
-pnpm publish:cli    # @memoss/cli (bin: memoss; pulls @memoss/core + @memoss/mcp-server from npm)
+pnpm publish:libs   # @mossbase/core, @mossbase/mcp-server
+pnpm publish:cli    # @mossbase/cli (bin: mossbase; pulls @mossbase/core + @mossbase/mcp-server from npm)
 ```
 
 
