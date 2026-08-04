@@ -5,7 +5,21 @@ export default [
   ...baseConfig,
   {
     files: ['**/*.ts', '**/*.js'],
-    rules: {},
+    rules: {
+      '@nx/enforce-module-boundaries': [
+        'error',
+        {
+          enforceBuildableLibDependency: true,
+          allow: ['^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$'],
+          depConstraints: [
+            {
+              sourceTag: 'scope:web',
+              onlyDependOnLibsWithTags: ['scope:core'],
+            },
+          ],
+        },
+      ],
+    },
   },
   {
     files: ['*.json'],
