@@ -1,0 +1,48 @@
+{
+  "title": "设置",
+  "tabs": {
+    "general": "常规",
+    "agent": "智能体",
+    "about": "关于"
+  },
+  "general": {
+    "name": "知识库名称",
+    "description": "描述",
+    "mode": "模式",
+    "modeWiki": "Wiki",
+    "modeCatalog": "Catalog",
+    "modeHybrid": "Hybrid",
+    "schemaPack": "Schema Pack",
+    "gitEnabled": "启用 Git",
+    "gitAutoCommit": "自动提交",
+    "gitDraftBranch": "草稿分支",
+    "searchStrategy": "检索策略",
+    "provenance": "来源追踪"
+  },
+  "agent": {
+    "defaultModel": "默认模型",
+    "defaultModelHint": "用于 ingest / lint 等重任务",
+    "flashModel": "Flash 模型",
+    "flashModelHint": "用于 query 等轻任务",
+    "provider": "Provider",
+    "model": "模型名",
+    "maxSteps": "最大步骤数",
+    "temperature": "温度",
+    "apiKeyEnv": "API Key 环境变量",
+    "baseUrl": "Base URL"
+  },
+  "saveBar": {
+    "dirty": "有未保存的修改",
+    "save": "保存设置",
+    "saved": "已保存"
+  },
+  "about": {
+    "title": "关于 Mossbase",
+    "description": "Mossbase 是一个智能体原生的知识运行时：投喂资料，智能体持续构建与维护知识库，知识以纯 Markdown（OKF 格式）存储在本地。",
+    "webVersion": "Web UI 版本",
+    "coreVersion": "Core 版本",
+    "vaultRoot": "Vault 路径",
+    "docs": "文档",
+    "repo": "GitHub"
+  }
+}

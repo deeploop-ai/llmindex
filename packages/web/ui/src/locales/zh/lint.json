@@ -1,0 +1,34 @@
+{
+  "title": "质量检查",
+  "subtitle": "确定性检查（无 LLM，秒级）：断链、孤儿页面、缺失来源等。",
+  "run": "运行深度检查",
+  "running": "深度检查中…",
+  "healthScore": "健康分",
+  "summary": {
+    "errors": "{{count}} 错误",
+    "warnings": "{{count}} 警告",
+    "info": "{{count}} 提示"
+  },
+  "severity": {
+    "error": "错误",
+    "warning": "警告",
+    "info": "提示"
+  },
+  "provenance": {
+    "title": "来源覆盖率",
+    "withSources": "含来源",
+    "sourcesPct": "来源覆盖率",
+    "verifiedAtPct": "验证覆盖率"
+  },
+  "empty": "太棒了，没有发现任何问题！",
+  "codes": {
+    "MISSING_FRONTMATTER": "缺少 frontmatter",
+    "MISSING_CITATIONS": "缺少引用",
+    "MISSING_SOURCES": "缺少来源",
+    "ORPHAN_PAGE": "孤儿页面",
+    "DANGLING_LINK": "死链",
+    "INDEX_GAP": "索引缺口",
+    "PROVENANCE_STALE": "来源过期"
+  },
+  "issues": "问题列表"
+}

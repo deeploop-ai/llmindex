@@ -1,0 +1,32 @@
+{
+  "greeting": "Hi {{name}}",
+  "ready": "Ready to answer questions across the {{docs}} pages in this vault.",
+  "recentSessions": "Recent conversations",
+  "newChat": "New chat",
+  "sections": {
+    "browse": "Browse",
+    "maintain": "Maintain"
+  },
+  "cards": {
+    "pages": {
+      "title": "Pages",
+      "desc": "Browse all knowledge pages by directory"
+    },
+    "graph": {
+      "title": "Graph",
+      "desc": "Explore the network of concepts and links"
+    },
+    "ingest": {
+      "title": "Ingest",
+      "desc": "Upload files or URLs — agents build the knowledge"
+    },
+    "lint": {
+      "title": "Lint",
+      "desc": "Health score, dangling links, orphan pages"
+    }
+  },
+  "activity": "Recent activity",
+  "noActivity": "No activity yet. Ask a question below, or drop sources in Ingest.",
+  "noSessions": "No conversations yet. Start by asking a question.",
+  "health": "Vault health"
+}

@@ -1,0 +1,29 @@
+{
+  "title": "Pages",
+  "searchPlaceholder": "Search pages…",
+  "count": "{{count}} pages",
+  "allPages": "All pages",
+  "empty": "No pages yet. Drop sources in Ingest to get started.",
+  "page": {
+    "frontmatter": "Metadata",
+    "links": "Links ({{count}})",
+    "backlinks": "Backlinks ({{count}})",
+    "noLinks": "None",
+    "edit": "Edit",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete page",
+    "deleteConfirm": "Delete this page? This cannot be undone.",
+    "deleteDryRun": "Check impact",
+    "saved": "Saved",
+    "notFound": "Page not found",
+    "raw": "Raw"
+  },
+  "dirs": {
+    "index": "Index",
+    "topics": "Topics",
+    "references": "References",
+    "notes": "Notes",
+    "sources": "Sources"
+  }
+}

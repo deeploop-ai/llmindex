@@ -1,0 +1,34 @@
+{
+  "title": "Lint",
+  "subtitle": "Deterministic checks (no LLM, instant): dangling links, orphan pages, missing sources.",
+  "run": "Run deep lint",
+  "running": "Deep lint in progress…",
+  "healthScore": "Health score",
+  "summary": {
+    "errors": "{{count}} errors",
+    "warnings": "{{count}} warnings",
+    "info": "{{count}} info"
+  },
+  "severity": {
+    "error": "Errors",
+    "warning": "Warnings",
+    "info": "Info"
+  },
+  "provenance": {
+    "title": "Provenance coverage",
+    "withSources": "with sources",
+    "sourcesPct": "Sources",
+    "verifiedAtPct": "Verified"
+  },
+  "empty": "No issues found — the vault is healthy!",
+  "codes": {
+    "MISSING_FRONTMATTER": "Missing frontmatter",
+    "MISSING_CITATIONS": "Missing citations",
+    "MISSING_SOURCES": "Missing sources",
+    "ORPHAN_PAGE": "Orphan page",
+    "DANGLING_LINK": "Dangling link",
+    "INDEX_GAP": "Index gap",
+    "PROVENANCE_STALE": "Stale provenance"
+  },
+  "issues": "Issues"
+}

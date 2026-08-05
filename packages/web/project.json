@@ -11,10 +11,18 @@
       "options": {
         "commands": [
           "tsc -p tsconfig.lib.json",
-          "node scripts/copy-web-assets.mjs"
+          "tsc -p ui/tsconfig.json --noEmit",
+          "vite build --config ui/vite.config.ts"
         ],
         "cwd": "packages/web",
         "parallel": false
+      }
+    },
+    "dev": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "vite --config ui/vite.config.ts",
+        "cwd": "packages/web"
       }
     }
   }

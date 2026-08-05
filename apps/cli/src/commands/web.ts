@@ -9,7 +9,7 @@ import { negativeFlag } from '../utils/flags.js';
 export const webCommand = defineCommand({
   meta: {
     name: 'web',
-    description: 'Start the read-only web UI for browsing the vault',
+    description: 'Start the web UI for the vault (browse, query, ingest)',
   },
   args: {
     port: {

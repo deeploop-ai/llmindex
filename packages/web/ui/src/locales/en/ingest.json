@@ -1,0 +1,60 @@
+{
+  "title": "Ingest",
+  "subtitle": "Upload files or enter a URL — the agent extracts knowledge and writes it into the vault.",
+  "dropzone": {
+    "title": "Drop files here, or click to browse",
+    "hint": "PDF / Markdown / HTML / DOCX and more",
+    "processing": "Processing: {{name}}…"
+  },
+  "url": {
+    "label": "Or paste a link",
+    "placeholder": "https://example.com/article",
+    "githubPlaceholder": "GitHub repository URL (optional crawl)",
+    "submit": "Ingest",
+    "kind": {
+      "auto": "Auto",
+      "web": "Web page",
+      "github": "GitHub repo"
+    }
+  },
+  "options": {
+    "draft": "Write to draft branch",
+    "extract": "Extract body first",
+    "crawl": "Crawl site pages"
+  },
+  "progress": {
+    "running": "Ingesting…",
+    "step": "Step {{step}}",
+    "finalized": "Finished: {{status}}",
+    "status": {
+      "complete": "complete",
+      "incomplete": "partial",
+      "rejected": "rejected by validation",
+      "error": "failed"
+    }
+  },
+  "draft": {
+    "title": "Draft branch",
+    "desc": "Unmerged draft from the latest ingest",
+    "approve": "Approve & merge",
+    "reject": "Reject & discard",
+    "approved": "Merged {{branch}}",
+    "rejected": "Discarded {{branch}}",
+    "affected": "affects {{count}} pages"
+  },
+  "docs": {
+    "title": "Ingest history",
+    "empty": "Nothing ingested yet",
+    "uri": "Source",
+    "ingested": "ingested"
+  },
+  "git": {
+    "uncommitted": "Uncommitted changes in working tree",
+    "onDraft": "On draft branch {{branch}}",
+    "branch": "Branch {{branch}}",
+    "noGit": "No Git repository initialized"
+  },
+  "warnings": {
+    "count": "{{count}} warnings"
+  }
+}

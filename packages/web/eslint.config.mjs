@@ -4,7 +4,7 @@ import jsoncEslintParser from 'jsonc-eslint-parser';
 export default [
   ...baseConfig,
   {
-    files: ['**/*.ts', '**/*.js'],
+    files: ['**/*.ts', '**/*.tsx', '**/*.js'],
     rules: {
       '@nx/enforce-module-boundaries': [
         'error',
@@ -19,6 +19,10 @@ export default [
           ],
         },
       ],
+      '@typescript-eslint/no-empty-function': [
+        'error',
+        { allow: ['arrowFunctions'] },
+      ],
     },
   },
   {
@@ -31,7 +35,19 @@ export default [
         'error',
         {
           ignoredFiles: ['{projectRoot}/eslint.config.{js,cjs,mjs,ts,cts,mts}'],
-          ignoredDependencies: ['@mossbase/core', 'vite', 'vitest', 'tslib'],
+          ignoredDependencies: [
+            '@mossbase/core',
+            'vite',
+            'vitest',
+            'tslib',
+            'yaml',
+            '@vitejs/plugin-react',
+            'tailwindcss',
+            'tailwindcss-animate',
+            'autoprefixer',
+            'postcss',
+            'tw-animate-css',
+          ],
         },
       ],
     },

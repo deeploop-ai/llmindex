@@ -1,0 +1,26 @@
+{
+  "title": "Chat",
+  "newChat": "New chat",
+  "input": {
+    "placeholder": "Ask the knowledge base… (Shift+Enter for newline)",
+    "send": "Send",
+    "stop": "Stop"
+  },
+  "save": {
+    "label": "Save answer as a note",
+    "saved": "Saved to {{path}}"
+  },
+  "steps": {
+    "reading": "reading…",
+    "done": "done"
+  },
+  "thinking": "Thinking…",
+  "error": "Failed to generate",
+  "history": "History",
+  "empty": "Ask a question — the agent will retrieve from the vault and answer with citations.",
+  "sessions": {
+    "new": "New chat",
+    "today": "Today",
+    "earlier": "Earlier"
+  }
+}

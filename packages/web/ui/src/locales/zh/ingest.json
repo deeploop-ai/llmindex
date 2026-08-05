@@ -1,0 +1,60 @@
+{
+  "title": "导入资料",
+  "subtitle": "上传文件或输入 URL，智能体会提取知识并写入知识库。",
+  "dropzone": {
+    "title": "拖放文件到这里，或点击选择",
+    "hint": "支持 PDF / Markdown / HTML / DOCX 等格式",
+    "processing": "处理中：{{name}}…"
+  },
+  "url": {
+    "label": "或输入链接",
+    "placeholder": "https://example.com/article",
+    "githubPlaceholder": "GitHub 仓库 URL（可选爬取）",
+    "submit": "开始导入",
+    "kind": {
+      "auto": "自动识别",
+      "web": "网页",
+      "github": "GitHub 仓库"
+    }
+  },
+  "options": {
+    "draft": "写入草稿分支",
+    "extract": "先提取正文",
+    "crawl": "爬取站内页面"
+  },
+  "progress": {
+    "running": "导入中…",
+    "step": "步骤 {{step}}",
+    "finalized": "完成：{{status}}",
+    "status": {
+      "complete": "完成",
+      "incomplete": "部分完成",
+      "rejected": "校验未通过",
+      "error": "失败"
+    }
+  },
+  "draft": {
+    "title": "草稿分支",
+    "desc": "最近一次导入产生的未合并草稿",
+    "approve": "批准合并",
+    "reject": "拒绝丢弃",
+    "approved": "已合并 {{branch}}",
+    "rejected": "已丢弃 {{branch}}",
+    "affected": "影响 {{count}} 个页面"
+  },
+  "docs": {
+    "title": "资料历史",
+    "empty": "还没有导入过任何资料",
+    "uri": "来源",
+    "ingested": "导入于"
+  },
+  "git": {
+    "uncommitted": "工作区有未提交更改",
+    "onDraft": "当前在草稿分支 {{branch}}",
+    "branch": "分支 {{branch}}",
+    "noGit": "未初始化 Git 仓库"
+  },
+  "warnings": {
+    "count": "{{count}} 条警告"
+  }
+}

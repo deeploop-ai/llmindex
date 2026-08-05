@@ -209,7 +209,7 @@ Start the MCP server on stdio. Exposes all core tools plus `run_ingest`, `run_qu
 
 ### `mossbase web [--port 4100] [-C vault] [--no-open]`
 
-Start the read-only web UI for browsing the vault: pages, link graph, and lint reports.
+Start the web UI (React SPA) for the vault: page browsing/editing, knowledge graph, lint reports, chat-style querying (SSE), and source ingestion. Requires the `@mossbase/web` package to be built (`pnpm nx build @mossbase/web`).
 
 | Flag | Default | Description |
 |------|---------|-------------|

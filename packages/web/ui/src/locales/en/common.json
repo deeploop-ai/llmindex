@@ -1,0 +1,45 @@
+{
+  "nav": {
+    "home": "Home",
+    "pages": "Pages",
+    "graph": "Graph",
+    "ingest": "Ingest",
+    "lint": "Lint",
+    "settings": "Settings",
+    "pageCount": "{{count}} pages"
+  },
+  "sidebar": {
+    "tagline": "Memory that grows naturally, like moss. Drop sources, agents build knowledge, ask questions."
+  },
+  "common": {
+    "loading": "Loading…",
+    "refresh": "Refresh",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "close": "Close",
+    "back": "Back",
+    "retry": "Retry",
+    "empty": "Nothing here yet",
+    "error": "Something went wrong",
+    "copied": "Copied",
+    "search": "Search…",
+    "confirm": "Confirm",
+    "notFound": "Not found",
+    "open": "Open"
+  },
+  "health": {
+    "score": "Health score",
+    "excellent": "Excellent",
+    "good": "Good",
+    "fair": "Fair",
+    "poor": "Poor",
+    "errors": "{{count}} errors",
+    "warnings": "{{count}} warnings"
+  },
+  "auth": {
+    "title": "Connect",
+    "description": "Enter the service address to connect to a Mossbase server"
+  }
+}

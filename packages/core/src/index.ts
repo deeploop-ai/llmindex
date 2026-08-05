@@ -84,6 +84,7 @@ export {
   type ModelSpec,
   type ExtractionConfig,
 } from './config/vault-config.js';
+export { deepMergeRecord } from './config/merge.js';
 export {
   discoverVaultPath,
   findVaultInAncestors,
@@ -111,6 +112,7 @@ export {
   buildSystemPrompt,
   pickTools,
   type AgentResult,
+  type AgentStepSummary,
   type IngestRunOptions,
   type IngestRunResult,
   type ExtractRunOptions,

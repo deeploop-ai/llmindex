@@ -1,0 +1,45 @@
+{
+  "nav": {
+    "home": "首页",
+    "pages": "页面",
+    "graph": "知识图谱",
+    "ingest": "导入",
+    "lint": "检查",
+    "settings": "设置",
+    "pageCount": "{{count}} 个页面"
+  },
+  "sidebar": {
+    "tagline": "记忆如苔藓般自然生长 — 投喂资料，智能体构建知识，提问即可获得答案。"
+  },
+  "common": {
+    "loading": "加载中…",
+    "refresh": "刷新",
+    "save": "保存",
+    "cancel": "取消",
+    "delete": "删除",
+    "edit": "编辑",
+    "close": "关闭",
+    "back": "返回",
+    "retry": "重试",
+    "empty": "暂无数据",
+    "error": "出错了",
+    "copied": "已复制",
+    "search": "搜索…",
+    "confirm": "确认",
+    "notFound": "未找到",
+    "open": "打开"
+  },
+  "health": {
+    "score": "健康分",
+    "excellent": "优秀",
+    "good": "良好",
+    "fair": "一般",
+    "poor": "较差",
+    "errors": "{{count}} 个错误",
+    "warnings": "{{count}} 个警告"
+  },
+  "auth": {
+    "title": "连接服务",
+    "description": "填写服务地址以连接到 Mossbase 服务"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "greeting": "你好，{{name}}",
+  "ready": "已准备好回答你关于这个知识库的 {{docs}} 个页面、{{kbs}} 个主题的问题。",
+  "recentSessions": "最近对话",
+  "newChat": "新对话",
+  "sections": {
+    "browse": "浏览",
+    "maintain": "维护"
+  },
+  "cards": {
+    "pages": {
+      "title": "页面",
+      "desc": "按目录浏览全部知识页面"
+    },
+    "graph": {
+      "title": "知识图谱",
+      "desc": "查看概念之间的关系网络"
+    },
+    "ingest": {
+      "title": "导入资料",
+      "desc": "上传文件或 URL，智能体自动构建知识"
+    },
+    "lint": {
+      "title": "质量检查",
+      "desc": "健康分、死链与孤儿页面报告"
+    }
+  },
+  "activity": "最近动态",
+  "noActivity": "暂无动态。试试在下方提问，或在「导入」页投喂资料。",
+  "noSessions": "还没有对话。从这里开始提问吧。",
+  "health": "知识库健康分"
+}

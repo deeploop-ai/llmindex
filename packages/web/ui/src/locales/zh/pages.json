@@ -1,0 +1,29 @@
+{
+  "title": "页面",
+  "searchPlaceholder": "搜索页面…",
+  "count": "共 {{count}} 个页面",
+  "allPages": "全部页面",
+  "empty": "知识库中还没有页面。去「导入」页投喂资料吧。",
+  "page": {
+    "frontmatter": "元数据",
+    "links": "出链 ({{count}})",
+    "backlinks": "反向链接 ({{count}})",
+    "noLinks": "无",
+    "edit": "编辑",
+    "save": "保存",
+    "cancel": "取消",
+    "delete": "删除页面",
+    "deleteConfirm": "确定删除该页面？此操作不可撤销。",
+    "deleteDryRun": "检查删除影响",
+    "saved": "已保存",
+    "notFound": "页面不存在",
+    "raw": "原文"
+  },
+  "dirs": {
+    "index": "索引",
+    "topics": "主题",
+    "references": "参考资料",
+    "notes": "笔记",
+    "sources": "来源"
+  }
+}

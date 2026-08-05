@@ -1,0 +1,48 @@
+{
+  "title": "Settings",
+  "tabs": {
+    "general": "General",
+    "agent": "Agent",
+    "about": "About"
+  },
+  "general": {
+    "name": "Vault name",
+    "description": "Description",
+    "mode": "Mode",
+    "modeWiki": "Wiki",
+    "modeCatalog": "Catalog",
+    "modeHybrid": "Hybrid",
+    "schemaPack": "Schema pack",
+    "gitEnabled": "Enable Git",
+    "gitAutoCommit": "Auto-commit",
+    "gitDraftBranch": "Draft branch",
+    "searchStrategy": "Search strategy",
+    "provenance": "Provenance tracking"
+  },
+  "agent": {
+    "defaultModel": "Default model",
+    "defaultModelHint": "Used for heavy tasks like ingest and lint",
+    "flashModel": "Flash model",
+    "flashModelHint": "Used for lightweight tasks like query",
+    "provider": "Provider",
+    "model": "Model",
+    "maxSteps": "Max steps",
+    "temperature": "Temperature",
+    "apiKeyEnv": "API key env var",
+    "baseUrl": "Base URL"
+  },
+  "saveBar": {
+    "dirty": "Unsaved changes",
+    "save": "Save settings",
+    "saved": "Saved"
+  },
+  "about": {
+    "title": "About Mossbase",
+    "description": "Mossbase is an agent-native knowledge runtime: drop sources, agents continuously build and maintain the knowledge base as plain Markdown (OKF) on your disk.",
+    "webVersion": "Web UI version",
+    "coreVersion": "Core version",
+    "vaultRoot": "Vault root",
+    "docs": "Docs",
+    "repo": "GitHub"
+  }
+}
