@@ -1,5 +1,5 @@
 {
-  "name": "@mossbase/mcp-server",
+  "name": "@mossbase/mcp",
   "version": "0.0.14",
   "description": "MCP server exposing Mossbase core tools and agent runners.",
   "license": "Apache-2.0",

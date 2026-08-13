@@ -1,12 +1,30 @@
 import { defineCommand } from 'citty';
-import { serveCommand } from './serve.js';
+import { parseMcpCapabilities, startMcpServer } from '@mossbase/mcp';
+import { resolveVaultRoot } from '../utils/vault.js';
 
 export const mcpCommand = defineCommand({
   meta: {
     name: 'mcp',
-    description: 'Model Context Protocol commands',
+    description: 'Start the MCP server on stdio',
   },
-  subCommands: {
-    serve: serveCommand,
+  args: {
+    vault: {
+      type: 'string',
+      alias: 'C',
+      description: 'Vault root path',
+    },
+    capabilities: {
+      type: 'string',
+      description:
+        'Comma-separated tool levels: agent, read, write (default: agent). Use "full" for all.',
+      default: 'agent',
+    },
+  },
+  async run({ args }) {
+    const vaultRoot = resolveVaultRoot(args);
+    const capabilities = parseMcpCapabilities(
+      args.capabilities ?? process.env.MOSSBASE_MCP_CAPABILITIES,
+    );
+    await startMcpServer({ vaultRoot, capabilities });
   },
 });

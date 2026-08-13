@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { CORE_VERSION } from '@mossbase/core';
 import { getCoreVersion, MCP_SERVER_VERSION } from './index.js';
 
-describe('@mossbase/mcp-server', () => {
+describe('@mossbase/mcp', () => {
   it('exports versions from package.json', () => {
     const mcpPkg = JSON.parse(
       readFileSync(join(import.meta.dirname, '..', 'package.json'), 'utf8'),

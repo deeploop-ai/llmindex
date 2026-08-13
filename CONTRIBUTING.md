@@ -8,7 +8,7 @@ Thank you for your interest in contributing to Mossbase.
 git clone https://github.com/deeploop-ai/mossbase.git
 cd mossbase
 pnpm install
-pnpm nx build core cli mcp-server
+pnpm nx build core cli mcp
 ```
 
 Set an LLM API key for agent flows:

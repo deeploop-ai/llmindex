@@ -58,7 +58,7 @@ Because **Markdown is the only format that is readable by humans, parseable by a
 git clone https://github.com/deeploop-ai/mossbase.git
 cd mossbase
 pnpm install
-pnpm nx build core cli mcp-server
+pnpm nx build core cli mcp
 
 # Set your LLM API key
 export ANTHROPIC_API_KEY=sk-ant-...
@@ -89,9 +89,9 @@ node apps/cli/dist/main.js lint
 node apps/cli/dist/main.js graph
 
 # Start MCP server for other AI agents (agent tools only by default)
-node apps/cli/dist/main.js mcp serve
-node apps/cli/dist/main.js mcp serve --capabilities agent,read
-node apps/cli/dist/main.js mcp serve --capabilities full
+node apps/cli/dist/main.js mcp
+node apps/cli/dist/main.js mcp --capabilities agent,read
+node apps/cli/dist/main.js mcp --capabilities full
 ```
 
 ### Global install
@@ -106,7 +106,7 @@ mossbase ingest "https://example.com/article" --type web
 mossbase approve
 mossbase query "what does this article say about X?"
 mossbase graph
-mossbase mcp serve
+mossbase mcp
 ```
 
 ### Configuration
@@ -198,8 +198,8 @@ By default, MCP exposes **agent** runners only:
 To expose low-level read/write tools:
 
 ```bash
-mossbase mcp serve --capabilities agent,read
-mossbase mcp serve --capabilities full
+mossbase mcp --capabilities agent,read
+mossbase mcp --capabilities full
 ```
 
 Full command reference: [docs/cli-reference.md](docs/cli-reference.md) · OKF format: [docs/okf-spec.md](docs/okf-spec.md)
@@ -214,7 +214,7 @@ apps/
 
 packages/
 ├── core/                   @mossbase/core    OKF · agents · tools · policies
-├── mcp/                    @mossbase/mcp-server
+├── mcp/                    @mossbase/mcp
 ├── catalog-bridge/         @mossbase/catalog-bridge   (Phase 2a — MaC sync)
 └── search/                 @mossbase/search           (Phase 2b — hybrid retrieval)
 

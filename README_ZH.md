@@ -60,7 +60,7 @@ Mossbase 支持两条可独立或组合使用的知识轨道：
 git clone https://github.com/deeploop-ai/mossbase.git
 cd mossbase
 pnpm install
-pnpm nx build core cli mcp-server
+pnpm nx build core cli mcp
 
 # 设置 LLM API Key
 export ANTHROPIC_API_KEY=sk-ant-...
@@ -91,9 +91,9 @@ node apps/cli/dist/main.js lint
 node apps/cli/dist/main.js graph
 
 # 启动 MCP 服务供其他 AI Agent 使用（默认仅 agent 工具）
-node apps/cli/dist/main.js mcp serve
-node apps/cli/dist/main.js mcp serve --capabilities agent,read
-node apps/cli/dist/main.js mcp serve --capabilities full
+node apps/cli/dist/main.js mcp
+node apps/cli/dist/main.js mcp --capabilities agent,read
+node apps/cli/dist/main.js mcp --capabilities full
 ```
 
 ### 全局安装
@@ -108,7 +108,7 @@ mossbase ingest "https://example.com/article" --type web
 mossbase approve
 mossbase query "what does this article say about X?"
 mossbase graph
-mossbase mcp serve
+mossbase mcp
 ```
 
 ### 配置
@@ -200,8 +200,8 @@ mossbase ingest <source> \
 如需暴露底层读写工具：
 
 ```bash
-mossbase mcp serve --capabilities agent,read
-mossbase mcp serve --capabilities full
+mossbase mcp --capabilities agent,read
+mossbase mcp --capabilities full
 ```
 
 完整命令参考：[docs/cli-reference.md](docs/cli-reference.md) · OKF 格式：[docs/okf-spec.md](docs/okf-spec.md)
@@ -216,7 +216,7 @@ apps/
 
 packages/
 ├── core/                   @mossbase/core    OKF · agents · tools · policies
-├── mcp/                    @mossbase/mcp-server
+├── mcp/                    @mossbase/mcp
 ├── catalog-bridge/         @mossbase/catalog-bridge   (Phase 2a — MaC 同步)
 └── search/                 @mossbase/search           (Phase 2b — 混合检索)
 

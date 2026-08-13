@@ -98,7 +98,7 @@ importers:
       '@mossbase/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@mossbase/mcp-server':
+      '@mossbase/mcp':
         specifier: workspace:^
         version: link:../../packages/mcp
       '@mossbase/web':

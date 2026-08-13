@@ -19,5 +19,5 @@ function resolvePackageVersion(): string {
   );
 }
 
-/** @mossbase/mcp-server version from package.json */
+/** @mossbase/mcp version from package.json */
 export const MCP_SERVER_VERSION = resolvePackageVersion();

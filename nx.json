@@ -52,9 +52,9 @@
     }
   ],
   "release": {
-    "projects": ["@mossbase/core", "@mossbase/mcp-server", "@mossbase/web"],
+    "projects": ["@mossbase/core", "@mossbase/mcp", "@mossbase/web"],
     "version": {
-      "preVersionCommand": "pnpm nx run-many -t build -p core,mcp-server,web"
+      "preVersionCommand": "pnpm nx run-many -t build -p core,mcp,web"
     },
     "changelog": {
       "workspaceChangelog": false,

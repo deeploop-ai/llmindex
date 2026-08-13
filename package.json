@@ -4,7 +4,7 @@
   "license": "Apache-2.0",
   "packageManager": "pnpm@9.15.9",
   "scripts": {
-    "publish:libs": "nx release publish -p @mossbase/core,@mossbase/mcp-server -y",
+    "publish:libs": "nx release publish -p @mossbase/core,@mossbase/mcp -y",
     "publish:cli": "nx run @mossbase/cli:publish",
     "publish:all": "pnpm publish:libs && pnpm publish:cli"
   },

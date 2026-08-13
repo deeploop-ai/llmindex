@@ -52,7 +52,7 @@ const prepared = {
   files: ['main.js', 'cli.js', 'version.js', 'exit-codes.js', 'commands', 'utils', 'tui'],
   dependencies: {
     '@mossbase/core': `^${corePkg.version}`,
-    '@mossbase/mcp-server': `^${mcpPkg.version}`,
+    '@mossbase/mcp': `^${mcpPkg.version}`,
     '@mossbase/web': `^${webPkg.version}`,
     ...externalDeps(cliPkg),
   },
@@ -73,5 +73,5 @@ writeFileSync(
 
 console.log(
   `Prepared ${pkgPath} for npm publish as @mossbase/cli@${prepared.version} ` +
-    `(deps: @mossbase/core@^${corePkg.version}, @mossbase/mcp-server@^${mcpPkg.version}, @mossbase/web@^${webPkg.version})`,
+    `(deps: @mossbase/core@^${corePkg.version}, @mossbase/mcp@^${mcpPkg.version}, @mossbase/web@^${webPkg.version})`,
 );

@@ -184,9 +184,9 @@ Uses Cytoscape.js (CDN) for layout. Works offline for the vault data; CDN script
 
 ---
 
-### `mossbase serve`
+### `mossbase mcp` / `mossbase serve`
 
-Start the MCP server on stdio. Exposes all core tools plus `run_ingest`, `run_query`, and `run_lint`.
+Start the MCP server on stdio. Exposes all core tools plus `run_ingest`, `run_query`, and `run_lint`. `mossbase serve` is an alias for `mossbase mcp`.
 
 | Flag | Description |
 |------|-------------|
@@ -199,7 +199,7 @@ Start the MCP server on stdio. Exposes all core tools plus `run_ingest`, `run_qu
   "mcpServers": {
     "mossbase": {
       "command": "node",
-      "args": ["/path/to/mossbase/apps/cli/dist/main.js", "serve", "--vault", "/path/to/my-knowledge"]
+      "args": ["/path/to/mossbase/apps/cli/dist/main.js", "mcp", "--vault", "/path/to/my-knowledge"]
     }
   }
 }
@@ -275,8 +275,8 @@ API keys are read from environment variables (`ANTHROPIC_API_KEY`, `OPENAI_API_K
 npm login
 # Create the @mossbase org on npmjs.com if publishing scoped libraries
 
-pnpm publish:libs   # @mossbase/core, @mossbase/mcp-server
-pnpm publish:cli    # @mossbase/cli (bin: mossbase; pulls @mossbase/core + @mossbase/mcp-server from npm)
+pnpm publish:libs   # @mossbase/core, @mossbase/mcp
+pnpm publish:cli    # @mossbase/cli (bin: mossbase; pulls @mossbase/core + @mossbase/mcp from npm)
 ```
 
 
