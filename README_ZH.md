@@ -60,7 +60,7 @@ Mossbase 支持两条可独立或组合使用的知识轨道：
 git clone https://github.com/deeploop-ai/mossbase.git
 cd mossbase
 pnpm install
-pnpm nx build core cli mcp
+pnpm nx run-many -t build -p @mossbase/core @mossbase/mcp @mossbase/cli
 
 # 设置 LLM API Key
 export ANTHROPIC_API_KEY=sk-ant-...

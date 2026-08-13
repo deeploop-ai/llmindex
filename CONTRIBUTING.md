@@ -8,7 +8,7 @@ Thank you for your interest in contributing to Mossbase.
 git clone https://github.com/deeploop-ai/mossbase.git
 cd mossbase
 pnpm install
-pnpm nx build core cli mcp
+pnpm nx run-many -t build -p @mossbase/core @mossbase/mcp @mossbase/cli
 ```
 
 Set an LLM API key for agent flows:
@@ -24,13 +24,13 @@ export ANTHROPIC_API_KEY=sk-ant-...
 pnpm nx run-many -t lint test build typecheck
 
 # Run core tests only
-pnpm nx test core
+pnpm nx test @mossbase/core
 
 # Run E2E tests
-pnpm nx test core -- test/e2e/
+pnpm nx test @mossbase/core -- test/e2e/
 
-# Build CLI
-pnpm nx build cli
+# Build CLI (builds core/mcp/web first via the dependency graph)
+pnpm nx build @mossbase/cli
 ```
 
 ## Project structure

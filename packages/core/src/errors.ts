@@ -4,6 +4,7 @@ export type ErrorCode =
   | 'INVALID_ARGUMENT'
   | 'MISSING_API_KEY'
   | 'VAULT_NOT_FOUND'
+  | 'VAULT_EXISTS'
   | 'POLICY_VIOLATION'
   | 'GIT_ERROR'
   | 'FETCH_ERROR'

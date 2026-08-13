@@ -1,5 +1,5 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import { z } from 'zod';
 import { MossbaseError } from '../errors.js';
@@ -8,6 +8,7 @@ import {
   policiesConfigSchema,
   type PoliciesConfig,
 } from '../policies/config.js';
+import { resolveSchemaPacksRoot } from '../schema-pack/resolve-root.js';
 import { deepMergeRecord } from './merge.js';
 import { getUserConfigPath } from './user-paths.js';
 
@@ -138,6 +139,29 @@ export function loadUserConfig(): UserConfig | undefined {
       'VAULT_NOT_FOUND',
       `Failed to load user config at ${configPath}: ${message}`,
     );
+  }
+}
+
+/**
+ * Ensure `~/.mossbase/config.yaml` exists, generating it from the shared
+ * `schema-packs/common/` template when missing. Returns `true` when created.
+ */
+export function ensureUserConfigExists(): boolean {
+  const configPath = getUserConfigPath();
+  if (existsSync(configPath)) {
+    return false;
+  }
+
+  try {
+    const sourcePath = join(resolveSchemaPacksRoot(), 'common', 'config.yaml');
+    if (!existsSync(sourcePath)) {
+      return false;
+    }
+    mkdirSync(dirname(configPath), { recursive: true });
+    writeFileSync(configPath, readFileSync(sourcePath, 'utf8'), 'utf8');
+    return true;
+  } catch {
+    return false;
   }
 }
 

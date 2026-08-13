@@ -1,8 +1,8 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { loadVaultConfig } from './vault-config.js';
+import { ensureUserConfigExists, loadVaultConfig } from './vault-config.js';
 import * as userPaths from './user-paths.js';
 
 const tempDirs: string[] = [];
@@ -86,5 +86,33 @@ describe('loadVaultConfig', () => {
 
     const config = loadVaultConfig(vaultRoot);
     expect(config.name).toBe('shared-defaults');
+  });
+});
+
+describe('ensureUserConfigExists', () => {
+  it('creates ~/.mossbase/config.yaml from the common template when missing', () => {
+    const fakeHome = mkdtempSync(join(tmpdir(), 'mossbase-home-'));
+    tempDirs.push(fakeHome);
+    const userConfigPath = join(fakeHome, '.mossbase', 'config.yaml');
+    vi.spyOn(userPaths, 'getUserConfigPath').mockReturnValue(userConfigPath);
+
+    expect(ensureUserConfigExists()).toBe(true);
+    const config = readFileSync(userConfigPath, 'utf8');
+    expect(config).toContain('agent:');
+    expect(config).toContain('default_model:');
+    expect(config).toContain('policies:');
+  });
+
+  it('does not overwrite an existing user config', () => {
+    const fakeHome = mkdtempSync(join(tmpdir(), 'mossbase-home-'));
+    tempDirs.push(fakeHome);
+    const userConfigPath = join(fakeHome, '.mossbase', 'config.yaml');
+    vi.spyOn(userPaths, 'getUserConfigPath').mockReturnValue(userConfigPath);
+
+    mkdirSync(join(fakeHome, '.mossbase'), { recursive: true });
+    writeFileSync(userConfigPath, 'name: my-shared\n', 'utf8');
+
+    expect(ensureUserConfigExists()).toBe(false);
+    expect(readFileSync(userConfigPath, 'utf8')).toBe('name: my-shared\n');
   });
 });

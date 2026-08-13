@@ -81,6 +81,7 @@ export {
   parseVaultConfig,
   parseUserConfig,
   createDefaultVaultConfig,
+  ensureUserConfigExists,
   type VaultConfig,
   type UserConfig,
   type ModelSpec,

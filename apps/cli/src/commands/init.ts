@@ -2,16 +2,18 @@ import { defineCommand } from 'citty';
 import { consola } from 'consola';
 import { resolve } from 'pathe';
 import {
+  ensureUserConfigExists,
   getDefaultVaultPath,
   registerVault,
   SimpleGitAdapter,
 } from '@mossbase/core';
-import { basename } from 'node:path';
+import { existsSync } from 'node:fs';
+import { basename, join } from 'node:path';
 import {
   initVaultFromSchemaPack,
-  seedUserCommonConfig,
   type SchemaPackName,
 } from '../utils/schema-pack.js';
+import { ExitCode } from '../exit-codes.js';
 
 export const initCommand = defineCommand({
   meta: {
@@ -48,6 +50,14 @@ export const initCommand = defineCommand({
       );
     }
 
+    if (existsSync(join(targetPath, '.mossbase', 'config.yaml'))) {
+      consola.warn(`A vault already exists at ${targetPath}`);
+      consola.info(
+        'Run `mossbase status` to inspect it, or use a different path for a new vault.',
+      );
+      process.exit(ExitCode.USER_ERROR);
+    }
+
     const name = args.name ?? basename(targetPath);
     initVaultFromSchemaPack(targetPath, pack, {
       name,
@@ -59,7 +69,7 @@ export const initCommand = defineCommand({
     await git.commit('chore: initialize mossbase vault');
 
     registerVault(targetPath, { name });
-    const seeded = seedUserCommonConfig();
+    const seeded = ensureUserConfigExists();
 
     consola.success(`Initialized ${pack} vault at ${targetPath}`);
     if (seeded) {

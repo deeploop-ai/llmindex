@@ -1,19 +1,13 @@
 import {
   existsSync,
-  mkdirSync,
   mkdtempSync,
   readFileSync,
   rmSync,
-  writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import * as core from '@mossbase/core';
-import {
-  initVaultFromSchemaPack,
-  seedUserCommonConfig,
-} from './schema-pack.js';
+import { initVaultFromSchemaPack } from './schema-pack.js';
 
 const tempDirs: string[] = [];
 
@@ -72,33 +66,5 @@ describe('initVaultFromSchemaPack', () => {
     expect(config).toContain('schema_pack: data-catalog');
     expect(config).toContain('web-crawl: crawl4ai');
     expect(config).not.toContain('agent:');
-  });
-});
-
-describe('seedUserCommonConfig', () => {
-  it('writes the shared config when ~/.mossbase/config.yaml is missing', () => {
-    const fakeHome = mkdtempSync(join(tmpdir(), 'mossbase-home-'));
-    tempDirs.push(fakeHome);
-    const userConfigPath = join(fakeHome, '.mossbase', 'config.yaml');
-    vi.spyOn(core, 'getUserConfigPath').mockReturnValue(userConfigPath);
-
-    expect(seedUserCommonConfig()).toBe(true);
-    const config = readFileSync(userConfigPath, 'utf8');
-    expect(config).toContain('agent:');
-    expect(config).toContain('default_model:');
-    expect(config).toContain('policies:');
-  });
-
-  it('does not overwrite an existing user config', () => {
-    const fakeHome = mkdtempSync(join(tmpdir(), 'mossbase-home-'));
-    tempDirs.push(fakeHome);
-    const userConfigPath = join(fakeHome, '.mossbase', 'config.yaml');
-    vi.spyOn(core, 'getUserConfigPath').mockReturnValue(userConfigPath);
-
-    mkdirSync(join(fakeHome, '.mossbase'), { recursive: true });
-    writeFileSync(userConfigPath, 'name: my-shared\n', 'utf8');
-
-    expect(seedUserCommonConfig()).toBe(false);
-    expect(readFileSync(userConfigPath, 'utf8')).toBe('name: my-shared\n');
   });
 });

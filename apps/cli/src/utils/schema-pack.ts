@@ -10,7 +10,6 @@ import {
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  getUserConfigPath,
   MossbaseError,
   resolveSchemaPacksRoot as resolveCoreSchemaPacksRoot,
 } from '@mossbase/core';
@@ -38,7 +37,7 @@ export function initVaultFromSchemaPack(
 ): void {
   if (existsSync(join(targetPath, '.mossbase', 'config.yaml'))) {
     throw new MossbaseError(
-      'VAULT_NOT_FOUND',
+      'VAULT_EXISTS',
       `Vault already exists at ${targetPath}`,
     );
   }
@@ -88,29 +87,6 @@ function copyTemplateDir(
     mkdirSync(dirname(targetPath), { recursive: true });
     writeFileSync(targetPath, rendered, 'utf8');
   }
-}
-
-/**
- * Seed the shared user config at `~/.mossbase/config.yaml` with the common
- * defaults from `schema-packs/common/`. Common config lives only at the user
- * level; per-vault `config.yaml` holds only vault-specific settings.
- *
- * Returns `true` when the config file was newly written.
- */
-export function seedUserCommonConfig(): boolean {
-  const targetPath = getUserConfigPath();
-  if (existsSync(targetPath)) {
-    return false;
-  }
-
-  const sourcePath = join(resolveSchemaPacksRoot(), 'common', 'config.yaml');
-  if (!existsSync(sourcePath)) {
-    return false;
-  }
-
-  mkdirSync(dirname(targetPath), { recursive: true });
-  writeFileSync(targetPath, readFileSync(sourcePath, 'utf8'), 'utf8');
-  return true;
 }
 
 export function copySchemaPackForBundle(sourceRoot: string, destRoot: string): void {

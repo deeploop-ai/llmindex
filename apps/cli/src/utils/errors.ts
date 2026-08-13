@@ -21,6 +21,7 @@ export function handleCommandError(error: unknown): never {
 function mapMossbaseErrorToExit(error: MossbaseError): ExitCodeValue {
   switch (error.code) {
     case 'VAULT_NOT_FOUND':
+    case 'VAULT_EXISTS':
     case 'OKF_VALIDATION_ERROR':
     case 'POLICY_VIOLATION':
       return ExitCode.USER_ERROR;

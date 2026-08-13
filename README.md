@@ -58,7 +58,7 @@ Because **Markdown is the only format that is readable by humans, parseable by a
 git clone https://github.com/deeploop-ai/mossbase.git
 cd mossbase
 pnpm install
-pnpm nx build core cli mcp
+pnpm nx run-many -t build -p @mossbase/core @mossbase/mcp @mossbase/cli
 
 # Set your LLM API key
 export ANTHROPIC_API_KEY=sk-ant-...
