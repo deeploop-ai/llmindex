@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { discoverVaultPath, findVaultInAncestors, isVaultRoot } from './vault-discovery.js';
 import * as userPaths from './user-paths.js';
+import * as vaultRegistry from './vault-registry.js';
 
 const tempDirs: string[] = [];
 
@@ -89,5 +90,25 @@ describe('discoverVaultPath', () => {
     expect(findVaultInAncestors(join(fakeHome, 'projects', 'app'))).not.toBe(
       fakeHome,
     );
+  });
+
+  it('prefers the registered default vault over the legacy default path', () => {
+    const legacyDefault = mkdtempSync(join(tmpdir(), 'mossbase-legacy-'));
+    tempDirs.push(legacyDefault);
+    writeVaultConfig(legacyDefault);
+
+    const registeredVault = mkdtempSync(join(tmpdir(), 'mossbase-registered-'));
+    tempDirs.push(registeredVault);
+    writeVaultConfig(registeredVault);
+
+    const unrelated = mkdtempSync(join(tmpdir(), 'mossbase-outside-'));
+    tempDirs.push(unrelated);
+
+    vi.spyOn(userPaths, 'getDefaultVaultPath').mockReturnValue(legacyDefault);
+    vi.spyOn(vaultRegistry, 'getRegisteredDefaultVault').mockReturnValue(
+      registeredVault,
+    );
+
+    expect(discoverVaultPath({ cwd: unrelated })).toBe(registeredVault);
   });
 });

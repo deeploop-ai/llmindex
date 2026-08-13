@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { MossbaseError } from '../errors.js';
 import { getDefaultVaultPath, getUserConfigDir } from './user-paths.js';
+import { getRegisteredDefaultVault } from './vault-registry.js';
 
 export interface DiscoverVaultOptions {
   cwd?: string;
@@ -26,6 +27,11 @@ export function discoverVaultPath(options: DiscoverVaultOptions = {}): string {
   const ancestorVault = findVaultInAncestors(cwd);
   if (ancestorVault) {
     return ancestorVault;
+  }
+
+  const registeredDefault = getRegisteredDefaultVault();
+  if (registeredDefault && isVaultRoot(registeredDefault)) {
+    return registeredDefault;
   }
 
   const defaultVault = resolve(getDefaultVaultPath());

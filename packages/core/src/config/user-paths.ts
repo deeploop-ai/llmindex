@@ -16,6 +16,11 @@ export function getUserConfigPath(): string {
   return join(getUserConfigDir(), 'config.yaml');
 }
 
+/** User-level vault registry file (`~/.mossbase/vaults.yaml`). */
+export function getVaultRegistryPath(): string {
+  return join(getUserConfigDir(), 'vaults.yaml');
+}
+
 /** User-level Mossbase skills (`~/.mossbase/skills/`). */
 export function getUserMossbaseSkillsDir(): string {
   return join(getUserConfigDir(), 'skills');

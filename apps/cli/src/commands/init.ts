@@ -1,9 +1,17 @@
 import { defineCommand } from 'citty';
 import { consola } from 'consola';
 import { resolve } from 'pathe';
-import { getDefaultVaultPath, SimpleGitAdapter } from '@mossbase/core';
+import {
+  getDefaultVaultPath,
+  registerVault,
+  SimpleGitAdapter,
+} from '@mossbase/core';
 import { basename } from 'node:path';
-import { initVaultFromSchemaPack, type SchemaPackName } from '../utils/schema-pack.js';
+import {
+  initVaultFromSchemaPack,
+  seedUserCommonConfig,
+  type SchemaPackName,
+} from '../utils/schema-pack.js';
 
 export const initCommand = defineCommand({
   meta: {
@@ -50,6 +58,14 @@ export const initCommand = defineCommand({
     await git.init();
     await git.commit('chore: initialize mossbase vault');
 
+    registerVault(targetPath, { name });
+    const seeded = seedUserCommonConfig();
+
     consola.success(`Initialized ${pack} vault at ${targetPath}`);
+    if (seeded) {
+      consola.info(
+        'Seeded shared config at ~/.mossbase/config.yaml (common settings live here, not in the vault)',
+      );
+    }
   },
 });

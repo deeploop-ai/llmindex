@@ -93,9 +93,23 @@ export {
   isVaultRoot,
 } from './config/vault-discovery.js';
 export {
+  loadVaultRegistry,
+  saveVaultRegistry,
+  registerVault,
+  unregisterVault,
+  setDefaultVault,
+  listRegisteredVaults,
+  getRegisteredDefaultVault,
+  vaultRegistrySchema,
+  type VaultRegistry,
+  type VaultRecord,
+  type RegisterVaultOptions,
+} from './config/vault-registry.js';
+export {
   getDefaultVaultPath,
   getUserConfigDir,
   getUserConfigPath,
+  getVaultRegistryPath,
   getUserAgentsSkillsDir,
   getUserMossbaseSkillsDir,
 } from './config/user-paths.js';

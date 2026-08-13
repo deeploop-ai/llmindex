@@ -14,6 +14,7 @@ import { skillCommand } from './commands/skill.js';
 import { migrateCommand } from './commands/migrate.js';
 import { packCommand } from './commands/pack.js';
 import { rebuildCommand } from './commands/rebuild.js';
+import { vaultCommand } from './commands/vault.js';
 import { runShellRepl } from './tui/shell-repl.js';
 import { CLI_VERSION } from './version.js';
 
@@ -51,6 +52,7 @@ export function shouldLaunchShell(rawArgs: string[]): boolean {
     'migrate',
     'pack',
     'rebuild',
+    'vault',
   ]);
   const positional = rawArgs.filter(
     (arg) => !arg.startsWith('-') && arg !== 'mossbase',
@@ -92,6 +94,7 @@ export const mainCommand = defineCommand({
     migrate: migrateCommand,
     pack: packCommand,
     rebuild: rebuildCommand,
+    vault: vaultCommand,
   },
 });
 

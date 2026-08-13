@@ -9,6 +9,8 @@ describe('shouldLaunchShell', () => {
     expect(shouldLaunchShell(['mcp', 'serve'])).toBe(false);
     expect(shouldLaunchShell(['ingest', 'https://example.com'])).toBe(false);
     expect(shouldLaunchShell(['pack', 'personal'])).toBe(false);
+    expect(shouldLaunchShell(['vault', 'list'])).toBe(false);
+    expect(shouldLaunchShell(['vault', 'set-default', '/tmp/vault'])).toBe(false);
   });
 
   it('launches shell for bare invocation', () => {
