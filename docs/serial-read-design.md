@@ -3,6 +3,7 @@
 > **状态：** 📝 设计稿 v0.1 — **实现未开始**（M12–M14；当前焦点 M12 Works 基础设施）  
 > **日期：** 2026-06-27  
 > **决策：** 整本书导入作为 **编排层操作（Read / Serial Ingest）** 内置，复用现有 Extract + Ingest Runner；**不**新增 Book Ingest Agent，**不**以独立 schema pack 作为首要机制。  
+> **后续草案：** 产品与架构候选规格见 [product-architecture.md](product-architecture.md)。推导过程见 [longform-multimodal-design.md](longform-multimodal-design.md)。评审通过并改写 phase-2-plan 之前不要开工。  
 > **索引：** [DOC-STATUS.md](DOC-STATUS.md) · [phase-2-plan.md § M12–M14](phase-2-plan.md#milestone-12works-基础设施week-2-3-未开始)
 
 ---

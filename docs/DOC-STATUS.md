@@ -17,8 +17,10 @@
 | [phase-1-plan.md](phase-1-plan.md) | Phase 1 实施计划 | ✅ **归档** | M0–M10 已全部交付；保留作历史与验收对照 |
 | [phase-1-technical-design.md](phase-1-technical-design.md) | Phase 1 技术规格 | ✅ **有效** | 栈与模块 API 仍适用；部分 Phase 2 扩展见 phase-2-plan |
 | [phase-2-plan.md](phase-2-plan.md) | Phase 2 实施计划（SSOT） | 🚧 **活跃** | M11 ✅；当前焦点 M12–M15 |
-| [product-design.md](product-design.md) | 产品设计 v0.2 | ⚠️ **部分过期** | §9 Phase 2a 企业/catalog 叙事已被 phase-2-plan 取代 |
-| [serial-read-design.md](serial-read-design.md) | Serial Read 设计 | 📝 **设计稿** | 实现未开始；对应 M12–M14 |
+| [product-design.md](product-design.md) | 产品设计 v0.2 | ⚠️ **部分过期** | §6.8 Read / §9 Phase 2a 以 [product-architecture.md](product-architecture.md) 为准 |
+| [product-architecture.md](product-architecture.md) | 产品 + 架构 v0.3 | 📝 **待评审** | Resource → View → Page；编译管道候选 SSOT；**评审通过前不要开工** |
+| [serial-read-design.md](serial-read-design.md) | Serial Read 设计 | 📝 **历史草案** | 被 product-architecture 取代为候选规格 |
+| [longform-multimodal-design.md](longform-multimodal-design.md) | 长文本 + 多模态推导 | 📝 **过程稿** | 竞品与修订记录；实现跟 product-architecture |
 | [extraction-skills-design.md](extraction-skills-design.md) | Skills 提取设计 | ✅ **大部分已实现** | 核心 discovery/router/cache 已落地 |
 | [quality-todo.md](quality-todo.md) | 质量待办 | 🚧 **活跃** | 跟踪 P1–P3 未完成项 |
 | [review-20260627.md](review-20260627.md) | 静态评审报告 | ⚠️ **历史快照** | P0/P1 多数已在 M11 前/中修复；见 §12 跟进 |
