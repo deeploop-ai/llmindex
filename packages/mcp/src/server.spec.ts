@@ -11,6 +11,7 @@ import {
   runQuerySchema,
 } from '@mossbase/core';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { Check as typeboxCheck } from 'typebox/value';
 import {
   createMossbaseMcpContext,
   createMossbaseMcpServer,
@@ -77,12 +78,12 @@ describe('MCP tool inventory', () => {
     expect(MCP_TOOL_NAMES).toContain('read_page');
   });
 
-  it('attaches Zod schemas to core tools', () => {
+  it('attaches TypeBox/JSON schemas to core tools', () => {
     const vaultRoot = createVault();
     const { registry } = createMossbaseMcpContext(vaultRoot);
     const schema = getToolInputSchema(registry.read_page);
-    expect(() => schema.parse({ path: 'topics/alpha.md' })).not.toThrow();
-    expect(() => schema.parse({})).toThrow();
+    expect(typeboxCheck(schema, { path: 'topics/alpha.md' })).toBe(true);
+    expect(typeboxCheck(schema, {})).toBe(false);
   });
 
   it('validates runner schemas', () => {
@@ -93,7 +94,7 @@ describe('MCP tool inventory', () => {
     expect(() =>
       runExtractSchema.parse({ source: 'https://example.com/article' }),
     ).not.toThrow();
-    expect(() => pathSchema.parse({})).toThrow();
+    expect(typeboxCheck(pathSchema, {})).toBe(false);
   });
 });
 

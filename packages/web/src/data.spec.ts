@@ -138,12 +138,6 @@ describe('createVaultData', () => {
     expect(graph.nodes.length).toBeGreaterThan(0);
   });
 
-  it('graphHtml() returns self-contained html', () => {
-    const data = createVaultData(root);
-    const html = data.graphHtml();
-    expect(html).toContain('<html');
-  });
-
   it('logLines returns recent log lines reversed', async () => {
     writeFileSync(join(root, 'log.md'), 'line1\n\nline2\n\nline3\n', 'utf8');
     const data = createVaultData(root);

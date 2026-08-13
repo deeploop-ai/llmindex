@@ -1,0 +1,24 @@
+{
+  "title": "知识图谱",
+  "search": "搜索标题 / ID / 标签",
+  "allTypes": "全部类型",
+  "layout": {
+    "label": "布局",
+    "cose": "cose (力导向)",
+    "concentric": "同心圆",
+    "breadthfirst": "广度优先",
+    "circle": "圆形",
+    "grid": "网格"
+  },
+  "reset": "重置视图",
+  "empty": "点击节点查看详情",
+  "nodes": "{{count}} 个节点",
+  "edges": "{{count}} 条边",
+  "description": "描述",
+  "resource": "来源",
+  "tags": "标签",
+  "citedBy": "被引用",
+  "loading": "加载中…",
+  "error": "图谱加载失败",
+  "retry": "重试"
+}

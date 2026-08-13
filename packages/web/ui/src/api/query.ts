@@ -4,8 +4,6 @@ export interface QueryFinal {
   status: string;
   text: string;
   savedNotePath?: string;
-  totalSteps?: number;
-  finishReason?: string;
 }
 
 export interface QueryEventHandlers {

@@ -40,6 +40,37 @@ export interface DocumentInfo {
 
 export type VaultConfig = Record<string, any>;
 
+export interface GraphNodeData {
+  id: string;
+  label: string;
+  type: string;
+  description: string;
+  resource: string;
+  tags: string[];
+  color: string;
+  size: number;
+}
+
+export interface GraphNode {
+  data: GraphNodeData;
+}
+
+export interface GraphEdge {
+  data: {
+    id: string;
+    source: string;
+    target: string;
+  };
+}
+
+export interface GraphBundle {
+  nodes: GraphNode[];
+  edges: GraphEdge[];
+  bodies: Record<string, string>;
+  types: string[];
+  palette: Record<string, string>;
+}
+
 export function getMeta(): Promise<VaultMeta> {
   return apiFetch<VaultMeta>('/api/meta');
 }
@@ -80,12 +111,8 @@ export function deletePage(path: string): Promise<{ ok: boolean }> {
   });
 }
 
-export function getGraph(): Promise<any> {
-  return apiFetch<any>('/api/graph');
-}
-
-export function graphHtmlUrl(): string {
-  return '/api/graph/html';
+export function getGraph(): Promise<GraphBundle> {
+  return apiFetch<GraphBundle>('/api/graph');
 }
 
 export function getLintReport(): Promise<any> {

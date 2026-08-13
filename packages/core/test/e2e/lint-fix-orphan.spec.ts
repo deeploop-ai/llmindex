@@ -5,24 +5,34 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { runLint } from '../../src/engine/lint-runner.js';
 import { runLintDeterministic } from '../../src/engine/lint-runner.js';
-import { createMockGenerateTextFromSteps } from './mock-model.js';
+import { createFakeStreamFn, type FakeStreamCall } from './fake-stream.js';
 
-vi.mock('ai', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('ai')>();
-  return {
-    ...actual,
-    generateText: vi.fn(),
-  };
-});
-
-vi.mock('../../src/engine/model-registry.js', () => ({
-  resolveModel: vi.fn(() => ({ modelId: 'mock-model' })),
+vi.mock('../../src/engine/models.js', () => ({
+  resolvePiModel: vi.fn(),
   parseModelOverride: vi.fn(),
+  createRetryStreamFn: vi.fn(),
+  createTemperatureStreamFn: (streamFn: unknown) => streamFn,
+  streamFn: vi.fn(),
 }));
 
-import { generateText } from 'ai';
+import { resolvePiModel } from '../../src/engine/models.js';
+import type { Model } from '@earendil-works/pi-ai';
 
-const mockedGenerateText = vi.mocked(generateText);
+const mockedResolvePiModel = vi.mocked(resolvePiModel);
+
+const FAKE_MODEL: Model<any> = {
+  id: 'faux-1',
+  name: 'Faux Model',
+  api: 'faux',
+  provider: 'faux',
+  baseUrl: 'http://localhost:0',
+  reasoning: false,
+  input: ['text'],
+  cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+  contextWindow: 128000,
+  maxTokens: 16384,
+};
+
 const fixtureRoot = join(
   dirname(fileURLToPath(import.meta.url)),
   '../fixtures/vault-orphan-fix',
@@ -40,6 +50,16 @@ afterEach(() => {
   }
 });
 
+function mockStream(steps: Parameters<typeof createFakeStreamFn>[0]): FakeStreamCall[] {
+  const { streamFn, calls } = createFakeStreamFn(steps);
+  mockedResolvePiModel.mockReturnValue({
+    model: FAKE_MODEL,
+    streamFn,
+    getApiKey: () => 'test-key',
+  });
+  return calls;
+}
+
 function copyFixtureVault(): string {
   const root = mkdtempSync(join(tmpdir(), 'mossbase-orphan-fix-'));
   tempDirs.push(root);
@@ -48,7 +68,7 @@ function copyFixtureVault(): string {
 }
 
 describe('E2E lint --fix orphan @e2e', () => {
-  it('mock lint agent adds hub cross-link and clears ORPHAN_PAGE', async () => {
+  it('fake lint agent adds hub cross-link and clears ORPHAN_PAGE', async () => {
     const vaultRoot = copyFixtureVault();
 
     const before = await runLintDeterministic(vaultRoot);
@@ -73,33 +93,31 @@ describe('E2E lint --fix orphan @e2e', () => {
       '- [Fixture source](https://example.com/hub)',
     ].join('\n');
 
-    mockedGenerateText.mockImplementation(
-      createMockGenerateTextFromSteps([
-        {
-          toolCalls: [
-            { toolName: 'list_pages', input: {} },
-            { toolName: 'read_page', input: { path: 'hub.md' } },
-            { toolName: 'read_page', input: { path: 'orphan.md' } },
-            {
-              toolName: 'write_page',
-              input: {
-                path: 'hub.md',
-                frontmatter: {
-                  type: 'Concept',
-                  title: 'Hub Page',
-                  description:
-                    'Central hub linking to related concepts in this fixture vault.',
-                  sources: [{ source_id: 'fixture-hub' }],
-                  verified_at: '2026-06-28T00:00:00.000Z',
-                },
-                body: hubBodyWithLink,
+    const calls = mockStream([
+      {
+        toolCalls: [
+          { name: 'list_pages', arguments: {} },
+          { name: 'read_page', arguments: { path: 'hub.md' } },
+          { name: 'read_page', arguments: { path: 'orphan.md' } },
+          {
+            name: 'write_page',
+            arguments: {
+              path: 'hub.md',
+              frontmatter: {
+                type: 'Concept',
+                title: 'Hub Page',
+                description:
+                  'Central hub linking to related concepts in this fixture vault.',
+                sources: [{ source_id: 'fixture-hub' }],
+                verified_at: '2026-06-28T00:00:00.000Z',
               },
+              body: hubBodyWithLink,
             },
-          ],
-          text: 'Added orphan cross-link from hub.',
-        },
-      ]),
-    );
+          },
+        ],
+      },
+      { text: 'Added orphan cross-link from hub.' },
+    ]);
 
     const fixResult = await runLint({
       vaultRoot,
@@ -107,8 +125,8 @@ describe('E2E lint --fix orphan @e2e', () => {
     });
 
     expect(fixResult.status).toBe('complete');
-    const lintCall = mockedGenerateText.mock.calls.at(-1)?.[0];
-    expect(lintCall?.system).toContain('Orphan pages');
+    const lintCall = calls[0];
+    expect(lintCall.context.systemPrompt).toContain('Orphan pages');
 
     const after = await runLintDeterministic(vaultRoot);
     expect(

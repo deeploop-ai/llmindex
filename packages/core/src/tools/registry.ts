@@ -1,4 +1,4 @@
-import type { Tool } from 'ai';
+import type { AgentTool } from '@earendil-works/pi-agent-core';
 import type { ToolContext } from './context.js';
 import {
   createAppendLogTool,
@@ -44,7 +44,7 @@ export const TOOL_NAMES = [
 
 export type ToolName = (typeof TOOL_NAMES)[number];
 
-export type ToolRegistry = Record<ToolName, Tool>;
+export type ToolRegistry = Record<ToolName, AgentTool>;
 
 export function createToolRegistry(ctx: ToolContext): ToolRegistry {
   return {

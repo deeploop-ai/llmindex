@@ -1,0 +1,24 @@
+{
+  "title": "Knowledge Graph",
+  "search": "Search title / id / tag",
+  "allTypes": "All types",
+  "layout": {
+    "label": "Layout",
+    "cose": "cose (force)",
+    "concentric": "Concentric",
+    "breadthfirst": "Breadth-first",
+    "circle": "Circle",
+    "grid": "Grid"
+  },
+  "reset": "Reset view",
+  "empty": "Click a node to see its details.",
+  "nodes": "{{count}} nodes",
+  "edges": "{{count}} edges",
+  "description": "Description",
+  "resource": "Resource",
+  "tags": "Tags",
+  "citedBy": "Cited by",
+  "loading": "Loading…",
+  "error": "Failed to load graph",
+  "retry": "Retry"
+}

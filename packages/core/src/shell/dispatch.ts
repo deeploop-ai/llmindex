@@ -7,10 +7,10 @@ import { runLint } from '../engine/lint-runner.js';
 import { runQuery } from '../engine/query-runner.js';
 import { runTuningPass } from '../engine/tuning-runner.js';
 import type {
+  AgentEvent,
   IngestRunResult,
   LintRunResult,
   QueryRunResult,
-  AgentStepSummary,
 } from '../engine/types.js';
 import { runDeterministicLint } from '../lint/checks.js';
 import { computeHealthScore } from '../lint/score.js';
@@ -20,8 +20,7 @@ export interface ExecuteShellTaskOptions {
   vaultRoot: string;
   proposal: ShellTaskProposal;
   emphasis?: string;
-  onStepFinish?: (step: AgentStepSummary) => void;
-  onTextDelta?: (delta: string) => void;
+  onEvent?: (event: AgentEvent) => void;
 }
 
 export interface ExecuteShellTaskOutcome {
@@ -77,7 +76,7 @@ export async function executeShellTask(
         qualityOverlay,
         skipTuning: true,
         crawl: params.crawl as import('../engine/types.js').IngestRunOptions['crawl'],
-        onStepFinish: opts.onStepFinish,
+        onEvent: opts.onEvent,
       });
 
       const success = ingest.status === 'complete';
@@ -108,8 +107,7 @@ export async function executeShellTask(
         save,
         suggestSave: !save,
         format,
-        onTextDelta: opts.onTextDelta,
-        onStepFinish: opts.onStepFinish,
+        onEvent: opts.onEvent,
       });
       return {
         result: {
@@ -127,7 +125,7 @@ export async function executeShellTask(
       const lint = await runLint({
         vaultRoot,
         fix,
-        onStepFinish: opts.onStepFinish,
+        onEvent: opts.onEvent,
       });
       const store = new FsKnowledgeStore(vaultRoot);
       const check = await runDeterministicLint(store);

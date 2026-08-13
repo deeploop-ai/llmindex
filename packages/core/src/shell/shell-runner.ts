@@ -1,6 +1,6 @@
 import { MossbaseError } from '../errors.js';
 import { buildSystemPrompt, createPromptContext } from '../engine/context.js';
-import { runAgentLoop } from '../engine/orchestrator.js';
+import { defaultSessionDir, runMossbaseAgent } from '../engine/agent-factory.js';
 import {
   createRunnerSetup,
   resolveRunnerModel,
@@ -52,15 +52,18 @@ export async function runShellAgentTurn(
 
   const model = resolveRunnerModel(setup.config, 'flash', opts.model);
 
-  const agentResult = await runAgentLoop({
+  const agentResult = await runMossbaseAgent({
     model,
-    system,
+    systemPrompt: system,
     prompt: opts.message,
-    tools,
-    maxSteps: SHELL_MAX_STEPS,
+    tools: Object.values(tools),
+    maxTurns: SHELL_MAX_STEPS,
     temperature: setup.config.agent.temperature,
     abortSignal: opts.abortSignal,
-    onStepFinish: opts.onStepFinish,
+    onEvent: opts.onEvent,
+    vaultRoot: opts.vaultRoot,
+    sessionDir: defaultSessionDir(opts.vaultRoot),
+    sessionTask: 'shell',
   });
 
   return {

@@ -1,48 +1,26 @@
-import type {
-  FinishReason,
-  LanguageModel,
-  SystemModelMessage,
-  ToolSet,
-} from 'ai';
+import type { AgentEvent, AgentMessage, AgentTool } from '@earendil-works/pi-agent-core';
+import type { Usage } from '@earendil-works/pi-ai';
 import type { ModelSpec } from '../config/vault-config.js';
 import type { SourceKind } from '../adapters/types.js';
 import type { ExtractKind, ExtractMeta, ExtractRoute } from '../skills/types.js';
 
 export type AgentStatus = 'complete' | 'incomplete' | 'error';
 
-export interface AgentStepSummary {
-  stepNumber: number;
-  text: string;
-  toolCalls: Array<{
-    toolName: string;
-    input: unknown;
-  }>;
-}
-
 export interface AgentResult {
   status: AgentStatus;
   text: string;
-  steps: AgentStepSummary[];
-  finishReason: FinishReason;
-  totalSteps: number;
-}
-
-export interface AgentLoopOptions<TOOLS extends ToolSet> {
-  model: LanguageModel;
-  system: string | SystemModelMessage[];
-  prompt: string;
-  tools: TOOLS;
-  maxSteps: number;
-  temperature: number;
-  abortSignal?: AbortSignal;
-  onStepFinish?: (step: AgentStepSummary) => void;
+  /** Full transcript. */
+  messages: AgentMessage[];
+  usage?: Usage;
+  /** Set when `status === "error"`. */
+  errorMessage?: string;
 }
 
 export interface RunnerBaseOptions {
   vaultRoot: string;
   model?: ModelSpec;
   abortSignal?: AbortSignal;
-  onStepFinish?: (step: AgentStepSummary) => void;
+  onEvent?: (event: AgentEvent) => void;
 }
 
 export interface ValidateRunOptions extends RunnerBaseOptions {
@@ -61,9 +39,7 @@ export interface ValidateRunResult {
   method: ValidationMethod;
   status: AgentStatus;
   text: string;
-  steps: AgentStepSummary[];
-  finishReason: FinishReason;
-  totalSteps: number;
+  messages?: AgentMessage[];
 }
 
 export interface IngestRunOptions extends RunnerBaseOptions {
@@ -105,9 +81,8 @@ export interface ExtractRunResult {
   meta?: ExtractMeta;
   cached?: boolean;
   text?: string;
-  steps?: AgentStepSummary[];
-  finishReason?: FinishReason;
-  totalSteps?: number;
+  messages?: AgentMessage[];
+  usage?: Usage;
 }
 
 export interface QueryRunOptions extends RunnerBaseOptions {
@@ -115,7 +90,6 @@ export interface QueryRunOptions extends RunnerBaseOptions {
   save?: boolean;
   suggestSave?: boolean;
   format?: 'default' | 'comparison';
-  onTextDelta?: (delta: string) => void;
 }
 
 export interface LintRunOptions extends RunnerBaseOptions {
@@ -144,3 +118,5 @@ export interface LintRunResult extends AgentResult {
   report?: import('../lint/report.js').LintReport;
   minScoreFailed?: boolean;
 }
+
+export type { AgentEvent, AgentMessage, AgentTool, Usage };

@@ -39,13 +39,11 @@ describe('createExtractWriteFileTool', () => {
     const writeFile = createExtractWriteFileTool(ctx);
     const relativePath = `${ctx.outputDir}/example-com-article.md`;
 
-    const result = await writeFile.execute!(
-      { path: relativePath, content: '# Article' },
-      { toolCallId: 'test', messages: [] },
-    );
+    const result = await writeFile.execute!('test', 
+      { path: relativePath, content: '# Article' });
 
     const expected = resolve(ctx.vaultRoot, relativePath);
-    expect(result.path).toBe(expected);
+    expect(result.details.path).toBe(expected);
     expect(readFileSync(expected, 'utf8')).toBe('# Article');
   });
 
@@ -53,10 +51,8 @@ describe('createExtractWriteFileTool', () => {
     const ctx = createExtractContext();
     const writeFile = createExtractWriteFileTool(ctx);
 
-    await writeFile.execute!(
-      { path: 'example-com-article.md', content: '# Article' },
-      { toolCallId: 'test', messages: [] },
-    );
+    await writeFile.execute!('test', 
+      { path: 'example-com-article.md', content: '# Article' });
 
     const expected = resolve(ctx.vaultRoot, ctx.outputDir, 'example-com-article.md');
     expect(readFileSync(expected, 'utf8')).toBe('# Article');
@@ -67,10 +63,8 @@ describe('createExtractWriteFileTool', () => {
     const writeFile = createExtractWriteFileTool(ctx);
 
     await expect(
-      writeFile.execute!(
-        { path: 'extract_pdf.py', content: 'print(1)' },
-        { toolCallId: 'test', messages: [] },
-      ),
+      writeFile.execute!('test', 
+        { path: 'extract_pdf.py', content: 'print(1)' }),
     ).rejects.toThrow(MossbaseError);
   });
 
@@ -78,10 +72,8 @@ describe('createExtractWriteFileTool', () => {
     const ctx = createExtractContext();
     const writeFile = createExtractWriteFileTool(ctx);
 
-    await writeFile.execute!(
-      { path: 'example-com-article.md', content: '# Article' },
-      { toolCallId: 'test', messages: [] },
-    );
+    await writeFile.execute!('test', 
+      { path: 'example-com-article.md', content: '# Article' });
 
     expect(ctx.writtenMarkdownPaths).toEqual([
       'sources/extracted/example-com-article.md',
@@ -101,13 +93,11 @@ describe('createExtractCopyFileTool', () => {
 
     const copyFile = createExtractCopyFileTool(ctx);
     const relativePath = `${ctx.outputDir}/example-com-article.md`;
-    const result = await copyFile.execute!(
-      { source: '.firecrawl/page.md', destination: relativePath },
-      { toolCallId: 'test', messages: [] },
-    );
+    const result = await copyFile.execute!('test', 
+      { source: '.firecrawl/page.md', destination: relativePath });
 
     const expected = resolve(ctx.vaultRoot, relativePath);
-    expect(result.destination).toBe(expected);
+    expect(result.details.destination).toBe(expected);
     expect(readFileSync(expected, 'utf8')).toBe('# Scraped page');
     expect(ctx.writtenMarkdownPaths).toEqual([relativePath.replace(/\\/g, '/')]);
   });

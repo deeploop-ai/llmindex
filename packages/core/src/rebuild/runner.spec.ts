@@ -87,9 +87,7 @@ describe('runRebuild', () => {
         return {
           status: 'complete',
           text: `Ingested ${source}`,
-          steps: [],
-          finishReason: 'stop',
-          totalSteps: 1,
+          messages: [],
         } as never;
       });
 
@@ -133,9 +131,7 @@ describe('runRebuild', () => {
       .mockImplementation(async ({ source }) => ({
         status: 'complete',
         text: `Ingested ${source}`,
-        steps: [],
-        finishReason: 'stop',
-        totalSteps: 1,
+        messages: [],
       } as never));
 
     const report = await runRebuild({
@@ -176,9 +172,7 @@ describe('runRebuild', () => {
         return {
           status: 'complete',
           text: `Ingested ${source}`,
-          steps: [],
-          finishReason: 'stop',
-          totalSteps: 1,
+          messages: [],
         } as never;
       });
 

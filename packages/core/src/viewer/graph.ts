@@ -6,6 +6,21 @@ import { isReservedFilename } from '../okf/paths.js';
 import type { Concept, GraphBundle, GraphEdge, GraphNode } from './types.js';
 
 const LINK_RE = /\]\(([^)\s]+\.md)(?:#[A-Za-z0-9_-]*)?\)/g;
+const WIKI_LINK_RE = /\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g;
+
+/** Normalize a [[wikilink]] target into a vault-relative markdown path. */
+function normalizeWikiTarget(target: string): string | undefined {
+  let t = target.trim();
+  if (!t) return undefined;
+  t = t.replace(/^\.\.?\//, '');
+  if (!t.endsWith('.md')) {
+    if (t.includes(' ')) {
+      t = t.replace(/\s+/g, '-').toLowerCase();
+    }
+    t = `${t}.md`;
+  }
+  return t;
+}
 
 export const DEFAULT_TYPE_PALETTE: Record<string, string> = {
   'BigQuery Dataset': '#8b5cf6',
@@ -56,15 +71,14 @@ function extractLinks(body: string, docDir: string, bundleRoot: string): string[
   const seen = new Set<string>();
   const bundleResolved = resolve(bundleRoot);
 
-  for (const match of body.matchAll(LINK_RE)) {
-    const target = match[1];
+  const addTarget = (target: string) => {
     if (!target || target.includes('://') || target.startsWith('/')) {
-      continue;
+      return;
     }
     const resolved = resolve(docDir, target);
     let rel = relative(bundleResolved, resolved).replace(/\\/g, '/');
     if (rel.startsWith('..')) {
-      continue;
+      return;
     }
     if (rel.endsWith('.md')) {
       rel = rel.slice(0, -3);
@@ -72,6 +86,17 @@ function extractLinks(body: string, docDir: string, bundleRoot: string): string[
     if (rel && !seen.has(rel)) {
       seen.add(rel);
       out.push(rel);
+    }
+  };
+
+  for (const match of body.matchAll(LINK_RE)) {
+    addTarget(match[1]);
+  }
+
+  for (const match of body.matchAll(WIKI_LINK_RE)) {
+    const normalized = normalizeWikiTarget(match[1]);
+    if (normalized) {
+      addTarget(normalized);
     }
   }
 

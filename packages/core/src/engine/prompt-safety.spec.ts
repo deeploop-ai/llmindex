@@ -1,4 +1,3 @@
-import type { SystemModelMessage } from 'ai';
 import { describe, expect, it } from 'vitest';
 import {
   assertNoInjection,
@@ -73,35 +72,7 @@ describe('withHardening', () => {
     expect(result).toBe(`${system}\n\n${INJECTION_HARDENING}`);
   });
 
-  it('appends hardening to the last SystemModelMessage preserving provider options', () => {
-    const messages: SystemModelMessage[] = [
-      { role: 'system', content: 'prefix' },
-      {
-        role: 'system',
-        content: 'stable suffix',
-        providerOptions: {
-          anthropic: { cacheControl: { type: 'ephemeral' } },
-        },
-      },
-    ];
-    const result = withHardening(messages, INJECTION_HARDENING);
-
-    expect(result).toHaveLength(2);
-    expect((result as SystemModelMessage[])[0]).toEqual({
-      role: 'system',
-      content: 'prefix',
-    });
-    expect((result as SystemModelMessage[])[1]).toMatchObject({
-      role: 'system',
-      content: `stable suffix\n\n${INJECTION_HARDENING}`,
-      providerOptions: {
-        anthropic: { cacheControl: { type: 'ephemeral' } },
-      },
-    });
-  });
-
-  it('creates a single system message from an empty array', () => {
-    const result = withHardening([], INJECTION_HARDENING);
-    expect(result).toEqual([{ role: 'system', content: INJECTION_HARDENING }]);
+  it('creates a prompt from an empty string', () => {
+    expect(withHardening('', INJECTION_HARDENING)).toBe(INJECTION_HARDENING);
   });
 });

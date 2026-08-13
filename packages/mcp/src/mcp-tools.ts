@@ -18,6 +18,7 @@ import {
 } from '@mossbase/core';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { z } from 'zod';
+import { typeboxToZod } from './typebox-to-zod.js';
 import {
   DEFAULT_MCP_CAPABILITIES,
   type McpCapability,
@@ -163,11 +164,13 @@ async function executeRegistryTool(
     return formatToolError(`Tool ${name} has no execute handler.`);
   }
   try {
-    const result = await tool.execute(args, {
-      toolCallId: `mcp-${name}`,
-      messages: [],
-    });
-    return formatToolResult(result);
+    const result = await tool.execute(
+      `mcp-${name}-${Date.now()}`,
+      args as never,
+    );
+    // Unwrap the pi AgentToolResult so MCP clients keep the raw tool payload.
+    const payload = 'details' in result ? result.details : result;
+    return formatToolResult(payload);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     return formatToolError(message);
@@ -195,7 +198,7 @@ export function registerMossbaseTools(
       continue;
     }
     const tool = ctx.registry[name];
-    const inputSchema = getToolInputSchema(tool);
+    const inputSchema = typeboxToZod(getToolInputSchema(tool));
     server.registerTool(
       name,
       {

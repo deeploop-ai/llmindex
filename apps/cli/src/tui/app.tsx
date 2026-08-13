@@ -128,7 +128,15 @@ export function ShellApp({ vaultArg }: { vaultArg?: string }) {
           vaultRoot,
           proposal,
           emphasis,
-          onTextDelta: proposal.task === 'query' ? appendStreamDelta : undefined,
+          onEvent: (event) => {
+            if (
+              proposal.task === 'query' &&
+              event.type === 'message_update' &&
+              event.assistantMessageEvent.type === 'text_delta'
+            ) {
+              appendStreamDelta(event.assistantMessageEvent.delta);
+            }
+          },
         });
 
         sessionRef.current.setLastTask(outcome.result);

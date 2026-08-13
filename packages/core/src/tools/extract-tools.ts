@@ -6,8 +6,8 @@ import {
   statSync,
 } from 'node:fs';
 import { dirname, isAbsolute, relative, resolve } from 'node:path';
-import { z } from 'zod';
-import { tool, type Tool } from 'ai';
+import type { AgentTool } from '@earendil-works/pi-agent-core';
+import { Type } from 'typebox';
 import { MossbaseError } from '../errors.js';
 import { writeFileAtomic } from '../adapters/atomic-fs.js';
 import {
@@ -17,42 +17,44 @@ import {
 import { activateSkill, findSkillByName } from '../skills/activate.js';
 import { isPathInsideRoot } from '../utils/path-safety.js';
 import { runSafeCommand } from '../utils/safe-shell.js';
+import { toAgentToolResult } from './define-tool.js';
 import type { ExtractToolContext } from './extract-context.js';
 
-const activateSkillSchema = z.object({
-  name: z.string().describe('Skill name from the catalog'),
+const activateSkillSchema = Type.Object({
+  name: Type.String({ description: 'Skill name from the catalog' }),
 });
 
-const bashSchema = z.object({
-  command: z.string().describe('Shell command to run (non-interactive)'),
-  cwd: z
-    .string()
-    .optional()
-    .describe('Working directory; defaults to active skill base dir'),
+const bashSchema = Type.Object({
+  command: Type.String({
+    description: 'Shell command to run (non-interactive)',
+  }),
+  cwd: Type.Optional(
+    Type.String({
+      description: 'Working directory; defaults to active skill base dir',
+    }),
+  ),
 });
 
-const readFileSchema = z.object({
-  path: z.string().describe('Absolute or skill-relative file path'),
+const readFileSchema = Type.Object({
+  path: Type.String({ description: 'Absolute or skill-relative file path' }),
 });
 
-const writeFileSchema = z.object({
-  path: z
-    .string()
-    .describe(
+const writeFileSchema = Type.Object({
+  path: Type.String({
+    description:
       'Final markdown output path (.md only, under sources/extracted/)',
-    ),
-  content: z.string().describe('Markdown file content'),
+  }),
+  content: Type.String({ description: 'Markdown file content' }),
 });
 
-const copyFileSchema = z.object({
-  source: z
-    .string()
-    .describe('Source file path (absolute or skill-relative)'),
-  destination: z
-    .string()
-    .describe(
+const copyFileSchema = Type.Object({
+  source: Type.String({
+    description: 'Source file path (absolute or skill-relative)',
+  }),
+  destination: Type.String({
+    description:
       'Destination markdown path (.md only, under sources/extracted/)',
-    ),
+  }),
 });
 
 const MAX_BASH_OUTPUT = 32 * 1024;
@@ -137,33 +139,37 @@ function runShellCommand(
   }));
 }
 
-export function createActivateSkillTool(ctx: ExtractToolContext): Tool {
-  return tool({
+export function createActivateSkillTool(ctx: ExtractToolContext): AgentTool<typeof activateSkillSchema> {
+  return {
+    name: 'activate_skill',
+    label: 'Activate skill',
     description: 'Load full instructions for an extraction skill.',
-    inputSchema: activateSkillSchema,
-    execute: async ({ name }) => {
+    parameters: activateSkillSchema,
+    execute: async (_toolCallId, { name }) => {
       const record = findSkillByName(ctx.skills, name);
       const activated = activateSkill(record);
       ctx.activeSkillBaseDir = activated.record.baseDir;
 
-      return {
+      return toAgentToolResult({
         name: activated.record.name,
         description: activated.record.description,
         compatibility: activated.record.compatibility,
         baseDir: activated.record.baseDir,
         resources: activated.resources,
         instructions: activated.body,
-      };
+      });
     },
-  });
+  };
 }
 
-export function createBashTool(ctx: ExtractToolContext): Tool {
-  return tool({
+export function createBashTool(ctx: ExtractToolContext): AgentTool<typeof bashSchema> {
+  return {
+    name: 'bash',
+    label: 'Run shell command',
     description:
       'Run a non-interactive shell command. Do not write scripts or temp files under sources/extracted/ — use OS temp paths for intermediates.',
-    inputSchema: bashSchema,
-    execute: async ({ command, cwd }) => {
+    parameters: bashSchema,
+    execute: async (_toolCallId, { command, cwd }) => {
       const workingDir = cwd
         ? resolveReadablePath(ctx, cwd)
         : ctx.activeSkillBaseDir ?? ctx.vaultRoot;
@@ -181,32 +187,36 @@ export function createBashTool(ctx: ExtractToolContext): Tool {
         );
       }
 
-      return result;
+      return toAgentToolResult(result);
     },
-  });
+  };
 }
 
-export function createExtractReadFileTool(ctx: ExtractToolContext): Tool {
-  return tool({
+export function createExtractReadFileTool(ctx: ExtractToolContext): AgentTool<typeof readFileSchema> {
+  return {
+    name: 'read_file',
+    label: 'Read file',
     description: 'Read a file from the vault or active skill directory.',
-    inputSchema: readFileSchema,
-    execute: async ({ path }) => {
+    parameters: readFileSchema,
+    execute: async (_toolCallId, { path }) => {
       const absolute = resolveReadablePath(ctx, path);
       const content = readFileSync(absolute, 'utf8');
-      return {
+      return toAgentToolResult({
         path: absolute,
         content: truncate(content, MAX_BASH_OUTPUT),
-      };
+      });
     },
-  });
+  };
 }
 
-export function createExtractWriteFileTool(ctx: ExtractToolContext): Tool {
-  return tool({
+export function createExtractWriteFileTool(ctx: ExtractToolContext): AgentTool<typeof writeFileSchema> {
+  return {
+    name: 'write_file',
+    label: 'Write file',
     description:
       'Write the final extracted markdown (.md only) to sources/extracted/.',
-    inputSchema: writeFileSchema,
-    execute: async ({ path, content }) => {
+    parameters: writeFileSchema,
+    execute: async (_toolCallId, { path, content }) => {
       const absolute = resolveWritablePath(ctx, path);
       mkdirSync(dirname(absolute), { recursive: true });
       writeFileAtomic(absolute, content);
@@ -216,21 +226,23 @@ export function createExtractWriteFileTool(ctx: ExtractToolContext): Tool {
       );
       ctx.writtenMarkdownPaths ??= [];
       ctx.writtenMarkdownPaths.push(relativePath);
-      return {
+      return toAgentToolResult({
         path: absolute,
         bytes: Buffer.byteLength(content, 'utf8'),
         relativePath,
-      };
+      });
     },
-  });
+  };
 }
 
-export function createExtractCopyFileTool(ctx: ExtractToolContext): Tool {
-  return tool({
+export function createExtractCopyFileTool(ctx: ExtractToolContext): AgentTool<typeof copyFileSchema> {
+  return {
+    name: 'copy_file',
+    label: 'Copy file',
     description:
       'Copy a markdown file from the skill directory into sources/extracted/. Prefer this after CLI tools (e.g. firecrawl) write output under the skill baseDir.',
-    inputSchema: copyFileSchema,
-    execute: async ({ source, destination }) => {
+    parameters: copyFileSchema,
+    execute: async (_toolCallId, { source, destination }) => {
       const sourcePath = resolveReadablePath(ctx, source);
       const destPath = resolveWritablePath(ctx, destination);
       mkdirSync(dirname(destPath), { recursive: true });
@@ -241,14 +253,14 @@ export function createExtractCopyFileTool(ctx: ExtractToolContext): Tool {
       );
       ctx.writtenMarkdownPaths ??= [];
       ctx.writtenMarkdownPaths.push(relativePath);
-      return {
+      return toAgentToolResult({
         source: sourcePath,
         destination: destPath,
         relativePath,
         bytes: statSync(destPath).size,
-      };
+      });
     },
-  });
+  };
 }
 
 export function createExtractToolRegistry(ctx: ExtractToolContext) {

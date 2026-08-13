@@ -4,7 +4,7 @@ import { runIngest, type SourceKind } from '@mossbase/core';
 import { resolveVaultRoot } from '../utils/vault.js';
 import { negativeFlag } from '../utils/flags.js';
 import { resolveModelArgs } from '../utils/model-args.js';
-import { logAgentStep } from '../utils/errors.js';
+import { createStepEventLogger } from '../utils/errors.js';
 import { ExitCode } from '../exit-codes.js';
 
 export const ingestCommand = defineCommand({
@@ -88,11 +88,7 @@ export const ingestCommand = defineCommand({
       emphasis: args.emphasis,
       noDraft: negativeFlag(args, 'noDraft', 'draft'),
       model: resolveModelArgs(args),
-      onStepFinish: (step) => {
-        for (const call of step.toolCalls) {
-          logAgentStep(call.toolName, call.input);
-        }
-      },
+      onEvent: createStepEventLogger(),
       onWarning: (message) => {
         consola.warn(message);
       },

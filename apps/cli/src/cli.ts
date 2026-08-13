@@ -6,7 +6,6 @@ import { lintCommand } from './commands/lint.js';
 import { approveCommand } from './commands/approve.js';
 import { rejectCommand } from './commands/reject.js';
 import { statusCommand } from './commands/status.js';
-import { graphCommand } from './commands/graph.js';
 import { mcpCommand } from './commands/mcp.js';
 import { serveCommand } from './commands/serve.js';
 import { webCommand } from './commands/web.js';
@@ -44,8 +43,6 @@ export function shouldLaunchShell(rawArgs: string[]): boolean {
     'approve',
     'reject',
     'status',
-    'graph',
-    'view',
     'mcp',
     'serve',
     'web',
@@ -87,8 +84,6 @@ export const mainCommand = defineCommand({
     approve: approveCommand,
     reject: rejectCommand,
     status: statusCommand,
-    graph: graphCommand,
-    view: graphCommand,
     serve: serveCommand,
     web: webCommand,
     mcp: mcpCommand,

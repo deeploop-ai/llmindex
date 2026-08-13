@@ -58,7 +58,7 @@ describe('write_page policy chain', () => {
     ctx.policies.reset();
 
     await expect(
-      registry.write_page.execute?.({
+      registry.write_page.execute?.('test', {
         path,
         frontmatter: {
           type: 'Topic',
@@ -69,9 +69,9 @@ describe('write_page policy chain', () => {
       }),
     ).rejects.toThrow(MossbaseError);
 
-    await registry.read_page.execute?.({ path });
+    await registry.read_page.execute?.('test', { path });
 
-    const result = (await registry.write_page.execute?.({
+    const result = (await registry.write_page.execute?.('test', {
       path,
       frontmatter: {
         type: 'Topic',
@@ -79,10 +79,14 @@ describe('write_page policy chain', () => {
         description: 'Updated',
       },
       body: '# Alpha\n\ntiny\n\n# Citations\n\n- https://example.com\n',
-    })) as { warnings?: Array<{ code: string }>; written?: boolean };
+    })) as unknown as {
+      details?: { warnings?: Array<{ code: string }>; written?: boolean };
+    };
 
-    expect(result.written).toBe(true);
-    expect(result.warnings?.some((w) => w.code === 'BODY_SHRUNK')).toBe(true);
+    expect(result.details?.written).toBe(true);
+    expect(result.details?.warnings?.some((w) => w.code === 'BODY_SHRUNK')).toBe(
+      true,
+    );
 
     const saved = await ctx.store.readPage(path);
     expect(saved.frontmatter.custom_field).toBe('keep-me');

@@ -1,6 +1,7 @@
-import { tool, type Tool } from 'ai';
-import { z } from 'zod';
+import type { AgentTool } from '@earendil-works/pi-agent-core';
+import { Type, type Static } from 'typebox';
 import type { ToolContext } from './context.js';
+import { applyDefaults, toAgentToolResult } from './define-tool.js';
 import {
   createListPagesTool,
   createReadIndexTool,
@@ -8,46 +9,58 @@ import {
   createFetchUrlTool,
 } from './page-tools.js';
 
-export const tuningReportSchema = z.object({
-  summary: z.string(),
-  emphasis: z.array(z.string()).default([]),
-  skip_patterns: z.array(z.string()).default([]),
-  cross_link_targets: z.array(z.string()).default([]),
-  pack_hints: z.array(z.string()).default([]),
-  proposed_pages: z
-    .array(
-      z.object({
-        path: z.string(),
-        action: z.enum(['create', 'update']),
+export const tuningReportSchema = Type.Object({
+  summary: Type.String(),
+  emphasis: Type.Optional(Type.Array(Type.String(), { default: [] })),
+  skip_patterns: Type.Optional(Type.Array(Type.String(), { default: [] })),
+  cross_link_targets: Type.Optional(
+    Type.Array(Type.String(), { default: [] }),
+  ),
+  pack_hints: Type.Optional(Type.Array(Type.String(), { default: [] })),
+  proposed_pages: Type.Optional(
+    Type.Array(
+      Type.Object({
+        path: Type.String(),
+        action: Type.Union([Type.Literal('create'), Type.Literal('update')]),
       }),
-    )
-    .default([]),
-  confidence: z.enum(['high', 'medium', 'low']).default('medium'),
+      { default: [] },
+    ),
+  ),
+  confidence: Type.Optional(
+    Type.Union(
+      [Type.Literal('high'), Type.Literal('medium'), Type.Literal('low')],
+      { default: 'medium' },
+    ),
+  ),
 });
 
-export type TuningReport = z.infer<typeof tuningReportSchema>;
+export type TuningReport = Static<typeof tuningReportSchema>;
 
 export interface TuningReportState {
   report?: TuningReport;
 }
 
-export function createReportTuningTool(state: TuningReportState): Tool {
-  return tool({
+export function createReportTuningTool(
+  state: TuningReportState,
+): AgentTool<typeof tuningReportSchema> {
+  return {
+    name: 'report_tuning',
+    label: 'Report tuning plan',
     description: 'Submit the ingest tuning plan. Call exactly once.',
-    inputSchema: tuningReportSchema,
-    execute: async (input) => {
-      state.report = input;
-      return { recorded: true };
+    parameters: tuningReportSchema,
+    execute: async (_toolCallId, input) => {
+      state.report = applyDefaults(tuningReportSchema, input);
+      return toAgentToolResult({ recorded: true });
     },
-  });
+  };
 }
 
 export function createTuningToolRegistry(
   ctx: ToolContext,
   state: TuningReportState,
   allowFetch: boolean,
-): Record<string, Tool> {
-  const tools: Record<string, Tool> = {
+): Record<string, AgentTool> {
+  const tools: Record<string, AgentTool> = {
     list_pages: createListPagesTool(ctx),
     read_index: createReadIndexTool(ctx),
     read_source: createReadSourceTool(ctx),
@@ -60,25 +73,30 @@ export function createTuningToolRegistry(
 }
 
 export function formatTuningOverlay(report: TuningReport): string {
+  const emphasis = report.emphasis ?? [];
+  const skipPatterns = report.skip_patterns ?? [];
+  const crossLinkTargets = report.cross_link_targets ?? [];
+  const packHints = report.pack_hints ?? [];
+  const proposedPages = report.proposed_pages ?? [];
   const lines = [
     `**Summary:** ${report.summary}`,
-    `**Confidence:** ${report.confidence}`,
+    `**Confidence:** ${report.confidence ?? 'medium'}`,
   ];
-  if (report.emphasis.length > 0) {
-    lines.push(`**Emphasis:** ${report.emphasis.join('; ')}`);
+  if (emphasis.length > 0) {
+    lines.push(`**Emphasis:** ${emphasis.join('; ')}`);
   }
-  if (report.skip_patterns.length > 0) {
-    lines.push(`**Skip:** ${report.skip_patterns.join('; ')}`);
+  if (skipPatterns.length > 0) {
+    lines.push(`**Skip:** ${skipPatterns.join('; ')}`);
   }
-  if (report.cross_link_targets.length > 0) {
-    lines.push(`**Cross-link targets:** ${report.cross_link_targets.join(', ')}`);
+  if (crossLinkTargets.length > 0) {
+    lines.push(`**Cross-link targets:** ${crossLinkTargets.join(', ')}`);
   }
-  if (report.pack_hints.length > 0) {
-    lines.push(`**Hints:** ${report.pack_hints.join('; ')}`);
+  if (packHints.length > 0) {
+    lines.push(`**Hints:** ${packHints.join('; ')}`);
   }
-  if (report.proposed_pages.length > 0) {
+  if (proposedPages.length > 0) {
     lines.push('**Proposed pages:**');
-    for (const page of report.proposed_pages) {
+    for (const page of proposedPages) {
       lines.push(`- ${page.action}: \`${page.path}\``);
     }
   }

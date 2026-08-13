@@ -66,7 +66,7 @@ describe('createWritePageTool', () => {
     ctx.policies.augment.markRead('topics/article-summary.md');
     const writePage = createWritePageTool(ctx);
 
-    await writePage.execute!(
+    await writePage.execute!('test', 
       {
         path: 'topics/article-summary.md',
         frontmatter: {
@@ -83,9 +83,7 @@ describe('createWritePageTool', () => {
           '',
           '- [Article](https://example.com/article)',
         ].join('\n'),
-      },
-      { toolCallId: 'test', messages: [] },
-    );
+      });
 
     const doc = await ctx.store.readPage('topics/article-summary.md');
     expect(typeof doc.frontmatter.verified_at).toBe('string');
@@ -108,7 +106,7 @@ describe('createWritePageTool', () => {
     });
     ctx.policies.augment.markRead('topics/existing.md');
 
-    await writePage.execute!(
+    await writePage.execute!('test', 
       {
         path: 'topics/existing.md',
         frontmatter: {
@@ -117,9 +115,7 @@ describe('createWritePageTool', () => {
           description: 'Existing page updated.',
         },
         body: '# Existing\n\nUpdated content with enough length to pass validation checks easily.\n\n# Citations\n\n- [Original](https://example.com/original)',
-      },
-      { toolCallId: 'test', messages: [] },
-    );
+      });
 
     const doc = await ctx.store.readPage('topics/existing.md');
     expect(doc.frontmatter.sources).toEqual([
@@ -144,17 +140,13 @@ describe('page tool policies', () => {
 
     const deletePage = createDeletePageTool(ctx);
     await expect(
-      deletePage.execute!(
-        { path: 'topics/remove-me.md' },
-        { toolCallId: 'test', messages: [] },
-      ),
+      deletePage.execute!('test', 
+        { path: 'topics/remove-me.md' }),
     ).rejects.toThrow(MossbaseError);
 
     ctx.policies.augment.markRead('topics/remove-me.md');
-    await deletePage.execute!(
-      { path: 'topics/remove-me.md' },
-      { toolCallId: 'test', messages: [] },
-    );
+    await deletePage.execute!('test', 
+      { path: 'topics/remove-me.md' });
     await expect(ctx.store.readPage('topics/remove-me.md')).rejects.toThrow();
   });
 
@@ -166,33 +158,23 @@ describe('page tool policies', () => {
     const readLog = createReadLogTool(ctx);
 
     await expect(
-      writeIndex.execute!(
-        { dir: 'topics', content: '# Topics\n' },
-        { toolCallId: 'test', messages: [] },
-      ),
+      writeIndex.execute!('test', 
+        { dir: 'topics', content: '# Topics\n' }),
     ).rejects.toThrow(MossbaseError);
 
-    await readIndex.execute!(
-      { dir: 'topics' },
-      { toolCallId: 'test', messages: [] },
-    );
-    await writeIndex.execute!(
-      { dir: 'topics', content: '# Topics\n' },
-      { toolCallId: 'test', messages: [] },
-    );
+    await readIndex.execute!('test', 
+      { dir: 'topics' });
+    await writeIndex.execute!('test', 
+      { dir: 'topics', content: '# Topics\n' });
 
     await expect(
-      appendLog.execute!(
-        { line: '- ingest complete' },
-        { toolCallId: 'test', messages: [] },
-      ),
+      appendLog.execute!('test', 
+        { line: '- ingest complete' }),
     ).rejects.toThrow(MossbaseError);
 
-    await readLog.execute!({}, { toolCallId: 'test', messages: [] });
-    await appendLog.execute!(
-      { line: '- ingest complete' },
-      { toolCallId: 'test', messages: [] },
-    );
+    await readLog.execute!('test', {});
+    await appendLog.execute!('test', 
+      { line: '- ingest complete' });
   });
 });
 
@@ -229,10 +211,8 @@ describe('createGetPageStructureTool', () => {
     });
 
     const getStructure = createGetPageStructureTool(ctx);
-    const result = (await getStructure.execute!(
-      { path: 'topics/structured.md' },
-      { toolCallId: 'test', messages: [] },
-    )) as {
+    const result = (await getStructure.execute!('test', 
+      { path: 'topics/structured.md' })) as {
       path: string;
       exists: boolean;
       frontmatter: Record<string, unknown>;
@@ -245,12 +225,12 @@ describe('createGetPageStructureTool', () => {
       }>;
     };
 
-    expect(result.exists).toBe(true);
-    expect(result.frontmatter.title).toBe('Structured');
-    expect(result.body).toBeUndefined();
-    expect(result.headings).toHaveLength(3);
+    expect(result.details.exists).toBe(true);
+    expect(result.details.frontmatter.title).toBe('Structured');
+    expect(result.details.body).toBeUndefined();
+    expect(result.details.headings).toHaveLength(3);
 
-    const [intro, details, conclusion] = result.headings;
+    const [intro, details, conclusion] = result.details.headings;
     expect(intro).toEqual({
       level: 1,
       title: 'Introduction',
@@ -293,27 +273,23 @@ describe('createGetPageStructureTool', () => {
     });
 
     const getStructure = createGetPageStructureTool(ctx);
-    const result = (await getStructure.execute!(
-      { path: 'topics/plain.md' },
-      { toolCallId: 'test', messages: [] },
-    )) as {
+    const result = (await getStructure.execute!('test', 
+      { path: 'topics/plain.md' })) as {
       exists: boolean;
       headings: unknown[];
     };
 
-    expect(result.exists).toBe(true);
-    expect(result.headings).toEqual([]);
+    expect(result.details.exists).toBe(true);
+    expect(result.details.headings).toEqual([]);
   });
 
   it('reports non-existent pages with exists: false', async () => {
     const ctx = createContext();
     const getStructure = createGetPageStructureTool(ctx);
-    const result = (await getStructure.execute!(
-      { path: 'topics/missing.md' },
-      { toolCallId: 'test', messages: [] },
-    )) as { exists: boolean };
+    const result = (await getStructure.execute!('test', 
+      { path: 'topics/missing.md' })) as { exists: boolean };
 
-    expect(result.exists).toBe(false);
+    expect(result.details.exists).toBe(false);
   });
 });
 
@@ -334,15 +310,13 @@ describe('createReadPageTool line ranges', () => {
     await writeNumberedPage(ctx);
 
     const readPage = createReadPageTool(ctx);
-    const result = (await readPage.execute!(
-      { path: 'topics/numbered.md' },
-      { toolCallId: 'test', messages: [] },
-    )) as { exists: boolean; body: string; lines?: string };
+    const result = (await readPage.execute!('test', 
+      { path: 'topics/numbered.md' })) as { exists: boolean; body: string; lines?: string };
 
-    expect(result.exists).toBe(true);
-    expect(result.body.trimEnd().split('\n')).toHaveLength(50);
-    expect(result.lines).toBeUndefined();
-    expect(result.body).toContain('Line 50');
+    expect(result.details.exists).toBe(true);
+    expect(result.details.body.trimEnd().split('\n')).toHaveLength(50);
+    expect(result.details.lines).toBeUndefined();
+    expect(result.details.body).toContain('Line 50');
   });
 
   it('returns only the requested line range', async () => {
@@ -350,14 +324,12 @@ describe('createReadPageTool line ranges', () => {
     await writeNumberedPage(ctx);
 
     const readPage = createReadPageTool(ctx);
-    const result = (await readPage.execute!(
-      { path: 'topics/numbered.md', lines: '10-40' },
-      { toolCallId: 'test', messages: [] },
-    )) as { exists: boolean; body: string; lines: string };
+    const result = (await readPage.execute!('test', 
+      { path: 'topics/numbered.md', lines: '10-40' })) as { exists: boolean; body: string; lines: string };
 
-    expect(result.exists).toBe(true);
-    expect(result.lines).toBe('10-40');
-    expect(result.body).toBe(
+    expect(result.details.exists).toBe(true);
+    expect(result.details.lines).toBe('10-40');
+    expect(result.details.body).toBe(
       Array.from({ length: 31 }, (_, i) => `Line ${i + 10}`).join('\n'),
     );
   });
@@ -367,13 +339,11 @@ describe('createReadPageTool line ranges', () => {
     await writeNumberedPage(ctx);
 
     const readPage = createReadPageTool(ctx);
-    const result = (await readPage.execute!(
-      { path: 'topics/numbered.md', lines: '45-60' },
-      { toolCallId: 'test', messages: [] },
-    )) as { body: string; lines: string };
+    const result = (await readPage.execute!('test', 
+      { path: 'topics/numbered.md', lines: '45-60' })) as { body: string; lines: string };
 
-    expect(result.lines).toBe('45-50');
-    expect(result.body).toBe(
+    expect(result.details.lines).toBe('45-50');
+    expect(result.details.body).toBe(
       Array.from({ length: 6 }, (_, i) => `Line ${i + 45}`).join('\n'),
     );
   });
@@ -383,13 +353,11 @@ describe('createReadPageTool line ranges', () => {
     await writeNumberedPage(ctx);
 
     const readPage = createReadPageTool(ctx);
-    const result = (await readPage.execute!(
-      { path: 'topics/numbered.md', lines: '40-10' },
-      { toolCallId: 'test', messages: [] },
-    )) as { body: string; lines: string };
+    const result = (await readPage.execute!('test', 
+      { path: 'topics/numbered.md', lines: '40-10' })) as { body: string; lines: string };
 
-    expect(result.lines).toBe('10-40');
-    expect(result.body).toBe(
+    expect(result.details.lines).toBe('10-40');
+    expect(result.details.body).toBe(
       Array.from({ length: 31 }, (_, i) => `Line ${i + 10}`).join('\n'),
     );
   });
@@ -400,21 +368,17 @@ describe('createReadPageTool line ranges', () => {
 
     const readPage = createReadPageTool(ctx);
     await expect(
-      readPage.execute!(
-        { path: 'topics/numbered.md', lines: 'not-a-range' },
-        { toolCallId: 'test', messages: [] },
-      ),
+      readPage.execute!('test', 
+        { path: 'topics/numbered.md', lines: 'not-a-range' }),
     ).rejects.toThrow(MossbaseError);
   });
 
   it('reports non-existent pages with exists: false', async () => {
     const ctx = createContext();
     const readPage = createReadPageTool(ctx);
-    const result = (await readPage.execute!(
-      { path: 'topics/missing.md' },
-      { toolCallId: 'test', messages: [] },
-    )) as { exists: boolean };
+    const result = (await readPage.execute!('test', 
+      { path: 'topics/missing.md' })) as { exists: boolean };
 
-    expect(result.exists).toBe(false);
+    expect(result.details.exists).toBe(false);
   });
 });

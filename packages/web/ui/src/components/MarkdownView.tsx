@@ -64,10 +64,17 @@ export function MarkdownView({ content, currentPath, onNavigate, className }: Ma
       <Markdown
         remarkPlugins={[remarkGfm]}
         components={{
-          code(props) {
-            const { className, children, ...rest } = props;
-            const lang = (className ?? '').replace(/^language-/, '').trim();
-            const text = String(children).replace(/\n$/, '');
+          pre(props) {
+            const child = props.children;
+            const className =
+              child && typeof child === 'object' && 'props' in child
+                ? (child.props as { className?: string }).className ?? ''
+                : '';
+            const lang = className.replace(/^language-/, '').trim();
+            const text =
+              child && typeof child === 'object' && 'props' in child
+                ? String((child.props as { children?: unknown }).children ?? '').replace(/\n$/, '')
+                : '';
 
             if (lang === 'math' || lang.startsWith('math ')) {
               return <MathBlock text={text} />;
@@ -75,12 +82,14 @@ export function MarkdownView({ content, currentPath, onNavigate, className }: Ma
             if (lang === 'mermaid' || lang === 'mmd') {
               return <MermaidBlock text={text} />;
             }
+            return <pre {...props} />;
+          },
+          code(props) {
+            const { className, children, ...rest } = props;
             return (
-              <pre>
-                <code className={className} {...rest}>
-                  {children}
-                </code>
-              </pre>
+              <code className={className} {...rest}>
+                {children}
+              </code>
             );
           },
           a(props) {

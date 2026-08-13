@@ -5,7 +5,7 @@ import { resolveVaultRoot } from '../utils/vault.js';
 import { negativeFlag } from '../utils/flags.js';
 import { resolveSchemaPacksRoot } from '../utils/schema-pack.js';
 import { resolveModelArgs } from '../utils/model-args.js';
-import { logAgentStep } from '../utils/errors.js';
+import { createStepEventLogger } from '../utils/errors.js';
 import { ExitCode } from '../exit-codes.js';
 
 export const rebuildCommand = defineCommand({
@@ -108,11 +108,7 @@ export const rebuildCommand = defineCommand({
       onSourceStart: (source, index, total) => {
         consola.info(`[${index}/${total}] Ingesting ${source.uri}`);
       },
-      onStepFinish: (step) => {
-        for (const call of step.toolCalls) {
-          logAgentStep(call.toolName, call.input);
-        }
-      },
+      onEvent: createStepEventLogger(),
       onWarning: (message) => {
         consola.warn(message);
       },

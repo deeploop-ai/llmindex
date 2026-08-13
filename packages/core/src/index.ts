@@ -64,15 +64,17 @@ export {
   readIndexSchema,
   readPageSchema,
   readSourceSchema,
+  searchKbSchema,
+  writeIndexSchema,
+  writePageSchema,
+} from './tools/schemas.js';
+export {
   runIngestSchema,
   runIngestStatusSchema,
   runExtractSchema,
   runLintSchema,
   runQuerySchema,
-  searchKbSchema,
-  writeIndexSchema,
-  writePageSchema,
-} from './tools/tool-schemas.js';
+} from './tools/mcp-schemas.js';
 export {
   loadVaultConfig,
   loadUserConfig,
@@ -106,13 +108,18 @@ export {
   runLintDeterministic,
   runValidate,
   runTuningPass,
-  runAgentLoop,
-  resolveModel,
+  runMossbaseAgent,
+  resolvePiModel,
   parseModelOverride,
+  createRetryStreamFn,
   buildSystemPrompt,
   pickTools,
+  defaultSessionDir,
+  type AgentEvent,
+  type AgentMessage,
   type AgentResult,
-  type AgentStepSummary,
+  type AgentStatus,
+  type AgentTool,
   type IngestRunOptions,
   type IngestRunResult,
   type ExtractRunOptions,
@@ -190,7 +197,6 @@ export type {
   ExtractMeta,
 } from './skills/types.js';
 export { createRunnerSetup } from './engine/index.js';
-export { generateGraphHtml, renderGraphHtml, type GraphGenerationResult } from './viewer/generate.js';
 export { buildGraph, walkConcepts } from './viewer/graph.js';
 export type { Concept, GraphBundle } from './viewer/types.js';
 

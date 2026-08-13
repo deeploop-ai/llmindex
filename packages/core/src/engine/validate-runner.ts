@@ -3,12 +3,10 @@ import { MossbaseError } from '../errors.js';
 import { checkSourceContent } from '../validation/content-heuristics.js';
 import {
   createValidateToolRegistry,
-  reportValidationSchema,
-  type ValidationReport,
   type ValidationReportState,
 } from '../tools/validate-tools.js';
 import { buildSystemPrompt, createPromptContext } from './context.js';
-import { runAgentLoop } from './orchestrator.js';
+import { defaultSessionDir, runMossbaseAgent } from './agent-factory.js';
 import {
   assertNoInjection,
   withHardening,
@@ -21,7 +19,7 @@ import {
   resolveRunnerModel,
   vaultExists,
 } from './runner-setup.js';
-import type { AgentStepSummary, ValidateRunOptions, ValidateRunResult } from './types.js';
+import type { ValidateRunOptions, ValidateRunResult } from './types.js';
 
 const VALIDATE_MAX_STEPS = 8;
 
@@ -33,20 +31,6 @@ async function readAllSourceText(source: SourceAdapter): Promise<string> {
     parts.push(content.text);
   }
   return parts.join('\n\n');
-}
-
-function findReportInSteps(steps: AgentStepSummary[]): ValidationReport | undefined {
-  for (const step of steps) {
-    for (const call of step.toolCalls) {
-      if (call.toolName === 'report_validation' && call.input) {
-        const parsed = reportValidationSchema.safeParse(call.input);
-        if (parsed.success) {
-          return parsed.data;
-        }
-      }
-    }
-  }
-  return undefined;
 }
 
 function buildValidatePrompt(opts: {
@@ -104,9 +88,6 @@ export async function runValidate(
       method: 'heuristic',
       status: 'complete',
       text: heuristic.issues.join('\n'),
-      steps: [],
-      finishReason: 'stop',
-      totalSteps: 0,
     };
   }
 
@@ -133,24 +114,26 @@ export async function runValidate(
 
   const model = resolveRunnerModel(setup.config, 'flash', opts.model);
 
-  const agentResult = await runAgentLoop({
+  const agentResult = await runMossbaseAgent({
     model,
-    system,
+    systemPrompt: system,
     prompt: buildValidatePrompt({
       sourceUri: opts.source,
       originalSource: opts.originalSource ?? opts.source,
       extracted: opts.extracted ?? false,
       wrappedSource,
     }),
-    tools,
-    maxSteps: VALIDATE_MAX_STEPS,
+    tools: Object.values(tools),
+    maxTurns: VALIDATE_MAX_STEPS,
     temperature: setup.config.agent.temperature,
     abortSignal: opts.abortSignal,
-    onStepFinish: opts.onStepFinish,
+    onEvent: opts.onEvent,
+    vaultRoot: opts.vaultRoot,
+    sessionDir: defaultSessionDir(opts.vaultRoot),
+    sessionTask: 'validate',
   });
 
-  const report =
-    reportState.report ?? findReportInSteps(agentResult.steps);
+  const report = reportState.report;
 
   if (!report) {
     return {
@@ -163,9 +146,7 @@ export async function runValidate(
       method: 'agent',
       status: agentResult.status,
       text: agentResult.text,
-      steps: agentResult.steps,
-      finishReason: agentResult.finishReason,
-      totalSteps: agentResult.totalSteps,
+      messages: agentResult.messages,
     };
   }
 
@@ -182,8 +163,6 @@ export async function runValidate(
     method: 'agent',
     status: agentResult.status,
     text: agentResult.text,
-    steps: agentResult.steps,
-    finishReason: agentResult.finishReason,
-    totalSteps: agentResult.totalSteps,
+    messages: agentResult.messages,
   };
 }

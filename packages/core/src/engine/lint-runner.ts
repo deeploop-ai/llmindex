@@ -6,13 +6,12 @@ import {
   createPromptContext,
   LINT_FIX_INSTRUCTIONS,
 } from './context.js';
-import { withCacheControl } from './cache-control.js';
 import {
   LINT_FIX_TOOL_NAMES,
   LINT_TOOL_NAMES,
   pickTools,
 } from './pick-tools.js';
-import { runAgentLoop } from './orchestrator.js';
+import { defaultSessionDir, runMossbaseAgent } from './agent-factory.js';
 import {
   assertNoInjection,
   withHardening,
@@ -98,37 +97,37 @@ async function runLintUnlocked(opts: LintRunOptions): Promise<LintRunResult> {
   const injectionHardening = assertNoInjection(deterministicLint);
 
   const system = withHardening(
-    withCacheControl(
-      model,
-      buildSystemPrompt({
-        ...promptCtx,
-        prompt: 'lint',
-        extra: {
-          fix_instructions: fixInstructions,
-          deterministic_lint: wrappedDeterministicLint,
-        },
-      }),
-    ),
+    buildSystemPrompt({
+      ...promptCtx,
+      prompt: 'lint',
+      extra: {
+        fix_instructions: fixInstructions,
+        deterministic_lint: wrappedDeterministicLint,
+      },
+    }),
     injectionHardening,
   );
 
   const toolNames = opts.fix ? LINT_FIX_TOOL_NAMES : LINT_TOOL_NAMES;
   const tools = pickTools(setup.tools, toolNames);
 
-  const agentResult = await runAgentLoop({
+  const agentResult = await runMossbaseAgent({
     model,
-    system,
+    systemPrompt: system,
     prompt: [
       'Audit the knowledge base and produce a lint report.',
       'Incorporate the deterministic findings below; add any additional issues you find (especially contradictions).',
       'List every issue with severity (error / warning / info), affected paths, and a short explanation.',
       'End with a one-line summary: "Health: N/100 (deterministic baseline was X/100)" using your judgment.',
     ].join('\n'),
-    tools,
-    maxSteps: setup.config.agent.max_steps,
+    tools: Object.values(tools),
+    maxTurns: setup.config.agent.max_steps,
     temperature: setup.config.agent.temperature,
     abortSignal: opts.abortSignal,
-    onStepFinish: opts.onStepFinish,
+    onEvent: opts.onEvent,
+    vaultRoot: opts.vaultRoot,
+    sessionDir: defaultSessionDir(opts.vaultRoot),
+    sessionTask: 'lint',
   });
 
   report = buildLintReport({

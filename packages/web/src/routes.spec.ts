@@ -131,15 +131,10 @@ describe('vault HTTP API', () => {
     expect(updated.search.strategy).toBe('grep');
   });
 
-  it('GET /api/graph returns JSON bundle, /api/graph/html returns html', async () => {
+  it('GET /api/graph returns JSON bundle', async () => {
     const graph = await fetch(`${base}api/graph`);
     const bundle = (await graph.json()) as { nodes: unknown[] };
     expect(Array.isArray(bundle.nodes)).toBe(true);
-
-    const html = await fetch(`${base}api/graph/html`);
-    expect(html.status).toBe(200);
-    const body = await html.text();
-    expect(body).toContain('<html');
   });
 
   it('GET /api/lint returns report', async () => {

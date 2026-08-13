@@ -1,7 +1,7 @@
 import { createDraftBranchName, SimpleGitAdapter } from '../adapters/simple-git.js';
 import { loadVaultConfig, type ModelSpec } from '../config/vault-config.js';
 import { runIngest } from '../engine/ingest-runner.js';
-import type { AgentStepSummary } from '../engine/types.js';
+import type { AgentEvent } from '../engine/types.js';
 import { MossbaseError } from '../errors.js';
 import { regenerateIndexes } from '../okf/index-builder.js';
 import { vaultExists } from '../engine/runner-setup.js';
@@ -28,7 +28,7 @@ export interface RebuildOptions {
   model?: ModelSpec;
   resume?: boolean;
   abortSignal?: AbortSignal;
-  onStepFinish?: (step: AgentStepSummary) => void;
+  onEvent?: (event: AgentEvent) => void;
   onWarning?: (message: string) => void;
   onSourceStart?: (source: RebuildSource, index: number, total: number) => void;
   onSourceComplete?: (
@@ -47,7 +47,6 @@ export interface RebuildSourceResult {
   status: RebuildSourceStatus;
   text?: string;
   error?: string;
-  totalSteps?: number;
 }
 
 export interface RebuildFailure {
@@ -190,7 +189,7 @@ async function runRebuildUnlocked(
           skipValidate: opts.skipValidate,
           model: opts.model,
           abortSignal: opts.abortSignal,
-          onStepFinish: opts.onStepFinish,
+          onEvent: opts.onEvent,
           onWarning: opts.onWarning,
           emphasis:
             'Full vault rebuild: treat this as a fresh integration pass. Create or rewrite pages as needed for this source.',
@@ -201,7 +200,6 @@ async function runRebuildUnlocked(
           origin: source.origin,
           status: ingestResult.status,
           text: ingestResult.text,
-          totalSteps: ingestResult.totalSteps,
         };
         if (result.status !== 'complete') {
           result.error = result.text ?? `Status: ${result.status}`;
@@ -218,7 +216,6 @@ async function runRebuildUnlocked(
           status: 'error',
           text: message,
           error: message,
-          totalSteps: 0,
         };
         opts.onSourceComplete?.(source, result, index + 1, total);
         return result;

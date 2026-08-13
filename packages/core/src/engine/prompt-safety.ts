@@ -1,5 +1,3 @@
-import type { SystemModelMessage } from 'ai';
-
 /**
  * Hardening fragment injected into the system prompt when user-supplied content
  * matches known prompt-injection patterns. It reinforces that tagged content is
@@ -55,47 +53,12 @@ export function wrapUserContent(text: string, tag: string): string {
   return `<${tag}>${escaped}</${tag}>`;
 }
 
-function appendHardeningToContent(
-  content: SystemModelMessage['content'],
-  hardening: string,
-): string {
-  // In the version of the AI SDK used here, SystemModelMessage content is a
-  // plain string. Keep the helper typed against the message type for forward
-  // compatibility.
-  return `${content}\n\n${hardening}`;
-}
-
 /**
- * Append a hardening fragment to a system prompt. Handles both plain string
- * system prompts and the SystemModelMessage arrays produced by cache-control
- * helpers, preserving provider options on the last message.
+ * Append a hardening fragment to a plain-string system prompt.
  */
-export function withHardening(
-  system: string | SystemModelMessage[],
-  hardening: string,
-): string | SystemModelMessage[] {
+export function withHardening(system: string, hardening: string): string {
   if (hardening === '') {
     return system;
   }
-
-  if (typeof system === 'string') {
-    return system === '' ? hardening : `${system}\n\n${hardening}`;
-  }
-
-  if (system.length === 0) {
-    return [{ role: 'system', content: hardening }];
-  }
-
-  const previous = system.slice(0, -1);
-  const last = system[system.length - 1];
-  if (last === undefined) {
-    return [{ role: 'system', content: hardening }];
-  }
-  return [
-    ...previous,
-    {
-      ...last,
-      content: appendHardeningToContent(last.content, hardening),
-    },
-  ];
+  return system === '' ? hardening : `${system}\n\n${hardening}`;
 }

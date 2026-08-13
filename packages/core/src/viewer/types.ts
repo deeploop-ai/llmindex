@@ -37,9 +37,3 @@ export interface Concept {
   body: string;
   linksTo: string[];
 }
-
-export interface GraphGenerationResult {
-  concepts: number;
-  edges: number;
-  bytes: number;
-}

@@ -4,7 +4,7 @@ import { resolve } from 'pathe';
 import { runLint } from '@mossbase/core';
 import { resolveVaultRoot } from '../utils/vault.js';
 import { resolveModelArgs } from '../utils/model-args.js';
-import { logAgentStep } from '../utils/errors.js';
+import { createStepEventLogger } from '../utils/errors.js';
 import { ExitCode } from '../exit-codes.js';
 
 export const lintCommand = defineCommand({
@@ -60,11 +60,7 @@ export const lintCommand = defineCommand({
       minScore,
       reportPath,
       model: resolveModelArgs(args),
-      onStepFinish: (step) => {
-        for (const call of step.toolCalls) {
-          logAgentStep(call.toolName, call.input);
-        }
-      },
+      onEvent: createStepEventLogger(),
     });
 
     if (args.json) {
@@ -74,8 +70,6 @@ export const lintCommand = defineCommand({
             status: result.status,
             text: result.text,
             draftBranch: result.draftBranch,
-            finishReason: result.finishReason,
-            totalSteps: result.totalSteps,
             report: result.report,
             minScoreFailed: result.minScoreFailed,
           },

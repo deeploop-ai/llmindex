@@ -7,7 +7,7 @@ import { loadVaultConfig } from '../../src/config/vault-config.js';
 import { createRunnerSetup } from '../../src/engine/runner-setup.js';
 import { INGEST_TOOL_NAMES, pickTools } from '../../src/engine/pick-tools.js';
 import { sourceManifestId } from '../../src/provenance/hash.js';
-import { executeToolCalls } from './mock-model.js';
+import { executeToolCalls } from './fake-stream.js';
 
 const tempDirs: string[] = [];
 

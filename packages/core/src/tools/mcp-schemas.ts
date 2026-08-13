@@ -1,83 +1,10 @@
 import { z } from 'zod';
 
-export const pathSchema = z.object({
-  path: z.string().describe('Vault-relative path to the OKF page'),
-});
-
-export const readPageSchema = z.object({
-  path: z.string().describe('Vault-relative path to the OKF page'),
-  lines: z
-    .string()
-    .optional()
-    .describe(
-      'Optional 1-based inclusive line range within the page body, e.g. "10-40". Must match ranges returned by get_page_structure.',
-    ),
-});
-
-export const getPageStructureSchema = z.object({
-  path: z.string().describe('Vault-relative path to the OKF page'),
-});
-
-export const writePageSchema = z.object({
-  path: z.string().describe('Vault-relative path to the OKF page'),
-  frontmatter: z.record(z.string(), z.unknown()).describe('YAML frontmatter fields'),
-  body: z.string().describe('Markdown body'),
-});
-
-export const listPagesSchema = z.object({
-  dir: z.string().optional().describe('Optional directory scope'),
-});
-
-export const readIndexSchema = z.object({
-  dir: z.string().optional().describe('Directory containing index.md'),
-});
-
-export const writeIndexSchema = z.object({
-  dir: z.string().describe('Directory to write index.md into'),
-  content: z.string().describe('index.md markdown content'),
-});
-
-export const emptySchema = z.object({});
-
-export const appendLogSchema = z.object({
-  line: z.string().describe('Log line to append'),
-  date: z.string().optional().describe('ISO date group (YYYY-MM-DD)'),
-});
-
-export const searchKbSchema = z.object({
-  query: z.string().describe('Case-insensitive substring search query'),
-  maxResults: z.number().int().positive().optional().describe('Maximum results to return (default 50)'),
-});
-
-export const fetchUrlSchema = z.object({
-  url: z.string().url().describe('URL to fetch'),
-});
-
-export const readSourceSchema = z.object({
-  id: z.string().describe('Source item identifier'),
-});
-
-export const gitCommitSchema = z.object({
-  message: z.string().describe('Commit message'),
-});
-
-export const gitDiffSchema = z.object({
-  ref: z.string().optional().describe('Optional git ref to diff against'),
-});
-
-export const gitLogSchema = z.object({
-  limit: z.number().int().positive().optional().describe('Maximum commits to return'),
-});
-
-export const gitCreateBranchSchema = z.object({
-  name: z.string().describe('Branch name to create and checkout'),
-});
-
-export const gitMergeSchema = z.object({
-  branch: z.string().describe('Branch to merge into the current branch'),
-  ffOnly: z.boolean().optional().describe('Fast-forward only merge'),
-});
-
+/**
+ * MCP protocol schemas for the run_* tools. These are Zod schemas (not agent
+ * tool schemas) because the MCP SDK validates tool input with Zod and the
+ * consumers rely on `z.infer`.
+ */
 export const runIngestSchema = z.object({
   source: z
     .string()

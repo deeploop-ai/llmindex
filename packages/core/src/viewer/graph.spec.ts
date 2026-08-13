@@ -1,9 +1,8 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { afterEach, describe, expect, it } from 'vitest';
 import { buildGraph, walkConcepts } from './graph.js';
-import { generateGraphHtml, renderGraphHtml } from './generate.js';
 
 const fixtureRoot = join(
   import.meta.dirname,
@@ -28,7 +27,7 @@ describe('buildGraph', () => {
   });
 });
 
-describe('generateGraphHtml', () => {
+describe('wikilink edges', () => {
   const tempDirs: string[] = [];
 
   afterEach(() => {
@@ -37,75 +36,54 @@ describe('generateGraphHtml', () => {
     }
   });
 
-  it('does not interpret $\' in embedded bundle JSON as a replace pattern', () => {
-    const outDir = mkdtempSync(join(tmpdir(), 'mossbase-viewer-'));
-    tempDirs.push(outDir);
-    const bundleRoot = join(outDir, 'bundle');
-    const conceptDir = join(bundleRoot, 'topics');
-    mkdirSync(conceptDir, { recursive: true });
+  it('creates edges for [[wikilink]] targets', () => {
+    const root = mkdtempSync(join(tmpdir(), 'mossbase-graph-'));
+    tempDirs.push(root);
     writeFileSync(
-      join(conceptDir, 'latex.md'),
-      "---\ntitle: LaTeX\ntype: Topic\n---\nAdd noise to the subject $s$'s embedding.\n",
+      join(root, 'a.md'),
+      '---\ntitle: Page A\ntype: page\n---\nSee [[page-b]] and [[Page C|alias]].\n',
+      'utf8',
+    );
+    writeFileSync(
+      join(root, 'page-b.md'),
+      '---\ntitle: Page B\ntype: page\n---\nBack to [[a]].\n',
+      'utf8',
+    );
+    writeFileSync(
+      join(root, 'page-c.md'),
+      '---\ntitle: Page C\ntype: page\n---\nNo links.\n',
       'utf8',
     );
 
-    const outPath = join(outDir, 'viz.html');
-    generateGraphHtml({ bundleRoot, outPath, bundleName: 'test' });
-
-    const html = readFileSync(outPath, 'utf8');
-    expect(html).toContain("$s$'s embedding");
-    expect(html.match(/<\/script>/g)?.length).toBe(4);
+    const graph = buildGraph(walkConcepts(root));
+    const sources = new Map<string, string[]>();
+    for (const edge of graph.edges) {
+      sources.set(edge.data.source, [...(sources.get(edge.data.source) ?? []), edge.data.target]);
+    }
+    expect(sources.get('a')).toContain('page-b');
+    expect(sources.get('a')).toContain('page-c');
+    expect(sources.get('page-b')).toContain('a');
   });
 
-  it('escapes </script> in embedded bundle JSON', () => {
-    const outDir = mkdtempSync(join(tmpdir(), 'mossbase-viewer-'));
-    tempDirs.push(outDir);
-    const bundleRoot = join(outDir, 'bundle');
-    const conceptDir = join(bundleRoot, 'sources', 'extracted');
-    mkdirSync(conceptDir, { recursive: true });
+  it('normalizes wikilink targets with spaces and case', () => {
+    const root = mkdtempSync(join(tmpdir(), 'mossbase-graph-'));
+    tempDirs.push(root);
     writeFileSync(
-      join(conceptDir, 'html-page.md'),
-      '---\ntitle: HTML page\ntype: Source\n---\n<script>alert(1)</script>\n</script>\n',
+      join(root, 'home.md'),
+      '---\ntitle: Home\ntype: page\n---\nGo to [[Other Page]].\n',
+      'utf8',
+    );
+    writeFileSync(
+      join(root, 'other-page.md'),
+      '---\ntitle: Other Page\ntype: page\n---\nHi.\n',
       'utf8',
     );
 
-    const outPath = join(outDir, 'viz.html');
-    generateGraphHtml({ bundleRoot, outPath, bundleName: 'test' });
-
-    const html = readFileSync(outPath, 'utf8');
-    const match = html.match(/window\.BUNDLE = ([\s\S]+);\r?\n<\/script>/);
-    expect(match).not.toBeNull();
-    const bundle = JSON.parse(match![1]);
-    expect(bundle.bodies['sources/extracted/html-page']).toContain('</script>');
-    expect(match![1]).not.toContain('</script>');
-  });
-
-  it('writes a self-contained HTML file', () => {
-    const outDir = mkdtempSync(join(tmpdir(), 'mossbase-viewer-'));
-    tempDirs.push(outDir);
-    const outPath = join(outDir, 'viz.html');
-
-    const result = generateGraphHtml({
-      bundleRoot: fixtureRoot,
-      outPath,
-      bundleName: 'crypto_bitcoin',
-    });
-
-    expect(result.concepts).toBeGreaterThan(0);
-    expect(result.bytes).toBeGreaterThan(1000);
-
-    const html = readFileSync(outPath, 'utf8');
-    expect(html).toContain('window.BUNDLE =');
-    expect(html).toContain('cytoscape');
-    expect(html).toContain('crypto_bitcoin');
-  });
-});
-
-describe('renderGraphHtml', () => {
-  it('returns self-contained HTML string without writing a file', () => {
-    const html = renderGraphHtml({ bundleRoot: fixtureRoot, bundleName: 'demo' });
-    expect(html).toContain('<html');
-    expect(html).toContain('demo');
-    expect(html).not.toContain('__BUNDLE_DATA__');
+    const graph = buildGraph(walkConcepts(root));
+    const sources = new Map<string, string[]>();
+    for (const edge of graph.edges) {
+      sources.set(edge.data.source, [...(sources.get(edge.data.source) ?? []), edge.data.target]);
+    }
+    expect(sources.get('home')).toContain('other-page');
   });
 });

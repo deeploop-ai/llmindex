@@ -6,7 +6,7 @@ import {
   QUERY_SAVE_INSTRUCTIONS,
 } from './context.js';
 import { pickTools, QUERY_SAVE_TOOL_NAMES, QUERY_TOOL_NAMES } from './pick-tools.js';
-import { runAgentLoop } from './orchestrator.js';
+import { defaultSessionDir, runMossbaseAgent } from './agent-factory.js';
 import {
   assertNoInjection,
   withHardening,
@@ -60,20 +60,18 @@ export async function runQuery(opts: QueryRunOptions): Promise<QueryRunResult> {
   const tools = pickTools(setup.tools, toolNames);
   const model = resolveRunnerModel(setup.config, 'flash', opts.model);
 
-  const agentResult = await runAgentLoop({
+  const agentResult = await runMossbaseAgent({
     model,
-    system,
+    systemPrompt: system,
     prompt: wrappedQuestion,
-    tools,
-    maxSteps: setup.config.agent.max_steps,
+    tools: Object.values(tools),
+    maxTurns: setup.config.agent.max_steps,
     temperature: setup.config.agent.temperature,
     abortSignal: opts.abortSignal,
-    onStepFinish: (summary) => {
-      if (opts.onTextDelta && summary.text) {
-        opts.onTextDelta(summary.text);
-      }
-      opts.onStepFinish?.(summary);
-    },
+    onEvent: opts.onEvent,
+    vaultRoot: opts.vaultRoot,
+    sessionDir: defaultSessionDir(opts.vaultRoot),
+    sessionTask: 'query',
   });
 
   return { ...agentResult };

@@ -207,7 +207,7 @@ export async function runReadlineShell(vaultArg?: string): Promise<void> {
   const rl = readline.createInterface({ input, output });
 
   try {
-    while (true) {
+    for (;;) {
       const message = (await rl.question('> ')).trim();
       if (!message) {
         continue;

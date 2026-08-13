@@ -41,9 +41,15 @@ describe('Node 24 support', () => {
     expect(isSupportedNodeVersion('24.11.1')).toBe(true);
   });
 
-  it('accepts Node 20 and 22', () => {
-    expect(isSupportedNodeVersion('20.19.0')).toBe(true);
-    expect(isSupportedNodeVersion('22.12.0')).toBe(true);
+  it('accepts Node 22.19+', () => {
+    expect(isSupportedNodeVersion('22.19.0')).toBe(true);
+    expect(isSupportedNodeVersion('22.19.99')).toBe(true);
+    expect(isSupportedNodeVersion('22.45.0')).toBe(true);
+  });
+
+  it('rejects Node 20 and Node 22 below 22.19', () => {
+    expect(isSupportedNodeVersion('20.19.0')).toBe(false);
+    expect(isSupportedNodeVersion('22.12.0')).toBe(false);
   });
 
   it('rejects unsupported majors', () => {

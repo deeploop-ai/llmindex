@@ -1,6 +1,6 @@
 import { MossbaseError } from '../errors.js';
 import { buildSystemPrompt, createPromptContext } from './context.js';
-import { runAgentLoop } from './orchestrator.js';
+import { defaultSessionDir, runMossbaseAgent } from './agent-factory.js';
 import {
   createRunnerSetup,
   createSourceForIngest,
@@ -71,15 +71,18 @@ export async function runTuningPass(
     userLines.push(`User emphasis: ${opts.emphasis}`);
   }
 
-  const agentResult = await runAgentLoop({
+  const agentResult = await runMossbaseAgent({
     model,
-    system,
+    systemPrompt: system,
     prompt: userLines.join('\n'),
-    tools,
-    maxSteps: TUNING_MAX_STEPS,
+    tools: Object.values(tools),
+    maxTurns: TUNING_MAX_STEPS,
     temperature: setup.config.agent.temperature,
     abortSignal: opts.abortSignal,
-    onStepFinish: opts.onStepFinish,
+    onEvent: opts.onEvent,
+    vaultRoot: opts.vaultRoot,
+    sessionDir: defaultSessionDir(opts.vaultRoot),
+    sessionTask: 'tuning',
   });
 
   if (!state.report) {

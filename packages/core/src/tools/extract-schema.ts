@@ -1,10 +1,7 @@
-import type { Tool } from 'ai';
-import { z } from 'zod';
+import type { AgentTool } from '@earendil-works/pi-agent-core';
+import type { TSchema } from 'typebox';
 
-type ToolWithSchema = Tool & { inputSchema?: z.ZodTypeAny };
-
-/** Read the Zod input schema attached to an AI SDK tool. */
-export function getToolInputSchema(tool: Tool): z.ZodTypeAny {
-  const schema = (tool as ToolWithSchema).inputSchema;
-  return schema ?? z.object({});
+/** Read the TypeBox parameters (runtime JSON Schema) attached to a pi tool. */
+export function getToolInputSchema(tool: AgentTool): TSchema {
+  return tool.parameters;
 }

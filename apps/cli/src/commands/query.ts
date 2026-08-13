@@ -1,9 +1,9 @@
 import { defineCommand } from 'citty';
 import { consola } from 'consola';
-import { runQuery } from '@mossbase/core';
+import { runQuery, type AgentEvent } from '@mossbase/core';
 import { resolveVaultRoot } from '../utils/vault.js';
 import { resolveModelArgs } from '../utils/model-args.js';
-import { logAgentStep } from '../utils/errors.js';
+import { createStepEventLogger } from '../utils/errors.js';
 import { ExitCode } from '../exit-codes.js';
 
 export const queryCommand = defineCommand({
@@ -39,20 +39,31 @@ export const queryCommand = defineCommand({
   async run({ args }) {
     const vaultRoot = resolveVaultRoot(args);
 
+    let streamed = '';
+    const stepLogger = createStepEventLogger();
+    const onEvent: (event: AgentEvent) => void = (event) => {
+      stepLogger(event);
+      if (
+        event.type === 'message_update' &&
+        event.assistantMessageEvent.type === 'text_delta'
+      ) {
+        streamed += event.assistantMessageEvent.delta;
+        process.stdout.write(event.assistantMessageEvent.delta);
+      }
+    };
+
     const result = await runQuery({
       vaultRoot,
       question: args.question,
       save: args.save,
       model: resolveModelArgs(args),
-      onStepFinish: (step) => {
-        for (const call of step.toolCalls) {
-          logAgentStep(call.toolName, call.input);
-        }
-      },
+      onEvent,
     });
 
-    if (result.text) {
+    if (!streamed && result.text) {
       consola.log(result.text);
+    } else if (streamed && !streamed.endsWith('\n')) {
+      process.stdout.write('\n');
     }
 
     if (result.status === 'incomplete') {

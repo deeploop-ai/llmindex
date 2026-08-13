@@ -22,7 +22,7 @@
 
 1. **Thin apps, fat core** — CLI 与 MCP 只做 I/O 编排；业务逻辑全部在 `@mossbase/core`。
 2. **File-system truth** — 不引入数据库；vault 即数据源。
-3. **Portable CLI** — 单文件 bundle + Node 20+，无 native 二进制依赖（Phase 1 不绑定 `rg`）。
+3. **Portable CLI** — 单文件 bundle + Node 22.19+，无 native 二进制依赖（Phase 1 不绑定 `rg`）。
 4. **Test the policies** — read-before-write、citation、draft branch 等信任原语必须有单元测试。
 5. **Align with knowledge-catalog** — OKF 解析、web fetch、graph viewer 优先移植参考实现语义，而非重新发明。
 
@@ -43,7 +43,7 @@
 | Item | Choice | Rationale |
 |------|--------|-----------|
 | **Language** | TypeScript 5.9+ | 与现有 Nx workspace 一致 |
-| **Runtime** | Node.js **≥ 20 LTS** | 内置 `fetch`、稳定 `fs.promises`、长期支持 |
+| **Runtime** | Node.js **≥ 22.19**（22 LTS） | 内置 `fetch`、稳定 `fs.promises`、长期支持；pi 栈要求 >= 22.19 |
 | **Package manager** | **pnpm** 9+ | workspace 已配置 `pnpm-lock.yaml`；节省磁盘、依赖隔离好 |
 | **Monorepo** | Nx 23 | 已有 CI / caching / project graph |
 | **Module format** | **ESM**（`"type": "module"`） | AI SDK、MCP SDK 均为 ESM-first；CLI 用 esbuild 打出可执行 bundle |
@@ -65,7 +65,7 @@
 - run: pnpm nx run-many -t lint test build typecheck
 ```
 
-Node CI 版本：**22 LTS**（与本地开发 Node 20+ 兼容；CI 用较新 LTS 提早暴露问题）。
+Node CI 版本：**22 LTS**（与本地开发 Node 22.19+ 兼容；CI 用较新 LTS 提早暴露问题）。
 
 ### 2.3 Build strategy
 
@@ -77,7 +77,7 @@ Node CI 版本：**22 LTS**（与本地开发 Node 20+ 兼容；CI 用较新 LTS
 
 **CLI esbuild 配置要点：**
 
-- `platform: node`, `target: node20`, `format: esm`
+- `platform: node`, `target: node22`, `format: esm`
 - `banner` 注入 `createRequire` shim（若个别 CJS 依赖需要）
 - Prompt 模板（`.md`）作为 `assets` 打入 bundle 或 `import.meta.url` 旁路读取
 
@@ -880,7 +880,7 @@ packages/mcp/
 
 | # | Decision |
 |---|----------|
-| 1 | pnpm + Node 20+ + ESM |
+| 1 | pnpm + Node 22.19+ + ESM |
 | 2 | core/mcp 用 tsc；cli 用 esbuild bundle |
 | 3 | 自定义 OKF 解析 + `yaml`（不用 gray-matter，见 §5.2） |
 | 4 | Web: Readability + Turndown |

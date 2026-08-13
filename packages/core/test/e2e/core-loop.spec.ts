@@ -12,25 +12,36 @@ import { sourceManifestId } from '../../src/provenance/hash.js';
 import { tryHashLocalSource } from '../../src/skills/source-identity.js';
 import {
   approveDraftBranch,
-  createMockGenerateTextFromSteps,
-} from './mock-model.js';
+  createFakeStreamFn,
+  type FakeStreamCall,
+} from './fake-stream.js';
 
-vi.mock('ai', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('ai')>();
-  return {
-    ...actual,
-    generateText: vi.fn(),
-  };
-});
-
-vi.mock('../../src/engine/model-registry.js', () => ({
-  resolveModel: vi.fn(() => ({ modelId: 'mock-model' })),
+vi.mock('../../src/engine/models.js', () => ({
+  resolvePiModel: vi.fn(),
   parseModelOverride: vi.fn(),
+  createRetryStreamFn: vi.fn(),
+  createTemperatureStreamFn: (streamFn: unknown) => streamFn,
+  streamFn: vi.fn(),
 }));
 
-import { generateText } from 'ai';
+import { resolvePiModel } from '../../src/engine/models.js';
+import type { Model } from '@earendil-works/pi-ai';
 
-const mockedGenerateText = vi.mocked(generateText);
+const mockedResolvePiModel = vi.mocked(resolvePiModel);
+
+const FAKE_MODEL: Model<any> = {
+  id: 'faux-1',
+  name: 'Faux Model',
+  api: 'faux',
+  provider: 'faux',
+  baseUrl: 'http://localhost:0',
+  reasoning: false,
+  input: ['text'],
+  cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+  contextWindow: 128000,
+  maxTokens: 16384,
+};
+
 const tempDirs: string[] = [];
 
 afterEach(() => {
@@ -43,6 +54,16 @@ afterEach(() => {
     }
   }
 });
+
+function mockStream(steps: Parameters<typeof createFakeStreamFn>[0]): FakeStreamCall[] {
+  const { streamFn, calls } = createFakeStreamFn(steps);
+  mockedResolvePiModel.mockReturnValue({
+    model: FAKE_MODEL,
+    streamFn,
+    getApiKey: () => 'test-key',
+  });
+  return calls;
+}
 
 async function initVaultGit(vaultRoot: string): Promise<void> {
   const git = new SimpleGitAdapter(vaultRoot);
@@ -85,12 +106,13 @@ function createVault(): string {
   );
   writeFileSync(join(root, '.mossbase', 'instructions.md'), 'E2E vault.');
   writeFileSync(join(root, 'index.md'), '# Index\n');
+  writeFileSync(join(root, '.gitignore'), '.mossbase/sessions/\n');
   return root;
 }
 
 describe('E2E core loop @e2e', () => {
   it(
-    'ingest → approve → query → lint with mock model tool execution',
+    'ingest → approve → query → lint with fake model tool execution',
     async () => {
     const vaultRoot = createVault();
     await initVaultGit(vaultRoot);
@@ -107,49 +129,44 @@ describe('E2E core loop @e2e', () => {
     const rawContentHash = tryHashLocalSource(sourceFilePath, vaultRoot);
     const sourceId = sourceManifestId(sourceFilePath, rawContentHash);
 
-    mockedGenerateText.mockImplementation(
-      createMockGenerateTextFromSteps([
-        {
-          toolCalls: [
-            { toolName: 'list_pages', input: {} },
-            { toolName: 'read_page', input: { path: 'topics/data-pipeline.md' } },
-            {
-              toolName: 'write_page',
-              input: {
-                path: 'topics/data-pipeline.md',
-                frontmatter: {
-                  type: 'Concept',
-                  title: 'Data Pipeline',
-                  description: 'End-to-end data pipeline from ingestion to serving.',
-                  sources: [{ source_id: sourceId }],
-                },
-                body: [
-                  '# Data Pipeline',
-                  '',
-                  'A data pipeline moves data from source systems through transformation stages into serving layers for analytics and applications.',
-                  '',
-                  '# Citations',
-                  '',
-                  `- [Data Architecture](${sourceUri})`,
-                ].join('\n'),
+    mockStream([
+      {
+        toolCalls: [
+          { name: 'list_pages', arguments: {} },
+          { name: 'read_page', arguments: { path: 'topics/data-pipeline.md' } },
+          {
+            name: 'write_page',
+            arguments: {
+              path: 'topics/data-pipeline.md',
+              frontmatter: {
+                type: 'Concept',
+                title: 'Data Pipeline',
+                description: 'End-to-end data pipeline from ingestion to serving.',
+                sources: [{ source_id: sourceId }],
               },
+              body: [
+                '# Data Pipeline',
+                '',
+                'A data pipeline moves data from source systems through transformation stages into serving layers for analytics and applications.',
+                '',
+                '# Citations',
+                '',
+                `- [Data Architecture](${sourceUri})`,
+              ].join('\n'),
             },
-            {
-              toolName: 'read_log',
-              input: {},
+          },
+          { name: 'read_log', arguments: {} },
+          {
+            name: 'append_log',
+            arguments: {
+              line: `**Ingest**: [Data Architecture](${sourceUri}) — Created [data-pipeline](topics/data-pipeline.md).`,
             },
-            {
-              toolName: 'append_log',
-              input: {
-                line: `**Ingest**: [Data Architecture](${sourceUri}) — Created [data-pipeline](topics/data-pipeline.md).`,
-              },
-            },
-            { toolName: 'git_commit', input: { message: 'Ingest data architecture' } },
-          ],
-          text: 'Ingest complete.',
-        },
-      ]),
-    );
+          },
+          { name: 'git_commit', arguments: { message: 'Ingest data architecture' } },
+        ],
+      },
+      { text: 'Ingest complete.' },
+    ]);
 
     const ingestResult = await runIngest({
       vaultRoot,
@@ -177,11 +194,11 @@ describe('E2E core loop @e2e', () => {
       true,
     );
 
-    mockedGenerateText.mockResolvedValueOnce({
-      text: 'The vault describes a data pipeline with ingestion, transformation, and serving stages.',
-      finishReason: 'stop',
-      steps: [],
-    } as Awaited<ReturnType<typeof generateText>>);
+    mockStream([
+      {
+        text: 'The vault describes a data pipeline with ingestion, transformation, and serving stages.',
+      },
+    ]);
 
     const queryResult = await runQuery({
       vaultRoot,

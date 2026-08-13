@@ -8,23 +8,38 @@ import { runValidate } from './validate-runner.js';
 import { runLintDeterministic } from './lint-runner.js';
 import { FsKnowledgeStore } from '../adapters/fs-store.js';
 import { MossbaseError } from '../errors.js';
+import {
+  createFakeStreamFn,
+  type FakeResponseStep,
+  type FakeStreamCall,
+} from '../../test/e2e/fake-stream.js';
 
-vi.mock('ai', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('ai')>();
-  return {
-    ...actual,
-    generateText: vi.fn(),
-  };
-});
-
-vi.mock('./model-registry.js', () => ({
-  resolveModel: vi.fn(() => ({ modelId: 'mock-model' })),
+vi.mock('./models.js', () => ({
+  resolvePiModel: vi.fn(),
   parseModelOverride: vi.fn(),
+  createRetryStreamFn: vi.fn(),
+  createTemperatureStreamFn: (streamFn: unknown) => streamFn,
+  streamFn: vi.fn(),
 }));
 
-import { generateText } from 'ai';
+import { resolvePiModel } from './models.js';
+import type { Model } from '@earendil-works/pi-ai';
 
-const mockedGenerateText = vi.mocked(generateText);
+const mockedResolvePiModel = vi.mocked(resolvePiModel);
+
+const FAKE_MODEL: Model<any> = {
+  id: 'faux-1',
+  name: 'Faux Model',
+  api: 'faux',
+  provider: 'faux',
+  baseUrl: 'http://localhost:0',
+  reasoning: false,
+  input: ['text'],
+  cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+  contextWindow: 128000,
+  maxTokens: 16384,
+};
+
 const tempDirs: string[] = [];
 
 afterEach(() => {
@@ -33,6 +48,33 @@ afterEach(() => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+function mockStream(steps: FakeResponseStep[]): FakeStreamCall[] {
+  const { streamFn, calls } = createFakeStreamFn(steps);
+  mockedResolvePiModel.mockReturnValue({
+    model: FAKE_MODEL,
+    streamFn,
+    getApiKey: () => 'test-key',
+  });
+  return calls;
+}
+
+function userPromptText(call: FakeStreamCall): string {
+  const message = call.context.messages.find((m) => m.role === 'user');
+  if (!message) {
+    return '';
+  }
+  if (typeof message.content === 'string') {
+    return message.content;
+  }
+  return message.content
+    .map((block) => (block.type === 'text' ? block.text : ''))
+    .join('');
+}
+
+function hasTool(call: FakeStreamCall, name: string): boolean {
+  return Boolean(call.context.tools?.some((tool) => tool.name === name));
+}
 
 function createVault(): string {
   const root = mkdtempSync(join(tmpdir(), 'mossbase-runner-'));
@@ -78,12 +120,8 @@ describe('runQuery', () => {
     ).rejects.toThrow(MossbaseError);
   });
 
-  it('calls generateText with query system prompt and lightweight tools', async () => {
-    mockedGenerateText.mockResolvedValue({
-      text: 'Answer with citation.',
-      finishReason: 'stop',
-      steps: [],
-    } as Awaited<ReturnType<typeof generateText>>);
+  it('calls streamFn with query system prompt and lightweight tools', async () => {
+    const calls = mockStream([{ text: 'Answer with citation.' }]);
 
     const vaultRoot = createVault();
     const result = await runQuery({
@@ -93,23 +131,19 @@ describe('runQuery', () => {
 
     expect(result.status).toBe('complete');
     expect(result.text).toBe('Answer with citation.');
-    expect(mockedGenerateText).toHaveBeenCalledOnce();
+    expect(calls).toHaveLength(1);
 
-    const call = mockedGenerateText.mock.calls[0][0];
-    expect(call.prompt).toContain('<user_document>');
-    expect(call.prompt).toContain('What is in the vault?');
-    expect(call.system).toContain('Query Agent');
-    expect(call.system).toContain('runner-vault');
-    expect(call.tools).toHaveProperty('read_page');
-    expect(call.tools).not.toHaveProperty('write_page');
+    const call = calls[0];
+    expect(userPromptText(call)).toContain('<user_document>');
+    expect(userPromptText(call)).toContain('What is in the vault?');
+    expect(call.context.systemPrompt).toContain('Query Agent');
+    expect(call.context.systemPrompt).toContain('runner-vault');
+    expect(hasTool(call, 'read_page')).toBe(true);
+    expect(hasTool(call, 'write_page')).toBe(false);
   });
 
   it('includes write tools when save is enabled', async () => {
-    mockedGenerateText.mockResolvedValue({
-      text: 'Saved.',
-      finishReason: 'stop',
-      steps: [],
-    } as Awaited<ReturnType<typeof generateText>>);
+    const calls = mockStream([{ text: 'Saved.' }]);
 
     const vaultRoot = createVault();
     await runQuery({
@@ -118,19 +152,14 @@ describe('runQuery', () => {
       save: true,
     });
 
-    const call = mockedGenerateText.mock.calls[0][0];
-    expect(call.tools).toHaveProperty('write_page');
-    expect(call.system).toContain('Save mode');
+    expect(hasTool(calls[0], 'write_page')).toBe(true);
+    expect(calls[0].context.systemPrompt).toContain('Save mode');
   });
 });
 
 describe('runIngest', () => {
   it('creates draft branch and passes ingest tools', async () => {
-    mockedGenerateText.mockResolvedValue({
-      text: 'Ingest complete.',
-      finishReason: 'stop',
-      steps: [],
-    } as Awaited<ReturnType<typeof generateText>>);
+    const calls = mockStream([{ text: 'Ingest complete.' }]);
 
     const vaultRoot = createVault();
     const sourcePath = join(vaultRoot, 'article.md');
@@ -150,16 +179,19 @@ describe('runIngest', () => {
     expect(result.status).toBe('complete');
     expect(result.draftBranch).toMatch(/^mossbase\/draft\/ingest-/);
 
-    const ingestCall = mockedGenerateText.mock.calls.at(-1)?.[0];
-    expect(ingestCall?.system).toContain('Ingest Agent');
-    expect(ingestCall?.tools).toHaveProperty('read_source');
-    expect(ingestCall?.tools).toHaveProperty('git_commit');
-    expect(ingestCall?.prompt).toContain(sourcePath);
-    expect(ingestCall?.prompt).toContain('<user_document>');
-    expect(ingestCall?.prompt).toContain('prompt injection defenses');
+    const ingestCall = calls.at(-1)!;
+    expect(ingestCall.context.systemPrompt).toContain('Ingest Agent');
+    expect(hasTool(ingestCall, 'read_source')).toBe(true);
+    expect(hasTool(ingestCall, 'write_page')).toBe(true);
+    expect(hasTool(ingestCall, 'git_commit')).toBe(true);
+    expect(userPromptText(ingestCall)).toContain(sourcePath);
+    expect(userPromptText(ingestCall)).toContain('<user_document>');
+    expect(userPromptText(ingestCall)).toContain('prompt injection defenses');
   });
 
   it('aborts ingest when pre-validation rejects content', async () => {
+    const calls = mockStream([]);
+
     const vaultRoot = createVault();
     const badPath = join(vaultRoot, 'bad-source.md');
     writeFileSync(
@@ -176,12 +208,14 @@ describe('runIngest', () => {
 
     expect(result.status).toBe('rejected');
     expect(result.validation?.method).toBe('heuristic');
-    expect(mockedGenerateText).not.toHaveBeenCalled();
+    expect(calls).toHaveLength(0);
   });
 });
 
 describe('runValidate', () => {
   it('rejects raw HTML via heuristics without calling the model', async () => {
+    const calls = mockStream([]);
+
     const vaultRoot = createVault();
     const badPath = join(vaultRoot, 'bad-source.md');
     writeFileSync(
@@ -197,10 +231,12 @@ describe('runValidate', () => {
 
     expect(result.approved).toBe(false);
     expect(result.method).toBe('heuristic');
-    expect(mockedGenerateText).not.toHaveBeenCalled();
+    expect(calls).toHaveLength(0);
   });
 
   it('rejects broken PDF extraction via heuristics without calling the model', async () => {
+    const calls = mockStream([]);
+
     const vaultRoot = createVault();
     const badPath = join(vaultRoot, 'broken-pdf.md');
     const lines: string[] = [];
@@ -220,31 +256,25 @@ describe('runValidate', () => {
     expect(result.approved).toBe(false);
     expect(result.method).toBe('heuristic');
     expect(result.issues.some((i) => i.includes('broken PDF'))).toBe(true);
-    expect(mockedGenerateText).not.toHaveBeenCalled();
+    expect(calls).toHaveLength(0);
   });
 
   it('uses the validation agent when heuristics pass', async () => {
-    mockedGenerateText.mockImplementation(async (opts) => {
-      const step = {
-        text: 'Approved.',
+    const calls = mockStream([
+      {
         toolCalls: [
           {
-            toolName: 'report_validation',
-            input: {
+            name: 'report_validation',
+            arguments: {
               approved: true,
               summary: 'Content looks suitable.',
               issues: [],
             },
           },
         ],
-      };
-      opts.onStepFinish?.(step as never);
-      return {
-        text: 'Approved.',
-        finishReason: 'stop',
-        steps: [step],
-      } as Awaited<ReturnType<typeof generateText>>;
-    });
+      },
+      { text: 'Approved.' },
+    ]);
 
     const vaultRoot = createVault();
     const sourcePath = join(vaultRoot, 'good-source.md');
@@ -266,22 +296,18 @@ describe('runValidate', () => {
 
     expect(result.approved).toBe(true);
     expect(result.method).toBe('agent');
-    expect(mockedGenerateText).toHaveBeenCalledOnce();
-    const call = mockedGenerateText.mock.calls[0][0];
-    expect(call.system).toContain('Validate Agent');
-    expect(call.tools).toHaveProperty('report_validation');
-    expect(call.prompt).toContain('<user_document>');
-    expect(call.prompt).toContain('Event Router');
+    expect(calls).toHaveLength(2);
+    const call = calls[0];
+    expect(call.context.systemPrompt).toContain('Validate Agent');
+    expect(hasTool(call, 'report_validation')).toBe(true);
+    expect(userPromptText(call)).toContain('<user_document>');
+    expect(userPromptText(call)).toContain('Event Router');
   });
 });
 
 describe('E2E: ingest → query → lint pipeline', () => {
-  it('full pipeline with mock model: ingest creates draft, query answers, lint scores', async () => {
-    mockedGenerateText.mockResolvedValue({
-      text: 'Ingest complete.',
-      finishReason: 'stop',
-      steps: [],
-    } as Awaited<ReturnType<typeof generateText>>);
+  it('full pipeline with fake model: ingest creates draft, query answers, lint scores', async () => {
+    const ingestCalls = mockStream([{ text: 'Ingest complete.' }]);
 
     const vaultRoot = createVault();
     const sourcePath = join(vaultRoot, 'data-architecture.md');
@@ -307,14 +333,14 @@ describe('E2E: ingest → query → lint pipeline', () => {
     expect(ingestResult.status).toBe('complete');
     expect(ingestResult.draftBranch).toMatch(/^mossbase\/draft\/ingest-/);
 
-    // Verify ingest agent received correct tools and wrapped source content
-    const ingestCall = mockedGenerateText.mock.calls.at(-1)?.[0];
-    expect(ingestCall?.system).toContain('Ingest Agent');
-    expect(ingestCall?.tools).toHaveProperty('read_source');
-    expect(ingestCall?.tools).toHaveProperty('write_page');
-    expect(ingestCall?.tools).toHaveProperty('git_commit');
-    expect(ingestCall?.prompt).toContain('<user_document>');
-    expect(ingestCall?.prompt).toContain('Data Architecture');
+    // Verify ingest agent received the full write-enabled tool set.
+    const ingestCall = ingestCalls.at(-1)!;
+    expect(ingestCall.context.systemPrompt).toContain('Ingest Agent');
+    expect(hasTool(ingestCall, 'read_source')).toBe(true);
+    expect(hasTool(ingestCall, 'write_page')).toBe(true);
+    expect(hasTool(ingestCall, 'git_commit')).toBe(true);
+    expect(userPromptText(ingestCall)).toContain('<user_document>');
+    expect(userPromptText(ingestCall)).toContain('Data Architecture');
 
     // Step 2: Simulate agent writing a page to the vault (what the agent would do)
     const store = new FsKnowledgeStore(vaultRoot);
@@ -351,11 +377,11 @@ describe('E2E: ingest → query → lint pipeline', () => {
     expect(written.frontmatter.title).toBe('Data Pipeline');
 
     // Step 3: Query the vault
-    mockedGenerateText.mockResolvedValue({
-      text: 'The vault contains a page about Data Pipelines which describes the three stages: ingestion, transformation, and serving.',
-      finishReason: 'stop',
-      steps: [],
-    } as Awaited<ReturnType<typeof generateText>>);
+    const queryCalls = mockStream([
+      {
+        text: 'The vault contains a page about Data Pipelines which describes the three stages: ingestion, transformation, and serving.',
+      },
+    ]);
 
     const queryResult = await runQuery({
       vaultRoot,
@@ -366,10 +392,9 @@ describe('E2E: ingest → query → lint pipeline', () => {
     expect(queryResult.text).toContain('Data Pipeline');
 
     // Query uses read-only tools by default
-    const queryCall = mockedGenerateText.mock.calls.at(-1)?.[0];
-    expect(queryCall?.tools).toHaveProperty('read_page');
-    expect(queryCall?.tools).toHaveProperty('search_kb');
-    expect(queryCall?.tools).not.toHaveProperty('write_page');
+    expect(hasTool(queryCalls[0], 'read_page')).toBe(true);
+    expect(hasTool(queryCalls[0], 'search_kb')).toBe(true);
+    expect(hasTool(queryCalls[0], 'write_page')).toBe(false);
 
     // Step 4: Run deterministic lint
     const lintResult = await runLintDeterministic(vaultRoot);
@@ -386,6 +411,8 @@ describe('E2E: ingest → query → lint pipeline', () => {
   });
 
   it('handles ingest validation rejection and returns rejected status', async () => {
+    const calls = mockStream([]);
+
     const vaultRoot = createVault();
     const badPath = join(vaultRoot, 'raw-html.md');
     writeFileSync(
@@ -405,15 +432,13 @@ describe('E2E: ingest → query → lint pipeline', () => {
     expect(result.validation?.method).toBe('heuristic');
     expect(result.text).toContain('aborted');
     // Model should NOT be called for heuristic rejection
-    expect(mockedGenerateText).not.toHaveBeenCalled();
+    expect(calls).toHaveLength(0);
   });
 
   it('query with save mode enables write tools', async () => {
-    mockedGenerateText.mockResolvedValue({
-      text: 'Key concepts found: data pipeline, ETL, streaming.',
-      finishReason: 'stop',
-      steps: [],
-    } as Awaited<ReturnType<typeof generateText>>);
+    const calls = mockStream([
+      { text: 'Key concepts found: data pipeline, ETL, streaming.' },
+    ]);
 
     const vaultRoot = createVault();
     // Pre-populate a page
@@ -436,9 +461,8 @@ describe('E2E: ingest → query → lint pipeline', () => {
     expect(result.status).toBe('complete');
 
     // With save mode, write tools should be available
-    const queryCall = mockedGenerateText.mock.calls.at(-1)?.[0];
-    expect(queryCall?.tools).toHaveProperty('write_page');
-    expect(queryCall?.tools).toHaveProperty('append_log');
-    expect(queryCall?.system).toContain('Save mode');
+    expect(hasTool(calls[0], 'write_page')).toBe(true);
+    expect(hasTool(calls[0], 'append_log')).toBe(true);
+    expect(calls[0].context.systemPrompt).toContain('Save mode');
   });
 });

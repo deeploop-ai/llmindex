@@ -8,24 +8,38 @@ import {
 } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../src/adapters/fetch.js', () => ({
   fetchUrl: vi.fn(),
 }));
 
-vi.mock('../../src/engine/model-registry.js', () => ({
-  resolveModel: vi.fn(() => ({ modelId: 'mock-model' })),
+vi.mock('../../src/engine/models.js', () => ({
+  resolvePiModel: vi.fn(),
   parseModelOverride: vi.fn(),
-}));
-
-vi.mock('../../src/engine/llm-retry.js', () => ({
-  generateTextWithRetry: vi.fn().mockRejectedValue(new Error('no model in test')),
-  streamTextWithRetry: vi.fn(),
+  createTemperatureStreamFn: (streamFn: unknown) => streamFn,
 }));
 
 import { fetchUrl } from '../../src/adapters/fetch.js';
 import { runExtract } from '../../src/engine/extract-runner.js';
+import { resolvePiModel } from '../../src/engine/models.js';
+import { createFakeStreamFn } from './fake-stream.js';
+import type { Model } from '@earendil-works/pi-ai';
+
+const mockedResolvePiModel = vi.mocked(resolvePiModel);
+
+const FAKE_MODEL: Model<any> = {
+  id: 'faux-1',
+  name: 'Faux Model',
+  api: 'faux',
+  provider: 'faux',
+  baseUrl: 'http://localhost:0',
+  reasoning: false,
+  input: ['text'],
+  cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+  contextWindow: 128000,
+  maxTokens: 16384,
+};
 
 const mockedFetchUrl = vi.mocked(fetchUrl);
 
@@ -38,6 +52,17 @@ const CLEAN_TEXT = [
 ].join('\n\n');
 
 const tempDirs: string[] = [];
+
+beforeEach(() => {
+  // If the extract agent path is reached, it must fail so the built-in
+  // fallback takes over.
+  const { streamFn } = createFakeStreamFn([{ error: 'no model in test' }]);
+  mockedResolvePiModel.mockReturnValue({
+    model: FAKE_MODEL,
+    streamFn,
+    getApiKey: () => 'test-key',
+  });
+});
 
 afterEach(() => {
   vi.clearAllMocks();

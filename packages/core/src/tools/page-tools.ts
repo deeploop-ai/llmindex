@@ -25,7 +25,7 @@ import {
   searchKbSchema,
   writeIndexSchema,
   writePageSchema,
-} from './tool-schemas.js';
+} from './schemas.js';
 import type { OKFFrontmatter, SourceRef } from '../okf/types.js';
 import { mergeFrontmatter, normalizeToolPath, toolResult } from './utils.js';
 
@@ -124,9 +124,11 @@ function extractHeadings(body: string): HeadingNode[] {
 
 export function createReadPageTool(ctx: ToolContext) {
   return defineTool(ctx, {
+    name: 'read_page',
+    label: 'Read page',
     description:
       'Read an OKF page from the vault. Optionally request a specific line range within the body.',
-    inputSchema: readPageSchema,
+    parameters: readPageSchema,
     execute: async ({ path, lines }) => {
       const normalized = normalizeToolPath(path);
       ctx.policies.augment.markRead(normalized);
@@ -171,9 +173,11 @@ export function createReadPageTool(ctx: ToolContext) {
 
 export function createGetPageStructureTool(ctx: ToolContext) {
   return defineTool(ctx, {
+    name: 'get_page_structure',
+    label: 'Get page structure',
     description:
       'Get the structure of an OKF page: frontmatter, heading tree, and section line ranges. Does not return body text.',
-    inputSchema: getPageStructureSchema,
+    parameters: getPageStructureSchema,
     execute: async ({ path }) => {
       const normalized = normalizeToolPath(path);
       ctx.policies.augment.markRead(normalized);
@@ -200,11 +204,13 @@ export function createGetPageStructureTool(ctx: ToolContext) {
 
 export function createWritePageTool(ctx: ToolContext) {
   return defineTool(ctx, {
+    name: 'write_page',
+    label: 'Write page',
     description: 'Write or update an OKF page in the vault.',
-    inputSchema: writePageSchema,
+    parameters: writePageSchema,
     execute: async ({ path, frontmatter, body }) => {
       const normalized = normalizeToolPath(path);
-      const warnings = [];
+      const warnings: import('../policies/types.js').PolicyWarning[] = [];
 
       ctx.policies.augment.assertReadFirst(normalized);
 
@@ -285,8 +291,10 @@ export function createWritePageTool(ctx: ToolContext) {
 
 export function createListPagesTool(ctx: ToolContext) {
   return defineTool(ctx, {
+    name: 'list_pages',
+    label: 'List pages',
     description: 'List OKF pages in the vault, optionally scoped to a directory.',
-    inputSchema: listPagesSchema,
+    parameters: listPagesSchema,
     execute: async ({ dir }) => ({
       pages: await ctx.store.listPages(dir ? normalizeToolPath(dir) : undefined),
     }),
@@ -295,8 +303,10 @@ export function createListPagesTool(ctx: ToolContext) {
 
 export function createDeletePageTool(ctx: ToolContext) {
   return defineTool(ctx, {
+    name: 'delete_page',
+    label: 'Delete page',
     description: 'Delete an OKF page from the vault.',
-    inputSchema: pathSchema,
+    parameters: pathSchema,
     execute: async ({ path }) => {
       const normalized = normalizeToolPath(path);
       ctx.policies.augment.assertReadFirst(normalized);
@@ -308,8 +318,10 @@ export function createDeletePageTool(ctx: ToolContext) {
 
 export function createReadIndexTool(ctx: ToolContext) {
   return defineTool(ctx, {
+    name: 'read_index',
+    label: 'Read index',
     description: 'Read an index.md file from the vault.',
-    inputSchema: readIndexSchema,
+    parameters: readIndexSchema,
     execute: async ({ dir }) => {
       const indexPath = indexRelativePath(dir);
       ctx.policies.augment.markRead(indexPath);
@@ -323,8 +335,10 @@ export function createReadIndexTool(ctx: ToolContext) {
 
 export function createWriteIndexTool(ctx: ToolContext) {
   return defineTool(ctx, {
+    name: 'write_index',
+    label: 'Write index',
     description: 'Write an index.md file in the vault.',
-    inputSchema: writeIndexSchema,
+    parameters: writeIndexSchema,
     execute: async ({ dir, content }) => {
       const normalized = normalizeToolPath(dir);
       ctx.policies.augment.assertReadFirst(indexRelativePath(dir));
@@ -336,8 +350,10 @@ export function createWriteIndexTool(ctx: ToolContext) {
 
 export function createReadLogTool(ctx: ToolContext) {
   return defineTool(ctx, {
+    name: 'read_log',
+    label: 'Read log',
     description: 'Read the vault activity log.',
-    inputSchema: emptySchema,
+    parameters: emptySchema,
     execute: async () => {
       ctx.policies.augment.markRead(LOG_PATH);
       return { content: await ctx.store.readLog() };
@@ -347,8 +363,10 @@ export function createReadLogTool(ctx: ToolContext) {
 
 export function createAppendLogTool(ctx: ToolContext) {
   return defineTool(ctx, {
+    name: 'append_log',
+    label: 'Append log',
     description: 'Append a line to the vault activity log.',
-    inputSchema: appendLogSchema,
+    parameters: appendLogSchema,
     execute: async ({ line, date }) => {
       ctx.policies.augment.assertReadFirst(LOG_PATH);
       await ctx.store.appendLog(line, date);
@@ -359,8 +377,10 @@ export function createAppendLogTool(ctx: ToolContext) {
 
 export function createSearchKbTool(ctx: ToolContext) {
   return defineTool(ctx, {
+    name: 'search_kb',
+    label: 'Search knowledge base',
     description: 'Search the knowledge base using grep-style matching.',
-    inputSchema: searchKbSchema,
+    parameters: searchKbSchema,
     execute: async ({ query, maxResults }) => ({
       results: await import('./search-kb.js').then((mod) =>
         mod.searchKb(ctx.store, query, { maxResults }),
@@ -371,8 +391,10 @@ export function createSearchKbTool(ctx: ToolContext) {
 
 export function createFetchUrlTool(ctx: ToolContext) {
   return defineTool(ctx, {
+    name: 'fetch_url',
+    label: 'Fetch URL',
     description: 'Fetch a URL and return markdown text.',
-    inputSchema: fetchUrlSchema,
+    parameters: fetchUrlSchema,
     execute: async ({ url }) => {
       const { fetchUrl } = await import('../adapters/fetch.js');
       const result = await fetchUrl(url);
@@ -389,8 +411,10 @@ export function createFetchUrlTool(ctx: ToolContext) {
 
 export function createListSourcesTool(ctx: ToolContext) {
   return defineTool(ctx, {
+    name: 'list_sources',
+    label: 'List source items',
     description: 'List items available from the active source adapter.',
-    inputSchema: emptySchema,
+    parameters: emptySchema,
     execute: async () => {
       if (!ctx.source) {
         throw new MossbaseError('SOURCE_ERROR', 'No source adapter configured');
@@ -402,8 +426,10 @@ export function createListSourcesTool(ctx: ToolContext) {
 
 export function createReadSourceTool(ctx: ToolContext) {
   return defineTool(ctx, {
+    name: 'read_source',
+    label: 'Read source item',
     description: 'Read one item from the active source adapter.',
-    inputSchema: readSourceSchema,
+    parameters: readSourceSchema,
     execute: async ({ id }) => {
       if (!ctx.source) {
         throw new MossbaseError('SOURCE_ERROR', 'No source adapter configured');
@@ -421,8 +447,10 @@ function requireGit(ctx: ToolContext) {
 
 export function createGitCommitTool(ctx: ToolContext) {
   return defineTool(ctx, {
+    name: 'git_commit',
+    label: 'Git commit',
     description: 'Stage all changes and create a git commit.',
-    inputSchema: gitCommitSchema,
+    parameters: gitCommitSchema,
     execute: async ({ message }) => {
       requireGit(ctx);
       const hash = await ctx.git.commit(message);
@@ -433,8 +461,10 @@ export function createGitCommitTool(ctx: ToolContext) {
 
 export function createGitDiffTool(ctx: ToolContext) {
   return defineTool(ctx, {
+    name: 'git_diff',
+    label: 'Git diff',
     description: 'Show the current git diff.',
-    inputSchema: gitDiffSchema,
+    parameters: gitDiffSchema,
     execute: async ({ ref }) => {
       requireGit(ctx);
       return { diff: await ctx.git.diff(ref) };
@@ -444,8 +474,10 @@ export function createGitDiffTool(ctx: ToolContext) {
 
 export function createGitLogTool(ctx: ToolContext) {
   return defineTool(ctx, {
+    name: 'git_log',
+    label: 'Git log',
     description: 'Show recent git commits.',
-    inputSchema: gitLogSchema,
+    parameters: gitLogSchema,
     execute: async ({ limit }) => {
       requireGit(ctx);
       return { commits: await ctx.git.log(limit) };
@@ -455,8 +487,10 @@ export function createGitLogTool(ctx: ToolContext) {
 
 export function createGitCreateBranchTool(ctx: ToolContext) {
   return defineTool(ctx, {
+    name: 'git_create_branch',
+    label: 'Git create branch',
     description: 'Create and checkout a git branch.',
-    inputSchema: gitCreateBranchSchema,
+    parameters: gitCreateBranchSchema,
     execute: async ({ name }) => {
       requireGit(ctx);
       await ctx.git.createBranch(name);
@@ -467,8 +501,10 @@ export function createGitCreateBranchTool(ctx: ToolContext) {
 
 export function createGitMergeTool(ctx: ToolContext) {
   return defineTool(ctx, {
+    name: 'git_merge',
+    label: 'Git merge',
     description: 'Merge a git branch into the current branch.',
-    inputSchema: gitMergeSchema,
+    parameters: gitMergeSchema,
     execute: async ({ branch, ffOnly }) => {
       requireGit(ctx);
       await ctx.git.merge(branch, { ffOnly });

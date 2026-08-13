@@ -24,15 +24,4 @@ function copyMarkdownPrompts() {
   console.log('Copied engine prompts to dist/engine/prompts');
 }
 
-function copyViewerAssets() {
-  const src = join(root, 'src', 'viewer', 'assets');
-  const dest = join(root, 'dist', 'viewer', 'assets');
-  mkdirSync(dest, { recursive: true });
-  for (const file of readdirSync(src)) {
-    cpSync(join(src, file), join(dest, file));
-  }
-  console.log('Copied viewer assets to dist/viewer/assets');
-}
-
 copyMarkdownPrompts();
-copyViewerAssets();

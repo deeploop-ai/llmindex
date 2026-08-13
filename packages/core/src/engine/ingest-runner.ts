@@ -8,7 +8,7 @@ import { runInMutation } from './mutation.js';
 import { buildSystemPrompt, createPromptContext } from './context.js';
 import { resolveIngestSource } from './extract-runner.js';
 import { INGEST_TOOL_NAMES, pickTools } from './pick-tools.js';
-import { runAgentLoop } from './orchestrator.js';
+import { defaultSessionDir, runMossbaseAgent } from './agent-factory.js';
 import {
   assertNoInjection,
   withHardening,
@@ -103,7 +103,7 @@ async function runIngestUnlocked(
     crawl: opts.crawl,
     model: opts.model,
     abortSignal: opts.abortSignal,
-    onStepFinish: opts.onStepFinish,
+    onEvent: opts.onEvent,
     onWarning: opts.onWarning,
   });
 
@@ -121,16 +121,14 @@ async function runIngestUnlocked(
       extracted: resolved.extracted,
       model: opts.model,
       abortSignal: opts.abortSignal,
-      onStepFinish: opts.onStepFinish,
+      onEvent: opts.onEvent,
     });
 
     if (!validation.approved || validation.status !== 'complete') {
       return {
         status: 'rejected',
         text: formatValidationFailure(validation),
-        steps: validation.steps,
-        finishReason: validation.finishReason,
-        totalSteps: validation.totalSteps,
+        messages: validation.messages ?? [],
         validation,
       };
     }
@@ -145,7 +143,7 @@ async function runIngestUnlocked(
       emphasis: opts.emphasis,
       model: opts.model,
       abortSignal: opts.abortSignal,
-      onStepFinish: opts.onStepFinish,
+      onEvent: opts.onEvent,
     });
     qualityOverlay = tuning.overlay;
   } else if (opts.emphasis && !qualityOverlay) {
@@ -200,20 +198,23 @@ async function runIngestUnlocked(
   const tools = pickTools(setup.tools, INGEST_TOOL_NAMES);
   const model = resolveRunnerModel(setup.config, 'default', opts.model);
 
-  const agentResult = await runAgentLoop({
+  const agentResult = await runMossbaseAgent({
     model,
-    system,
+    systemPrompt: system,
     prompt: buildIngestPrompt(
       resolved.source,
       resolvedKind,
       wrappedSource,
       opts.emphasis,
     ),
-    tools,
-    maxSteps: setup.config.agent.max_steps,
+    tools: Object.values(tools),
+    maxTurns: setup.config.agent.max_steps,
     temperature: setup.config.agent.temperature,
     abortSignal: opts.abortSignal,
-    onStepFinish: opts.onStepFinish,
+    onEvent: opts.onEvent,
+    vaultRoot: opts.vaultRoot,
+    sessionDir: defaultSessionDir(opts.vaultRoot),
+    sessionTask: 'ingest',
   });
 
   let diff: string | undefined;

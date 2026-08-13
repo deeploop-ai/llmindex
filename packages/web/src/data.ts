@@ -13,7 +13,6 @@ import {
   parseOKF,
   parseVaultConfig,
   rejectDraftBranch,
-  renderGraphHtml,
   runIngest,
   runLint,
   runLintDeterministic,
@@ -22,7 +21,8 @@ import {
   walkConcepts,
   withVaultLock,
   writeFileAtomic,
-  type AgentStepSummary,
+  type AgentEvent,
+  type AgentMessage,
   type GraphBundle,
   type LintReport,
   type OKFDocument,
@@ -35,6 +35,57 @@ import { WEB_VERSION } from './version.js';
 
 export interface StreamSink {
   send(event: string, data: unknown): void;
+}
+
+function assistantText(message: AgentMessage): string {
+  if (message.role !== 'assistant') {
+    return '';
+  }
+  return message.content
+    .filter((block) => block.type === 'text')
+    .map((block) => block.text)
+    .join('');
+}
+
+/**
+ * Per-turn aggregator that turns the pi event stream into the legacy SSE wire
+ * format: one `step` event at `turn_end` (carrying text + tool calls observed
+ * between `turn_start`/`turn_end`) and `delta` events from `text_delta`.
+ */
+function createStepAggregator(
+  send: StreamSink['send'],
+  options: { emitDeltas?: boolean } = {},
+): (event: AgentEvent) => void {
+  let stepNumber = 0;
+  let pendingToolCalls: Array<{ toolName: string; input: unknown }> = [];
+
+  return (event) => {
+    switch (event.type) {
+      case 'turn_start':
+        stepNumber += 1;
+        pendingToolCalls = [];
+        break;
+      case 'tool_execution_start':
+        pendingToolCalls.push({ toolName: event.toolName, input: event.args });
+        break;
+      case 'message_update':
+        if (
+          options.emitDeltas &&
+          event.assistantMessageEvent.type === 'text_delta'
+        ) {
+          send('delta', { text: event.assistantMessageEvent.delta });
+        }
+        break;
+      case 'turn_end':
+        send('step', {
+          stepNumber,
+          text: assistantText(event.message),
+          toolCalls: pendingToolCalls,
+        });
+        pendingToolCalls = [];
+        break;
+    }
+  };
 }
 
 export interface VaultMeta {
@@ -160,7 +211,6 @@ export interface VaultData {
   lintReport(): Promise<LintReport>;
   runDeepLint(input: DeepLintInput, sink: StreamSink): Promise<void>;
   graph(): GraphBundle;
-  graphHtml(): string;
   logLines(limit: number): Promise<string[]>;
   docs(): Promise<DocumentInfo[]>;
   gitStatus(): Promise<GitStatusInfo>;
@@ -260,7 +310,7 @@ export function createVaultData(vaultRoot: string): VaultData {
         const result = await runLint({
           vaultRoot: store.vaultRoot,
           fix: input.fix,
-          onStepFinish: (step: AgentStepSummary) => sink.send('step', step),
+          onEvent: createStepAggregator(sink.send),
         });
         sink.send('final', {
           status: result.status,
@@ -277,12 +327,6 @@ export function createVaultData(vaultRoot: string): VaultData {
     },
 
     graph: () => buildGraph(walkConcepts(store.vaultRoot)),
-
-    graphHtml: () =>
-      renderGraphHtml({
-        bundleRoot: store.vaultRoot,
-        bundleName: loadVaultConfig(store.vaultRoot).name,
-      }),
 
     logLines: async (limit) => {
       const log = await store.readLog();
@@ -373,15 +417,12 @@ export function createVaultData(vaultRoot: string): VaultData {
           question: input.question,
           save: input.save,
           abortSignal: input.abortSignal,
-          onTextDelta: (text) => sink.send('delta', { text }),
-          onStepFinish: (step: AgentStepSummary) => sink.send('step', step),
+          onEvent: createStepAggregator(sink.send, { emitDeltas: true }),
         });
         sink.send('final', {
           status: result.status,
           text: result.text,
           savedNotePath: result.savedNotePath,
-          totalSteps: result.totalSteps,
-          finishReason: result.finishReason,
         });
         sink.send('done', {});
       } catch (error) {
@@ -402,7 +443,7 @@ export function createVaultData(vaultRoot: string): VaultData {
           crawl: input.crawl,
           emphasis: input.emphasis,
           abortSignal: input.abortSignal,
-          onStepFinish: (step: AgentStepSummary) => sink.send('step', step),
+          onEvent: createStepAggregator(sink.send),
           onWarning: (message) => sink.send('warning', { message }),
         });
         sink.send('final', {

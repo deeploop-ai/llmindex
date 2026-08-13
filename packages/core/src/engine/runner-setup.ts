@@ -7,8 +7,7 @@ import { loadVaultConfig, type ModelSpec, type VaultConfig } from '../config/vau
 import { PolicyRunner } from '../policies/runner.js';
 import { createToolRegistry } from '../tools/registry.js';
 import type { ToolContext } from '../tools/context.js';
-import { resolveModel } from './model-registry.js';
-import type { LanguageModel } from 'ai';
+import { resolvePiModel, type ResolvedPiModel } from './models.js';
 
 export interface RunnerSetup {
   vaultRoot: string;
@@ -82,13 +81,13 @@ export function resolveRunnerModel(
   config: VaultConfig,
   tier: 'default' | 'flash' | 'lightweight',
   override?: ModelSpec,
-): LanguageModel {
+): ResolvedPiModel {
   const spec =
     override ??
     (tier === 'default'
       ? config.agent.default_model
       : config.agent.flash_model);
-  return resolveModel(spec);
+  return resolvePiModel(spec);
 }
 
 export function vaultExists(vaultRoot: string): boolean {

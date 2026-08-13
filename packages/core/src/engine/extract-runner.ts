@@ -41,7 +41,7 @@ import {
 import { createExtractToolRegistry } from '../tools/extract-tools.js';
 import type { ExtractToolContext } from '../tools/extract-context.js';
 import { buildSystemPrompt, createPromptContext } from './context.js';
-import { runAgentLoop } from './orchestrator.js';
+import { defaultSessionDir, runMossbaseAgent } from './agent-factory.js';
 import { resolveRunnerModel, vaultExists } from './runner-setup.js';
 import type { ExtractRunOptions, ExtractRunResult } from './types.js';
 import type { SourceKind } from '../adapters/types.js';
@@ -349,9 +349,7 @@ async function runExtractUnlocked(
           meta: { ...cached.meta, cached: true },
           cached: true,
           text: `Cache hit for ${relativeMarkdown}`,
-          steps: [],
-          finishReason: 'stop',
-          totalSteps: 0,
+          messages: [],
         };
       }
       opts.onWarning?.(
@@ -414,9 +412,7 @@ async function runExtractUnlocked(
       route: { mode: 'fallback', source: 'fallback' },
       meta: fallback.meta,
       text: `Fallback extraction wrote ${relativeMarkdown}`,
-      steps: [],
-      finishReason: 'stop',
-      totalSteps: 0,
+      messages: [],
     };
   }
 
@@ -436,9 +432,7 @@ async function runExtractUnlocked(
       route,
       meta: fallback.meta,
       text: `Fallback extraction wrote ${relativeMarkdown}`,
-      steps: [],
-      finishReason: 'stop',
-      totalSteps: 0,
+      messages: [],
     };
   }
 
@@ -462,9 +456,7 @@ async function runExtractUnlocked(
         route,
         meta: fallback.meta,
         text: `Fallback extraction wrote ${relativeMarkdown}`,
-        steps: [],
-        finishReason: 'stop',
-        totalSteps: 0,
+        messages: [],
       };
     }
     throw new MossbaseError('SKILL_ERROR', `Skill not found: ${selectedSkill}`);
@@ -511,9 +503,7 @@ async function runExtractUnlocked(
           route,
           meta,
           text: `Fast-path extraction wrote ${relativeMarkdown}`,
-          steps: [],
-          finishReason: 'stop',
-          totalSteps: 0,
+          messages: [],
         };
       } catch (error) {
         opts.onWarning?.(
@@ -560,9 +550,9 @@ async function runExtractUnlocked(
 
   let agentResult;
   try {
-    agentResult = await runAgentLoop({
+    agentResult = await runMossbaseAgent({
       model,
-      system,
+      systemPrompt: system,
       prompt: buildExtractPrompt({
         source: opts.source,
         extractKind,
@@ -571,11 +561,14 @@ async function runExtractUnlocked(
         routeSource: route.source,
         crawl: opts.crawl,
       }),
-      tools,
-      maxSteps: config.extraction.max_steps,
+      tools: Object.values(tools),
+      maxTurns: config.extraction.max_steps,
       temperature: config.agent.temperature,
       abortSignal: opts.abortSignal,
-      onStepFinish: opts.onStepFinish,
+      onEvent: opts.onEvent,
+      vaultRoot: opts.vaultRoot,
+      sessionDir: defaultSessionDir(opts.vaultRoot),
+      sessionTask: 'extract',
     });
   } catch (error) {
     if (canFallback(extractKind)) {
@@ -597,9 +590,7 @@ async function runExtractUnlocked(
         route,
         meta: fallback.meta,
         text: `Fallback extraction wrote ${relativeMarkdown}`,
-        steps: [],
-        finishReason: 'stop',
-        totalSteps: 0,
+        messages: [],
       };
     }
     throw error;
@@ -655,9 +646,7 @@ async function runExtractUnlocked(
         route,
         meta: fallback.meta,
         text: agentResult.text,
-        steps: agentResult.steps,
-        finishReason: agentResult.finishReason,
-        totalSteps: agentResult.totalSteps,
+        messages: agentResult.messages,
       };
     }
     throw new MossbaseError(
@@ -690,9 +679,7 @@ async function runExtractUnlocked(
     route,
     meta,
     text: agentResult.text,
-    steps: agentResult.steps,
-    finishReason: agentResult.finishReason,
-    totalSteps: agentResult.totalSteps,
+    messages: agentResult.messages,
   };
 }
 

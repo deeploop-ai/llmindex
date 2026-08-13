@@ -5,24 +5,37 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SimpleGitAdapter } from '../../src/adapters/simple-git.js';
 import { runRebuild } from '../../src/rebuild/runner.js';
 import { loadSourceManifest, saveSourceManifest } from '../../src/provenance/manifest.js';
-import { executeToolCalls } from './mock-model.js';
+import {
+  createResolvingStreamFn,
+  type FakeStreamCall,
+} from './fake-stream.js';
 
-vi.mock('ai', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('ai')>();
-  return {
-    ...actual,
-    generateText: vi.fn(),
-  };
-});
-
-vi.mock('../../src/engine/model-registry.js', () => ({
-  resolveModel: vi.fn(() => ({ modelId: 'mock-model' })),
+vi.mock('../../src/engine/models.js', () => ({
+  resolvePiModel: vi.fn(),
   parseModelOverride: vi.fn(),
+  createRetryStreamFn: vi.fn(),
+  createTemperatureStreamFn: (streamFn: unknown) => streamFn,
+  streamFn: vi.fn(),
 }));
 
-import { generateText } from 'ai';
+import { resolvePiModel } from '../../src/engine/models.js';
+import type { Model } from '@earendil-works/pi-ai';
 
-const mockedGenerateText = vi.mocked(generateText);
+const mockedResolvePiModel = vi.mocked(resolvePiModel);
+
+const FAKE_MODEL: Model<any> = {
+  id: 'faux-1',
+  name: 'Faux Model',
+  api: 'faux',
+  provider: 'faux',
+  baseUrl: 'http://localhost:0',
+  reasoning: false,
+  input: ['text'],
+  cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+  contextWindow: 128000,
+  maxTokens: 16384,
+};
+
 const tempDirs: string[] = [];
 
 afterEach(() => {
@@ -35,6 +48,19 @@ afterEach(() => {
     }
   }
 });
+
+function userPromptText(call: FakeStreamCall): string {
+  const message = call.context.messages.find((m) => m.role === 'user');
+  if (!message) {
+    return '';
+  }
+  if (typeof message.content === 'string') {
+    return message.content;
+  }
+  return message.content
+    .map((block) => (block.type === 'text' ? block.text : ''))
+    .join('');
+}
 
 async function initVaultGit(vaultRoot: string): Promise<void> {
   const git = new SimpleGitAdapter(vaultRoot);
@@ -78,6 +104,7 @@ function createVault(): string {
   );
   writeFileSync(join(root, '.mossbase', 'instructions.md'), 'E2E vault.');
   writeFileSync(join(root, 'index.md'), '# Index\n');
+  writeFileSync(join(root, '.gitignore'), '.mossbase/sessions/\n');
   return root;
 }
 
@@ -87,27 +114,25 @@ function createSourceFile(vaultRoot: string, name: string): string {
   return filePath.replace(/\\/g, '/');
 }
 
-function buildMockImplementation(sources: { uri: string; name: string }[], failingUri: string) {
-  return async (opts: {
-    system?: unknown;
-    prompt?: unknown;
-    tools?: import('ai').ToolSet;
-    onStepFinish?: (step: unknown) => void;
-  }) => {
-    const system = typeof opts.system === 'string' ? opts.system : '';
-    const prompt = typeof opts.prompt === 'string' ? opts.prompt : '';
+function buildMockImplementation(
+  sources: { uri: string; name: string }[],
+  failingUri: string,
+): FakeStreamCall[] {
+  const calls: FakeStreamCall[] = [];
+  const perSourceCalls = new Map<string, number>();
+
+  const { streamFn } = createResolvingStreamFn((context, options) => {
+    calls.push({ model: FAKE_MODEL, context, options });
+    const system = context.systemPrompt ?? '';
+    const prompt = userPromptText(calls[calls.length - 1]);
 
     // Tuning pass: return a minimal result so the ingest run proceeds.
     if (system.includes('Tuning Agent')) {
-      return {
-        text: 'No tuning overlay.',
-        finishReason: 'stop',
-        steps: [],
-      } as Awaited<ReturnType<typeof generateText>>;
+      return { text: 'No tuning overlay.' };
     }
 
     if (failingUri && prompt.includes(failingUri)) {
-      throw new Error(`Mock failure for ${failingUri}`);
+      return { error: `Mock failure for ${failingUri}` };
     }
 
     const matched = sources.find((s) => prompt.includes(s.uri));
@@ -115,52 +140,46 @@ function buildMockImplementation(sources: { uri: string; name: string }[], faili
       throw new Error(`Unexpected source in prompt: ${prompt}`);
     }
 
-    const toolCalls = [
-      {
-        toolName: 'read_page',
-        input: {
-          path: `topics/${matched.name}.md`,
-        },
-      },
-      {
-        toolName: 'write_page',
-        input: {
-          path: `topics/${matched.name}.md`,
-          frontmatter: {
-            type: 'Concept',
-            title: matched.name,
-            description: `${matched.name} concept`,
+    const count = perSourceCalls.get(matched.uri) ?? 0;
+    perSourceCalls.set(matched.uri, count + 1);
+
+    if (count === 0) {
+      return {
+        toolCalls: [
+          { name: 'read_page', arguments: { path: `topics/${matched.name}.md` } },
+          {
+            name: 'write_page',
+            arguments: {
+              path: `topics/${matched.name}.md`,
+              frontmatter: {
+                type: 'Concept',
+                title: matched.name,
+                description: `${matched.name} concept`,
+              },
+              body: [
+                `# ${matched.name}`,
+                '',
+                `Content for ${matched.name}.`,
+                '',
+                '# Citations',
+                '',
+                `- [${matched.name}](${matched.uri})`,
+              ].join('\n'),
+            },
           },
-          body: [
-            `# ${matched.name}`,
-            '',
-            `Content for ${matched.name}.`,
-            '',
-            '# Citations',
-            '',
-            `- [${matched.name}](${matched.uri})`,
-          ].join('\n'),
-        },
-      },
-    ];
+        ],
+      };
+    }
 
-    await executeToolCalls(opts.tools ?? {}, toolCalls);
+    return { text: `Ingested ${matched.name}` };
+  });
 
-    const summary = {
-      text: `Ingested ${matched.name}`,
-      toolCalls: toolCalls.map((call) => ({
-        toolName: call.toolName,
-        input: call.input,
-      })),
-    };
-    opts.onStepFinish?.(summary);
-
-    return {
-      text: `Ingested ${matched.name}`,
-      finishReason: 'stop',
-      steps: [summary],
-    } as Awaited<ReturnType<typeof generateText>>;
-  };
+  mockedResolvePiModel.mockReturnValue({
+    model: FAKE_MODEL,
+    streamFn,
+    getApiKey: () => 'test-key',
+  });
+  return calls;
 }
 
 describe('E2E rebuild failure isolation and resume @e2e', () => {
@@ -191,9 +210,7 @@ describe('E2E rebuild failure isolation and resume @e2e', () => {
       );
 
       // First rebuild: source B fails, A and C succeed.
-      mockedGenerateText.mockImplementation(
-        buildMockImplementation(sources, sourceB),
-      );
+      buildMockImplementation(sources, sourceB);
 
       const firstReport = await runRebuild({
         vaultRoot,
@@ -231,10 +248,8 @@ describe('E2E rebuild failure isolation and resume @e2e', () => {
       ).toBe(false);
 
       // Resume: only source B should be retried.
-      mockedGenerateText.mockClear();
-      mockedGenerateText.mockImplementation(
-        buildMockImplementation(sources, ''), // no failing URI on resume
-      );
+      vi.clearAllMocks();
+      const resumeCalls = buildMockImplementation(sources, '');
 
       const resumeReport = await runRebuild({
         vaultRoot,
@@ -249,19 +264,17 @@ describe('E2E rebuild failure isolation and resume @e2e', () => {
       expect(existsSync(join(vaultRoot, 'topics', 'source-b.md'))).toBe(true);
 
       // Verify only source B was processed during resume: every ingest prompt
-      // observed after mockClear must mention source B.
-      const ingestCallsAfterResume = mockedGenerateText.mock.calls.filter(
-        (call) => {
-          const system = typeof call[0]?.system === 'string' ? call[0].system : '';
-          return system.includes('Ingest Agent');
-        },
+      // observed after the reset must mention source B. pi splits the
+      // tool-call turn and the final text turn into two separate LLM calls.
+      const ingestCallsAfterResume = resumeCalls.filter(
+        (call) => (call.context.systemPrompt ?? '').includes('Ingest Agent'),
       );
-      expect(ingestCallsAfterResume).toHaveLength(1);
-      const resumedPrompt =
-        typeof ingestCallsAfterResume[0]?.[0]?.prompt === 'string'
-          ? ingestCallsAfterResume[0][0].prompt
-          : '';
-      expect(resumedPrompt).toContain(sourceB);
+      expect(ingestCallsAfterResume).toHaveLength(2);
+      for (const call of ingestCallsAfterResume) {
+        expect(userPromptText(call)).toContain(sourceB);
+        expect(userPromptText(call)).not.toContain(sourceA);
+        expect(userPromptText(call)).not.toContain(sourceC);
+      }
 
       const manifestAfterResume = loadSourceManifest(vaultRoot);
       expect(

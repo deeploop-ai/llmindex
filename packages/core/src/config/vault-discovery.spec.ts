@@ -83,6 +83,11 @@ describe('discoverVaultPath', () => {
     vi.spyOn(userPaths, 'getUserConfigDir').mockReturnValue(userConfigDir);
 
     expect(isVaultRoot(fakeHome)).toBe(false);
-    expect(findVaultInAncestors(join(fakeHome, 'projects', 'app'))).toBeUndefined();
+    expect(isVaultRoot(userConfigDir)).toBe(false);
+    // Discovery must not resolve to the (fake) user config home even when the
+    // real user home above it happens to contain a vault.
+    expect(findVaultInAncestors(join(fakeHome, 'projects', 'app'))).not.toBe(
+      fakeHome,
+    );
   });
 });

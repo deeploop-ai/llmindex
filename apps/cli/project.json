@@ -26,7 +26,7 @@
           }
         ],
         "esbuildOptions": {
-          "target": "node20",
+          "target": "node22",
           "sourcemap": true,
           "banner": {
             "js": "import { createRequire } from 'module'; const require = createRequire(import.meta.url);"
@@ -37,7 +37,7 @@
         "development": {},
         "production": {
           "esbuildOptions": {
-            "target": "node20",
+            "target": "node22",
             "sourcemap": false
           }
         }

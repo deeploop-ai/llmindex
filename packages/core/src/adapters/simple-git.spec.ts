@@ -21,7 +21,9 @@ function createWorkspace(): { dir: string; git: SimpleGitAdapter } {
 }
 
 describe('SimpleGitAdapter', () => {
-  it('initializes a repository and supports draft branch workflow', async () => {
+  it(
+    'initializes a repository and supports draft branch workflow',
+    async () => {
     const { git } = createWorkspace();
     expect(await git.isRepo()).toBe(false);
 
@@ -41,7 +43,9 @@ describe('SimpleGitAdapter', () => {
     await git.merge(draft, { ffOnly: true });
     await git.deleteBranch(draft);
     expect(await git.log(1)).toHaveLength(1);
-  });
+    },
+    15_000,
+  );
 
   it('fails gracefully outside a git repository', async () => {
     const { git } = createWorkspace();

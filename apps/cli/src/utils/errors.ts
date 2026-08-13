@@ -1,5 +1,5 @@
 import { consola } from 'consola';
-import { MossbaseError } from '@mossbase/core';
+import { MossbaseError, type AgentEvent } from '@mossbase/core';
 import { ExitCode, type ExitCodeValue } from '../exit-codes.js';
 
 export function handleCommandError(error: unknown): never {
@@ -39,4 +39,27 @@ function mapMossbaseErrorToExit(error: MossbaseError): ExitCodeValue {
 
 export function logAgentStep(toolName: string, input: unknown): void {
   consola.info(`→ ${toolName}`, input ?? '');
+}
+
+/** Build an `onEvent` handler that prints tool-call activity like before. */
+export function createStepEventLogger(): (event: AgentEvent) => void {
+  return (event) => {
+    if (event.type === 'tool_execution_start') {
+      logAgentStep(event.toolName, event.args);
+    } else if (event.type === 'tool_execution_end' && event.isError) {
+      const result = event.result as { content?: unknown[] } | null | undefined;
+      const detail = (result?.content ?? [])
+        .filter((block): block is { type: string; text?: string } =>
+          Boolean(
+            block &&
+              typeof block === 'object' &&
+              'type' in block &&
+              (block as { type: string }).type === 'text',
+          ),
+        )
+        .map((block) => block.text ?? '')
+        .join('');
+      consola.warn(`→ ${event.toolName} failed: ${detail || 'tool error'}`);
+    }
+  };
 }

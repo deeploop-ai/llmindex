@@ -13,8 +13,6 @@ import { startSse } from './sse.js';
 
 const APP_CSP =
   "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self' blob:; worker-src 'self' blob:; font-src 'self' data:";
-const GRAPH_CSP =
-  "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https:; img-src 'self' data:; connect-src 'self' https: http:; font-src 'self' data: https: http:";
 
 const pkgRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const UI_DIR = join(pkgRoot, 'dist', 'ui');
@@ -44,20 +42,6 @@ function sendJson(res: ServerResponse, status: number, body: unknown): void {
 function sendText(res: ServerResponse, status: number, body: string): void {
   res.writeHead(status, {
     'content-type': 'text/plain; charset=utf-8',
-    'cache-control': 'no-store',
-  });
-  res.end(body);
-}
-
-function sendHtml(
-  res: ServerResponse,
-  status: number,
-  body: string,
-  csp: string,
-): void {
-  res.writeHead(status, {
-    'content-type': 'text/html; charset=utf-8',
-    'content-security-policy': csp,
     'cache-control': 'no-store',
   });
   res.end(body);
@@ -443,10 +427,6 @@ export function createRouter(data: VaultData): Router {
         }
         if (pathname === '/api/graph' && method === 'GET') {
           sendJson(res, 200, data.graph());
-          return;
-        }
-        if (pathname === '/api/graph/html' && method === 'GET') {
-          sendHtml(res, 200, data.graphHtml(), GRAPH_CSP);
           return;
         }
         if (pathname === '/api/lint' && method === 'GET') {
