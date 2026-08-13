@@ -4,7 +4,7 @@ import jsoncEslintParser from 'jsonc-eslint-parser';
 export default [
   ...baseConfig,
   {
-    files: ['**/*.ts', '**/*.tsx', '**/*.js'],
+    files: ['**/*.ts', '**/*.js'],
     rules: {},
   },
   {
@@ -20,10 +20,7 @@ export default [
           ignoredDependencies: [
             '@mossbase/core',
             'vite',
-            'react',
-            'ink',
-            'ink-text-input',
-            'ink-spinner',
+            '@earendil-works/pi-tui',
           ],
         },
       ],

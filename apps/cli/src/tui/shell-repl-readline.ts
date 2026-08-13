@@ -206,9 +206,22 @@ export async function runReadlineShell(vaultArg?: string): Promise<void> {
 
   const rl = readline.createInterface({ input, output });
 
+  // rl.question rejects with "readline was closed" when the input stream ends
+  // (e.g. pipe EOF). Treat that as a normal exit rather than an error.
+  async function ask(prompt: string): Promise<string | undefined> {
+    try {
+      return await rl.question(prompt);
+    } catch {
+      return undefined;
+    }
+  }
+
   try {
     for (;;) {
-      const message = (await rl.question('> ')).trim();
+      const message = (await ask('> '))?.trim();
+      if (message === undefined) {
+        break;
+      }
       if (!message) {
         continue;
       }

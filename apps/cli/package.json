@@ -32,20 +32,16 @@
     "mossbase": "./dist/main.js"
   },
   "dependencies": {
+    "@earendil-works/pi-tui": "0.84.1",
     "@mossbase/core": "workspace:*",
     "@mossbase/mcp-server": "workspace:^",
     "@mossbase/web": "workspace:^",
     "citty": "^0.2.2",
     "consola": "^3.4.2",
-    "ink": "^7.1.0",
-    "ink-spinner": "^5.0.0",
-    "ink-text-input": "^6.0.0",
     "open": "^11.0.0",
-    "pathe": "^2.0.3",
-    "react": "^19.2.7"
+    "pathe": "^2.0.3"
   },
   "devDependencies": {
-    "@types/react": "^19.2.17",
     "vite": "^8.0.0"
   },
   "nx": {
