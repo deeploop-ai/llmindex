@@ -1,8 +1,7 @@
-# 长文本与多模态：Resource → View → Page
+# 长文本与多模态：推导过程稿
 
-> **状态：** 📝 过程稿 v1.3 — 竞品与修订记录  
-> **日期：** 2026-08-13  
-> **请审 / 请实现：** 干净的产品与架构规格见 **[product-architecture.md](product-architecture.md)**。本文不再作为 SSOT。  
+> **状态：** 📝 过程稿 — 竞品与修订记录。名词以 [CONTEXT.md](../CONTEXT.md) 为准（不要再用 Resource/View；产物叫 Body，不叫 Extract）。  
+> **请实现：** [product-architecture.md](product-architecture.md) v0.6。本文不是 SSOT。  
 > **索引：** [DOC-STATUS.md](DOC-STATUS.md)
 
 ---

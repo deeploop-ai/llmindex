@@ -1,15 +1,16 @@
 # Mossbase — Phase 2 开发计划（个人与小团队）
 
-> **文档状态：** 🚧 **活跃** — M11 ✅ 已完成（2026-06-30）；**当前焦点 M12**（Works 基础设施）。  
-> 完成度索引：[DOC-STATUS.md](DOC-STATUS.md)
+> **文档状态：** 🚧 **活跃** — M11 ✅ 已完成（2026-06-30）；**当前焦点 M12**（CAS Source + Outline/Body）。  
+> 完成度索引：[DOC-STATUS.md](DOC-STATUS.md)  
+> 2a 规格：[product-architecture.md](product-architecture.md) v0.6 · 词汇：[CONTEXT.md](../CONTEXT.md)
 
-**日期：** 2026-06-30  
+**日期：** 2026-08-14  
 **周期：** 6–14 个月（Phase 2a：0–8 周 · Phase 2b：8–20 周 · Phase 2c：按需）  
 **定位：** 个人研究者、独立开发者、5–15 人小团队 — **不**以企业数据目录 / Dataplex 同步为主叙事  
 
-**北极星指标：** 7 天内发生第二次主动 `ingest` / `read` 的用户占比  
+**北极星指标：** 7 天内发生第二次主动 `ingest` 的用户占比  
 
-> 上下文：[产品设计 v0.2](product-design.md) · [Phase 1 计划](phase-1-plan.md) · [Serial Read 设计](serial-read-design.md) · [质量待办](quality-todo.md)
+> 上下文：[产品架构 v0.6](product-architecture.md) · [产品设计 v0.2](product-design.md) · [Phase 1 计划](phase-1-plan.md) · [质量待办](quality-todo.md)
 
 ---
 
@@ -21,8 +22,8 @@ Phase 1 已验证 **Ingest → Query → Lint → Approve** 核心环。Phase 2 
 
 | 瓶颈 | 用户场景 | Phase 2 答案 |
 |------|----------|--------------|
-| **读不进** | 整本书、几百页 PDF、系列文章 | `mossbase read`（Serial Read 编排） |
-| **信不过** | vault 变大后不敢 approve；溯源断裂 | Provenance 写回闭环 + E2E + lint 加固 |
+| **读不进** | 整本书、几百页 PDF、系列文章、表快照 | 同一条 `ingest`：Source → Outline/Body → 按节点 Compile |
+| **信不过** | vault 变大后不敢 approve；溯源断裂；再 ingest 盖掉人工修改 | Provenance 写回 + Page/Body Pin + draft 批准 |
 | **查不准 / 分不出** | >100 页检索漏页；想分享给队友 | Local Discover + 混合检索 + `publish` |
 
 ### 1.2 非目标（Phase 2 明确不做）
@@ -32,7 +33,8 @@ Phase 1 已验证 **Ingest → Query → Lint → Approve** 核心环。Phase 2 
 | `@mossbase/catalog-bridge` / mdcode sync | 个人用户无 Dataplex；小团队用 Git 即可 | Phase 3+ 或按需分支 |
 | Dataplex / BigQuery 实时连接器 | 企业基础设施依赖 | Phase 3 可选 |
 | RBAC / 审计日志 / 托管 SaaS | 超出小团队刚需 | Phase 3 |
-| Web UI / Desktop 应用 | 核心环未稳前不做大 UI 投入 | Phase 2b 末期评估 |
+| `mossbase read` / Work 子系统 / Book Agent | 已否决；长文走 `ingest` + `runCompile` | — |
+| Web UI / Desktop 应用 | 只读 Web 已落地；不做大 UI 投入 | 已有 `mossbase web` |
 | Context A/B eval 平台 | 先有本地 retrieval eval 即可 | Phase 2b 最小集 |
 
 ### 1.3 与 Google Knowledge Catalog 的关系
@@ -51,10 +53,10 @@ Phase 1 已验证 **Ingest → Query → Lint → Approve** 核心环。Phase 2 
 |------|---------|----------|------|
 | Provenance 写回闭环 | ingest prompt + policies | 页 frontmatter 含 `sources` / `verified_at` | ✅ M11 |
 | E2E 信任测试 | `packages/core/test/e2e/` | CI 全链路绿 | ✅ M11 |
-| Serial Read 编排 | `packages/core/src/works/` | `mossbase read` | 📋 M12–M14 |
-| 书级 Tuning | `packages/core/src/engine/book-tuning-runner.ts` | 整书 ingest 质量 | 📋 M13 |
-| 图片附件 ingest | extract skill + ingest 适配 | 本地图片进 vault | 📋 M15 |
-| MCP `run_read` | `packages/mcp/` | Cherry Studio 长文入库 | 📋 M14 |
+| CAS Source + Outline/Body | `packages/core/src/compile/` | `sources/raw/sha256/`、`outline.md`、`nodes/*.md` | 📋 M12 |
+| `runCompile` 多节点编排 | `compile-runner.ts` | `ingest ./book.pdf --phase structure --force --spans` | 📋 M13 |
+| CLI / MCP / Web / status | ingest + mcp + web | 大纲进度；query 可读一个 Span | 📋 M14 |
+| crawl=N Source + 散图 | crawl + `source-file` | 不再拼成一书；`ingest ./x.png` | 📋 M15 |
 
 ### Phase 2b（8–20 周）— 查得准 + 分得出去
 
@@ -80,22 +82,24 @@ Phase 1 已验证 **Ingest → Query → Lint → Approve** 核心环。Phase 2 
 ```
 Phase 2a（Week 1–8）— 信任 + 长文
 ──────────────────────────────────
-M11: Provenance 写回 + E2E           (W1–2)  ✅ 已完成
-M12: Works 基础设施                  (W2–3)  ← 当前
-M13: Serial Read 核心编排            (W3–5)
-M14: mossbase read CLI + MCP           (W5–6)
-M15: 图片 ingest + 体验收尾          (W6–8)
+M11: Provenance 写回 + E2E           ✅ 已完成
+M12: CAS Source + Outline/Body       (W1–2)  ← 当前
+M13: runCompile 多节点编排           (W2–4)
+M14: CLI / MCP / Web / query Span    (W4–6)
+M15: crawl 分源 + 散图 + e2e         (W6–8)
 
-Phase 2b（Week 9–20）— 检索 + 分享
+Phase 2b（Week 9–20）— 检索 + 修正 + 分享
 ──────────────────────────────────
 M16: Local Discover                  (W9–11)
 M17: 混合检索 @mossbase/search         (W11–14)
 M18: mossbase publish                  (W14–16)
-M19: Retrieval eval + Query UX       (W16–18)
+M19: NL Revise + Retrieval eval      (W16–18)
 M20: 文档 + 示例 + Phase 2 收尾      (W18–20)
 ```
 
-依赖关系：M11 可与 M12 并行；M13 依赖 M12；M14 依赖 M13；M16–M18 可部分并行。
+依赖关系：M13 依赖 M12；M14 依赖 M13；M15 依赖 M14 的入口。M16–M18 可部分并行。NL Revise 在 M19，不挡 2a。
+
+切片对照：[product-architecture.md §16](product-architecture.md#16-实施切片)。
 
 ---
 
@@ -140,170 +144,168 @@ M20: 文档 + 示例 + Phase 2 收尾      (W18–20)
 
 ---
 
-### Milestone 12：Works 基础设施（Week 2–3）📋 未开始
+### Milestone 12：CAS Source + Outline / Body（Week 1–2）📋 未开始
 
-**目标：** Work Manifest 读写、章节拆分、状态持久化 — 无 LLM 的确定性层。
+**目标：** 身份与磁盘先立住。无 LLM。**不**创建 `packages/core/src/works/`。
 
-> 设计细节：[Serial Read 设计 §4–6](serial-read-design.md)
+> 规格：[product-architecture.md](product-architecture.md) §7–8 · [ADR 0001](adr/0001-content-addressed-source.md)
 
-#### 12.1 Work Manifest
-
-| ID | 任务 | 文件 | 验收标准 |
-|----|------|------|----------|
-| 12.1.1 | 定义 `WorkManifest` / `ChapterEntry` TypeScript 类型 | `packages/core/src/works/types.ts` | Zod schema 校验 |
-| 12.1.2 | `loadWorkManifest` / `saveWorkManifest` | `packages/core/src/works/manifest.ts` | 读写 `sources/works/<id>.yaml` |
-| 12.1.3 | 可选 sidecar `.mossbase/works/<id>.state.json` | `packages/core/src/works/state.ts` | 长跑任务不频繁 rewrite yaml |
-| 12.1.4 | `initWorkManifest`：从 CLI 参数生成初始 manifest | `packages/core/src/works/init.ts` | `--init-work` 可用 |
-| 12.1.5 | 单测：manifest round-trip + 非法 schema 拒绝 | `packages/core/src/works/manifest.spec.ts` | 覆盖率 >90% |
-
-#### 12.2 章节拆分 `splitChapters`
+#### 12.1 类型与配置
 
 | ID | 任务 | 文件 | 验收标准 |
 |----|------|------|----------|
-| 12.2.1 | `heading` 策略：按 regex 切分 | `packages/core/src/works/split-chapters.ts` | fixture：3 章输入 → 3 文件 |
-| 12.2.2 | `files` 策略：扫描目录注册 chapters | 同上 | crawl 多页输出可直接注册 |
-| 12.2.3 | `toc` 策略（P1）：解析目录区块 | 同上 | 至少 1 个真实书籍 fixture |
-| 12.2.4 | `minChars` / `maxChars` 二次切分 | 同上 | 超长章按段落切 |
-| 12.2.5 | 输出更新 manifest `chapters[]` | 同上 | 每章含 id/title/path/status |
+| 12.1.1 | `SourceRecord` / `OutlineNode` / `Span` / `CompileState` / `CompileReport` | `packages/core/src/compile/types.ts` | 与规格 §11 字段一致 |
+| 12.1.2 | `compile.*` 配置默认值（`page_window: 10`、`structure_stop_pages: 40`） | `vault-config.ts` | schema + 单测 |
+| 12.1.3 | `BUDGET_EXCEEDED` 错误码 | `errors.ts` | CLI 映射 `USER_ERROR` |
 
-#### 12.3 Vault 配置扩展
+#### 12.2 CAS 与 Source 身份
 
 | ID | 任务 | 文件 | 验收标准 |
 |----|------|------|----------|
-| 12.3.1 | `works` 配置段默认值 | `packages/core/src/config/vault-config.ts` | `default_max_steps`、`commit_every` |
-| 12.3.2 | schema pack `personal` / `research` 补充 works 说明 | `schema-packs/*/README.md` | 用户知道放 PDF 路径 |
+| 12.2.1 | 写入 `sources/raw/sha256/ab/cd/<hash>.<ext>`；读旧 `raw/<slug>` | `archive-original.ts` | 双读单测 |
+| 12.2.2 | 新 Source `id = sha256:<hex>`；`locators[]` 追加 | `provenance/manifest.ts` | 同 hash 两路径 → 一条记录 |
+| 12.2.3 | 同路径新字节 → 新 Source，旧记录保留 | 同上 | 单测 |
+| 12.2.4 | 旧 slug id 仍能按 id 查到（迁移期） | `sourceManifestId` 保留作查找 | 旧 fixture 不炸 |
+
+#### 12.3 Outline / Body 落盘
+
+| ID | 任务 | 文件 | 验收标准 |
+|----|------|------|----------|
+| 12.3.1 | extract 写链路允许 `outline.md` + `nodes/*.md` + assets | 规格 §8 所列 extraction 文件 | 清理不误删节点文件 |
+| 12.3.2 | 无 skill PDF fallback：页窗物化 `nodes/pXXX-YYY.md` | `fallback-extract.ts` | fixture 20 页 → 2 个节点文件 |
+| 12.3.3 | 短文仍可单文件 `.md`（一根节点） | `resolve-output.ts` | 现有 extract 测试绿 |
+
+#### 12.4 wiki glob
+
+| ID | 任务 | 文件 | 验收标准 |
+|----|------|------|----------|
+| 12.4.1 | `isWikiPagePath`：排除 `sources/`、`index.md`、`log.md`、redirect | `okf/wiki-glob.ts` | 单测 |
+| 12.4.2 | `listPages` / `search-kb` / graph / index-builder / `write_page` 全改 | 各调用点 | `write_page` deny `sources/**` |
 
 **M12 退出标准：**
 
-- [ ] `splitChapters({ strategy: 'heading' })` 对测试 PDF/MD 产出预期章节数
-- [ ] manifest 可 resume：记录 `completed_chapters` / `failed_chapters`
+- [ ] 同一 PDF 从两个路径 ingest acquire，manifest 只有一条 Source
+- [ ] 页窗 PDF 能写出 `outline.md` + `nodes/p*.md`
+- [ ] `search_kb` 打不到 `sources/extracted/**` 和 `index.md`
 
 ---
 
-### Milestone 13：Serial Read 核心编排（Week 3–5）
+### Milestone 13：`runCompile` 多节点编排（Week 2–4）
 
-**目标：** `runSerialIngest` 串联 extract → split → plan → ingest × N → finalize。
+**目标：** 一条管道走完 acquire → structure → plan → Compile × Span → finalize。短文走单节点外壳，黄金测试不许变。
 
-#### 13.1 书级 Tuning `runBookTuning`
+> 规格：§2.1、§5、§6、§12 · [ADR 0002](adr/0002-compile-reads-body.md)
 
-| ID | 任务 | 文件 | 验收标准 |
-|----|------|------|----------|
-| 13.1.1 | 新增 prompt `book-tuning.md` | `packages/core/src/engine/prompts/book-tuning.md` | 只读；输出 overlay + proposed_pages |
-| 13.1.2 | `runBookTuning` runner | `packages/core/src/engine/book-tuning-runner.ts` | 输入：manifest + TOC/首章 16KB + list_pages |
-| 13.1.3 | 输出 `qualityOverlay` 缓存到 `.mossbase/works/<id>.overlay.md` | `packages/core/src/works/overlay.ts` | 后续章 ingest 注入 |
-| 13.1.4 | 创建空 `synthesis_page` 骨架（若不存在） | book-tuning-runner | frontmatter 合规 |
-| 13.1.5 | 单测：mock model 返回固定 overlay | `book-tuning-runner.spec.ts` | 不调用真实 API |
-
-#### 13.2 `runSerialIngest` 编排器
+#### 13.1 大纲与 Span
 
 | ID | 任务 | 文件 | 验收标准 |
 |----|------|------|----------|
-| 13.2.1 | 实现 `SerialIngestOptions` / `SerialIngestReport` | `packages/core/src/works/serial-ingest-runner.ts` | 接口同 [serial-read-design §5.1](serial-read-design.md) |
-| 13.2.2 | 阶段 `extract`：条件调用 `runExtract` | 同上 | cache 命中跳过 |
-| 13.2.3 | 阶段 `split`：调用 `splitChapters` | 同上 | 更新 manifest |
-| 13.2.4 | 阶段 `plan`：调用 `runBookTuning`（尊重 `skip_tuning`） | 同上 | `after_first` 默认 |
-| 13.2.5 | 阶段 `ingest`：循环 `runIngest` per chapter | 同上 | `noExtract: true`, emphasis 模板渲染 |
-| 13.2.6 | 阶段 `finalize`：`regenerateIndexes` + 可选 git commit | 同上 | 与 `commit_every` 策略一致 |
-| 13.2.7 | Draft 分支：`mossbase/draft/read-<work>-<ts>` | 同上 | 复用 `SimpleGitAdapter` |
-| 13.2.8 | Resume / retryFailed / stopOnError 语义 | 同上 | 单测覆盖 |
-| 13.2.9 | `onChapterStart` / `onChapterComplete` 回调 | 同上 | CLI 进度条可用 |
+| 13.1.1 | 解析 `outline.md` → `OutlineNode[]` | `compile/outline.ts` | 手改后的目录能 round-trip |
+| 13.1.2 | 节点 → `Span[]`（`--spans 3-5` = 三步） | `compile/spans.ts` | 单测 |
+| 13.1.3 | Recut 合并：拼接 Body，Pin 跟着走 | `compile/recut.ts` | 两文件 → 一文件 |
+| 13.1.4 | Void：删节点 Body；再 structure 只重写它 | `compile/void.ts` | 钉住的其它节点不动 |
+| 13.1.5 | `page_count>40` 默认停在 structure | compile-runner | 无 `--force` 退出 0 |
 
-#### 13.3 Ingest prompt 扩展
+#### 13.2 编排器
 
 | ID | 任务 | 文件 | 验收标准 |
 |----|------|------|----------|
-| 13.3.1 | `ingest.md` 增加 `{{serial_context}}` 块 | `packages/core/src/engine/prompts/ingest.md` | 串行 ingest 时注入章序号 |
-| 13.3.2 | ingest-runner 传入 serial 上下文 | `packages/core/src/engine/ingest-runner.ts` | 单次 ingest 行为不变 |
+| 13.2.1 | `runCompile` + `CompileOptions` | `compile/compile-runner.ts` | 只持一把 `withVaultLock` |
+| 13.2.2 | `runIngestUnlocked` | `ingest-runner.ts` | 编排器不再抢锁 |
+| 13.2.3 | 单节点外壳：不传 `compileContext`；draft 名/时机与今日相同 | 同上 | CLI 黄金测试 |
+| 13.2.4 | 多节点：一条 `ingest-<sourceId>-*` draft；每节点 `noDraft` | 同上 | 拒绝只看本 Source 的 draft |
+| 13.2.5 | 每节点 `source` = Body 文件；去掉节点内 `git_commit` / `write_index` / 无界 `read_source` | `pick-tools.ts` + `ingest.md` | agent 读不到其它窗 |
+| 13.2.6 | `--resume` / `--retry-failed` / `BUDGET_EXCEEDED` | compile-runner | 单测 |
+| 13.2.7 | rebuild：外层一条 `rebuild-*`；每源 `noDraft` | `rebuild/runner.ts` | 拆掉全书一 journal |
+| 13.2.8 | Page Pin：`write_page` / augment 不覆盖 `verified.by: human` | `page-tools.ts`、`augment.ts` | 单测 |
 
-#### 13.4 集成测试
+#### 13.3 Tuning
 
 | ID | 任务 | 文件 | 验收标准 |
 |----|------|------|----------|
-| 13.4.1 | Fixture：10 章短 MD 书 + mock ingest | `packages/core/test/e2e/serial-read.spec.ts` | 10 章 complete；synthesis 页更新 |
-| 13.4.2 | Resume：中断后重跑跳过 complete 章 | 同上 | 仅跑剩余章 |
-| 13.4.3 | 示例 `examples/short-book/` | `examples/short-book/` | README 可复现 |
+| 13.3.1 | 多节点 tuning 一次：读大纲 + `list_pages`，不读全书 | `tuning-runner.ts` | overlay 写入 `.mossbase/compile/<id>.overlay.md` |
 
 **M13 退出标准：**
 
-- [ ] `runSerialIngest({ phase: 'auto' })` 对 10 章 fixture 全书完成
-- [ ] draft 分支上概念页交叉链接可 `mossbase graph` 可视化
-- [ ] 失败章记入 `failed_chapters`，`--retry-failed` 可重跑
+- [ ] `mossbase ingest ./article.md` 与 M11 基线 Page 集合/draft 名一致
+- [ ] `ingest ./book.pdf --force` 对页窗 fixture：每节点独立 Body，draft 一条，`--resume` 跳过 complete
+- [ ] 钉住的段落再 Compile 不被改写
 
 ---
 
-### Milestone 14：`mossbase read` CLI + MCP（Week 5–6）
+### Milestone 14：入口与查询（Week 4–6）
 
-**目标：** 产品层暴露 Read 操作；MCP 支持异步长任务。
+**目标：** 人能看见大纲、按节点恢复、query 能打开一个 Span。没有 `read` 命令。
 
-#### 14.1 CLI 命令
-
-| ID | 任务 | 文件 | 验收标准 |
-|----|------|------|----------|
-| 14.1.1 | `mossbase read <source> --work <id>` | `apps/cli/src/commands/read.ts` | 调用 `runSerialIngest` |
-| 14.1.2 | Flags：`--phase` `--resume` `--retry-failed` `--dry-run` `--init-work` | 同上 | 与 design §9.1 一致 |
-| 14.1.3 | `--init-work` 从 PDF/路径自动创建 manifest | 同上 | 合理默认 split=heading |
-| 14.1.4 | 进度输出：章 N/M + 当前阶段 | 同上 | TUI 与非 TUI 均可读 |
-| 14.1.5 | 注册到 citty 命令树 | `apps/cli/src/main.ts` | `mossbase read --help` |
-| 14.1.6 | CLI 参考文档 | `docs/cli-reference.md` | 含示例 |
-
-#### 14.2 MCP
+#### 14.1 查询工具
 
 | ID | 任务 | 文件 | 验收标准 |
 |----|------|------|----------|
-| 14.2.1 | `run_read` / `run_read_status` schema | `packages/mcp/src/mcp-tools.ts` | async 默认 true |
-| 14.2.2 | Job type 扩展 `'read'` | `packages/mcp/src/mcp-jobs.ts` | 状态含 chapter 进度 |
-| 14.2.3 | MCP capabilities：read 归入 agent 级 | `packages/mcp/src/capabilities.ts` | 默认暴露 |
-| 14.2.4 | MCP 单测 | `packages/mcp/src/mcp-jobs.spec.ts` | mock serial ingest |
+| 14.1.1 | `get_structure` / `get_span` / `read_asset` | `tools/structure-tools.ts` | query 最多读一个 Span |
+| 14.1.2 | `resolveSpan` | `compile/span.ts` | 缺文件不抛 |
+| 14.1.3 | capabilities + `QUERY_TOOL_NAMES` | `packages/mcp` + `pick-tools.ts` | 无 `run_read` |
 
-#### 14.3 Shell REPL
+#### 14.2 CLI / status
 
 | ID | 任务 | 文件 | 验收标准 |
 |----|------|------|----------|
-| 14.3.1 | `executeShellTask` 支持 `read` task | `packages/core/src/shell/dispatch.ts` | 自然语言「读这本书」可路由 |
-| 14.3.2 | Shell prompt 补充 read 说明 | `packages/core/src/engine/prompts/shell.md` | — |
+| 14.2.1 | `ingest --phase --force --spans --resume --retry-failed` | `apps/cli/src/commands/ingest.ts` | `--help` 与规格一致 |
+| 14.2.2 | `status` 打印各 Source 大纲 + 节点进度 | `status.ts` | 无书对象、无 Work |
+| 14.2.3 | `docs/cli-reference.md` | 文档 | 含大 PDF 先 structure 的例子 |
+
+#### 14.3 MCP / Shell / Web
+
+| ID | 任务 | 文件 | 验收标准 |
+|----|------|------|----------|
+| 14.3.1 | `run_ingest` job result = `CompileReport` | `mcp-jobs.ts` | 1 节点仍带旧常用字段 |
+| 14.3.2 | Shell 路径正则扩扩展名；调 `runCompile` | `dispatch.ts` | 无 `read` task |
+| 14.3.3 | Web ingest → `runCompile`；`docs()` 列 Source/Outline | `packages/web/src/data.ts` | `listPages` 不含 `sources/` |
 
 **M14 退出标准：**
 
-- [ ] `mossbase read ./book.pdf --work test --init-work` 端到端（真实 API 或 mock）
-- [ ] Cherry Studio 调 `run_read` + 轮询 status 成功
-- [ ] README_ZH 快速开始含 read 示例
+- [ ] `status` 能画出页窗树；`query` 问「第 40–49 页」会 `get_span` 一次
+- [ ] MCP 异步 ingest 长 PDF 能按节点轮询进度
+- [ ] Web 侧栏能看见 Source，图谱里没有章页
 
 ---
 
-### Milestone 15：图片 ingest + Phase 2a 收尾（Week 6–8）
+### Milestone 15：crawl 分源 + 散图 + 收尾（Week 6–8）
 
-**目标：** Obsidian/Karpathy 式图片笔记；修补体验毛刺。
+**目标：** 拍板的两个 breaking/新能力落地；2a 可宣布完成。
 
-#### 15.1 图片附件
-
-| ID | 任务 | 文件 | 验收标准 |
-|----|------|------|----------|
-| 15.1.1 | 本地图片 copy 到 `sources/raw/images/<hash>.<ext>` | `packages/core/src/adapters/source-image.ts` | 去重 |
-| 15.1.2 | Extract skill 或内置：图片 → 描述 MD（vision model） | `schema-packs/personal/.agents/skills/image-describe/` | 可选 skill |
-| 15.1.3 | Ingest `kind: image` 路由 | `packages/core/src/engine/ingest-runner.ts` | CLI `ingest ./photo.png` |
-| 15.1.4 | 概念页嵌入相对路径图片链接 | ingest prompt | Obsidian 可显示 |
-| 15.1.5 | 配置：`ingest.images.vision_model` | `vault-config.ts` | 默认用 lightweight 或关闭 |
-
-#### 15.2 Query save UX
+#### 15.1 crawl = 一批 Source
 
 | ID | 任务 | 文件 | 验收标准 |
 |----|------|------|----------|
-| 15.2.1 | TUI：`suggestSave` 时 `[Y/n]` 一键写回 | `apps/cli/src/tui/` | 无需重新敲 query |
-| 15.2.2 | `run_query` 返回 `suggestedSavePath` | `packages/core/src/engine/query-runner.ts` | MCP 客户端可提示 |
+| 15.1.1 | 每 URL 独立 acquire；同 hash 合并 locator | crawl 路径 | 去重后每 hash 一个 Source |
+| 15.1.2 | 一条 `ingest-crawl-*` draft；内部 `noDraft` | compile-runner | CHANGELOG 写 breaking |
+| 15.1.3 | 不再把 crawl 拼成一份 text 再 ingest | 删除/停用拼接 | 旧行为测试改为新语义 |
 
-#### 15.3 文档与发布
+#### 15.2 散图
 
 | ID | 任务 | 文件 | 验收标准 |
 |----|------|------|----------|
-| 15.3.1 | 更新 `quality-todo.md` Phase 2a 项 | `docs/quality-todo.md` | — |
-| 15.3.2 | README / README_ZH Phase 徽章 → 2a | 根目录 | — |
-| 15.3.3 | `examples/short-book/` _walkthrough | `examples/short-book/README.md` | <15 分钟可跑通 |
+| 15.2.1 | `SUPPORTED_EXTENSIONS` 含常见图片 | `source-file.ts` | `ingest ./x.png` 不再 `SOURCE_ERROR` |
+| 15.2.2 | 1 Source、1 节点、Compile 一篇 Page | ingest prompt | e2e fixture |
+| 15.2.3 | `compile.images.vision_model` 默认 null | vault-config | 关 VL 时仍能落盘 |
+
+#### 15.3 验收与文档
+
+| ID | 任务 | 文件 | 验收标准 |
+|----|------|------|----------|
+| 15.3.1 | 单节点 CLI 黄金测试锁进 CI | `test/e2e/` | 短 md 基线 |
+| 15.3.2 | 页窗 PDF + 10 节 MD 书 e2e | `test/e2e/compile-spans.spec.ts` | mock model |
+| 15.3.3 | `examples/short-book/` | examples | README <15 分钟 |
+| 15.3.4 | 文档：serial-read 字面清掉；README 徽章 | 根目录 + DOC-STATUS | 无 `mossbase read` 推荐 |
 
 **M15 / Phase 2a 总退出标准：**
 
-- [ ] 真实用户路径：PDF 书 → read → approve → query 跨章问题 → 有引用
-- [ ] 图片 ingest 至少 1 个 e2e fixture
-- [ ] 所有 M11–M15 单测 + e2e CI 绿
+- [ ] 路径：PDF → `--phase structure` → 手改大纲 → `--force` → approve → query 带 Source+节点出处
+- [ ] 短文 `ingest` 与 M11 行为一致
+- [ ] crawl 不再拼成一书
+- [ ] 散图至少 1 个 e2e
+- [ ] M12–M15 单测 + e2e CI 绿
+- [ ] **没有** `works/` 包、**没有** `mossbase read`
 
 ---
 
@@ -405,7 +407,20 @@ M20: 文档 + 示例 + Phase 2 收尾      (W18–20)
 
 ---
 
-### Milestone 19：Retrieval Eval + Query UX（Week 16–18）
+### Milestone 19：NL Revise + Retrieval Eval（Week 16–18）
+
+> Revise 规格：[product-architecture.md §4.1](product-architecture.md#41-revise2bpage-层)。2a 已留 Pin 字段与 `write_page` deny。
+
+#### 19.0 `runRevise`
+
+| ID | 任务 | 文件 | 验收标准 |
+|----|------|------|----------|
+| 19.0.1 | `runRevise`：draft `revise-*`；工具集 = query/lint + `get_span` | `engine/revise-runner.ts` | 不走 `runCompile`；不写 `sources/**` |
+| 19.0.2 | 合并两 Page → survivor + Redirect（Redirect 不是 Page） | revise + wiki-glob | `listPages` 不计 stub |
+| 19.0.3 | CLI `mossbase revise "..."` 或 `query --fix` | CLI | 与 Compile 互斥 |
+| 19.0.4 | NL Recut：「把 3–4 章并成一章」改 `outline.md` + 拼接 Body | 复用 `compile/recut.ts` | 不是 Revise |
+
+---
 
 #### 19.1 Eval 最小集
 
@@ -424,6 +439,8 @@ M20: 文档 + 示例 + Phase 2 收尾      (W18–20)
 
 **M19 退出标准：**
 
+- [ ] 「把这两页合并」产出一篇 Page + 一个非 Page 的 Redirect
+- [ ] 钉住的段落再 Compile 仍在
 - [ ] `mossbase eval retrieval` 在 GA4 示例上 recall@5 ≥ 0.6
 - [ ] discover 开启后 recall 高于 baseline（同 eval 集）
 
@@ -433,7 +450,7 @@ M20: 文档 + 示例 + Phase 2 收尾      (W18–20)
 
 | ID | 任务 | 文件 | 验收标准 |
 |----|------|------|----------|
-| 20.1 | Phase 2 用户指南 | `docs/phase-2-user-guide.md` | read/discover/publish 场景 |
+| 20.1 | Phase 2 用户指南 | `docs/phase-2-user-guide.md` | ingest 长文 / revise / discover / publish |
 | 20.2 | 更新 product-design 路线图章节 | `docs/product-design.md` | Phase 2 完成态 |
 | 20.3 | `examples/research-topic/` 扩充 discover + publish | examples | 端到端故事 |
 | 20.4 | CHANGELOG Phase 2 汇总 | `CHANGELOG.md` | — |

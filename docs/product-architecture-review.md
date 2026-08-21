@@ -1,5 +1,7 @@
 # Design Document Review: Mossbase 产品与架构：Resource → View → Page
 
+> **后续：** 规格已升为 [product-architecture.md](product-architecture.md) **v0.4**，针对下列 14 条做了修订。本文保留为 v0.3 评审原文。
+
 **文档：** [`docs/product-architecture.md`](product-architecture.md) v0.3（2026-08-13）  
 **评审日期：** 2026-08-13  
 **对照代码基准：** `packages/core` / `packages/mcp` / `apps/cli` 当前主线（Extract skills、OPT-14 已落地；`packages/core/src/works/` 确认不存在）

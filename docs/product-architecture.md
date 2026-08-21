@@ -1,32 +1,32 @@
-# Mossbase 产品与架构：Resource → View → Page
+# Mossbase 产品与架构：Source → Body → Page
 
-> **状态：** 📝 设计稿 v0.3 — **待评审，实现未开始**  
-> **日期：** 2026-08-13  
-> **定位：** 产品设计 + 架构规格。评审通过并改写 [`phase-2-plan.md`](phase-2-plan.md) 之前，**不要按本文开工**。  
-> **取代关系：** 本文是长文本 / 多模态与编译管道的**候选 SSOT**。  
-> - [`product-design.md`](product-design.md) v0.2 仍描述 Phase 1 产品内核；§6.8 Read、§9 Phase 2a 以本文为准。  
-> - [`serial-read-design.md`](serial-read-design.md)、[`longform-multimodal-design.md`](longform-multimodal-design.md) 为推导过程，实现不跟它们。  
-> **代码基准：** Extract skills、OPT-14（`get_page_structure` + `read_page({ lines })`）已落地；`packages/core/src/works/` 不存在。
+> **状态：** ✅ v0.6 — **已确认**（grill-with-docs，2026-08-14）  
+> **词汇：** [CONTEXT.md](../CONTEXT.md) · [ADR 0001](adr/0001-content-addressed-source.md) · [ADR 0002](adr/0002-compile-reads-body.md)  
+> **定位：** 产品 + 架构实施规格。2a 排期见 [phase-2-plan.md](phase-2-plan.md) M12–M15。  
+> **取代：** v0.5 的 Resource/View 说法；[`serial-read-design.md`](serial-read-design.md) 为历史草案。  
+> **代码基准：** Extract skills、OPT-14 已落地；`packages/core/src/works/` 不存在，也不创建。
 
 ---
 
 ## 目录
 
 1. [产品命题](#1-产品命题)
-2. [三个名词](#2-三个名词)
+2. [名词](#2-名词)
 3. [用户能看见什么](#3-用户能看见什么)
-4. [核心操作](#4-核心操作)
-5. [编译管道](#5-编译管道)
-6. [磁盘与 OKF](#6-磁盘与-okf)
-7. [查询](#7-查询)
-8. [长文档与多模态](#8-长文档与多模态)
-9. [接口与配置](#9-接口与配置)
-10. [安全、成本、可观测](#10-安全成本可观测)
-11. [范围](#11-范围)
-12. [关键决策](#12-关键决策)
-13. [实施切片](#13-实施切片)
-14. [开放问题](#14-开放问题)
-15. [参考文献](#15-参考文献)
+4. [入口矩阵](#4-入口矩阵)
+5. [一次多节点 Ingest](#5-一次多节点-ingest)
+6. [编译管道](#6-编译管道)
+7. [磁盘、身份、OKF](#7-磁盘身份okf)
+8. [Outline 与 Body](#8-outline-与-body)
+9. [查询](#9-查询)
+10. [长文档、多模态、data-catalog](#10-长文档多模态data-catalog)
+11. [类型与算法](#11-类型与算法)
+12. [接口与配置](#12-接口与配置)
+13. [安全、成本、风险、回滚](#13-安全成本风险回滚)
+14. [范围与否决](#14-范围与否决)
+15. [关键决策](#15-关键决策)
+16. [实施切片](#16-实施切片)
+17. [参考文献](#17-参考文献)
 
 ---
 
@@ -34,226 +34,365 @@
 
 Mossbase 是 **Agent 知识编译运行时**。文件系统就是知识库。Agent 把不可变证据编译成可交叉引用、可溯源、可 lint 的 OKF 页。
 
-一句话：
-
 > 不要在每次提问时从原件重新发现知识。编译一次，保持新鲜，随时可引用。
 
-这不是 RAG，也不是第 8 种命令。网页、教材、图片、音频、系列文章是**同一种变换的不同输入**。
+网页、教材、图片、音频、系列文章、数据集 schema 快照，走同一条 **Ingest**（采集 → 结构 → Compile）。不新增第 8 种命令，没有 `mossbase read`。
 
-| 我们是 | 我们不是 |
-|--------|----------|
-| 把证据编译成断言 | 向量库 / NotebookLM / 文档聊天 |
-| OKF wiki + 本地优先 | GCP Knowledge Catalog 的开源替代 |
-| 一条 `ingest` 管道 | 书、图、crawl 各走一条旁路 |
-| Agent 维护、人审批 | 又一个 Book Agent / Vision Agent |
-
-**北极星（沿用 phase-2-plan）：** 7 天内发生第二次主动 `ingest` 的用户占比。读得进一本教材、一张图、一组文章，都应表现为再一次 `ingest`，而不是学会新动词。
+**北极星（沿用 phase-2-plan，去掉 `read`）：** 7 天内发生第二次主动 `ingest` 的占比。
 
 ---
 
-## 2. 三个名词
+## 2. 名词
 
-运行时只承认：
+两大名词：**Source**（证据）和 **Page**（wiki 身份）。大纲和正文是 Source 的两面，不是第三种对象。完整定义见 [CONTEXT.md](../CONTEXT.md)。
 
 ```
-Resource  ──acquire──►  View  ──compile spans──►  Page
-不可变证据              派生投影 + 大纲              OKF 断言
+Locator ──acquire──► Source (hash)
+                        │
+                        ├── Outline   目录树（一份 markdown）
+                        └── Body      每节点一份正文
+                                │
+                                └── Compile × Span ──► Pages
 ```
 
-| | **Resource** | **View** | **Page** |
-|--|--------------|----------|----------|
-| 是什么 | 原件：PDF、URL、png、wav、仓库 | 文本 + 版式 + 资产 + **大纲** | 带 `type`/`title`/`description` 的 wiki 页 |
-| 变吗 | 否（内容寻址） | 源变则重建 | 跨次 ingest **augment** |
+| | **Source** | **Outline / Body** | **Page** |
+|--|------------|----------------------|----------|
+| 是什么 | 一份不可变字节 | 目录树 + 按节点正文 | `type`+`title`+`description` 的 wiki 文件 |
+| 身份 | 内容 hash | 无（一面 / 派生文件） | 一个 `.md` 路径 |
+| 变吗 | 否。新字节 = 新 Source | 人可 Recut / 改正文 / Void | 跨次 Compile **augment**；Pin 不被覆盖 |
 | 是 OKF 吗 | 否 | 否 | **是** |
-| 路径 | `sources/raw/sha256/…` | `sources/extracted/<id>/` + `.mossbase/compile/<id>.tree.json` | `topics/` 等 pack 目录 |
-| 今日退化 | 一个 URI | 一个 `extracted.md` | 一次 ingest 写下的几页 |
+| 路径 | `sources/raw/sha256/…` | `sources/extracted/<id>/` | pack 目录 |
 
-**Span** 不是第四个名词，是 `View.outline` 上的有界窗口（一章、一页窗、一张图、一段转写）。`runIngest` 每次读一个 Span，更新若干 Page。
+**Span** = 一个大纲节点 = 一次 Compile 读的那一份 Body。`--spans 3-5` 是节点 3、4、5 **三步**。要把两章当一章读，先 **Recut**。
 
-旧设计里的专名全部降为别名：
+**Ingest** 是人对着 locator 做的整件事。**Compile** 只是最后一阶段：读 Body，写 Page。
 
-| 旧称 | 现称 |
+| 输入 | 大纲 | 节点数 | 2a |
+|------|------|--------|-----|
+| 短 md / 短网页 | 1 根 | 1 | 兼容今日 `ingest`（§2.1） |
+| 教材（无 skill） | 物理页窗 | N | 新；不承诺章/图 |
+| 教材（有 layout skill） | 章/节 + 图 | N | **2b** |
+| crawl | — | 每个 URL 一个 Source | **breaking**：不再拼成一份 |
+| 数据集快照 | 每表一节点 | N | 写出 Table Page |
+| 散图 | 1 根 | 1 | 一篇 Page（PR 14 / M15） |
+| 音频 | 1 | 1 | 2b+ skill |
+
+### 2.1 两条路径：单节点外壳 vs 多节点编排
+
+产品入口 `runIngest` 对外仍叫 ingest；内部编排函数是 `runCompile`。路径由**该 Source 的大纲节点数**和是否传 `--spans` 决定：
+
+| 条件 | 路径 |
 |------|------|
-| 原件 / raw | Resource |
-| SourceBundle / 源包 / Artifact | View |
-| StructureTree | `View.outline` |
-| CompilationUnit / 章 / 页窗 | Span |
-| 概念 / 门户 / 章摘要 | Page |
-| `type: Work` / `Chapter` / WorkKind | schema-pack **可选词表**，core 不分支 |
+| 恰好 1 个节点 **且** 未传 `--spans` | **单节点外壳**：lock + acquire(cache) + 可选落盘。validate / tuning / draft / `write_index` / `git_commit` / `append_log` **仍在 `runIngest` 内**，顺序与今日相同。**不传** `compileContext`。 |
+| 节点 > 1 **或** 传了 `--spans` | **多节点编排**：见 §5。 |
 
-网页、书、图、音频的差别只有一件事：**这个 View 的大纲上有几个 Span**。
+单节点外壳 — **不许变**（黄金测试：`mossbase ingest ./article.md`）：
 
-| 输入 | Resource | outline | Span 数 |
-|------|----------|---------|---------|
-| 网页 / 短 PDF / 一张图 | 1 | 1 个根 | 1 |
-| 教材（有 layout skill） | 1 个 PDF | 章/节 + 图/表 | N |
-| 教材（无 skill） | 1 个 PDF | 物理页窗 | N |
-| crawl | N 个 URL | 每页一节点 | N |
-| 音频 | 1 | 整段或 cue | 1 或 N |
-| 数据集 / dbt 工程 | 一份 schema 快照 | 每表 / 每 model 一节点 | N |
-| 单表文档 | 1 | 1 个根 | 1 |
+| # | 必须与今日一致 |
+|---|----------------|
+| a | Page 集合、slug、`sources[].source_id` 主键 |
+| b | draft 名：`createDraftBranchName('ingest')` → `mossbase/draft/ingest-YYYYMMDD-HHMMSS`（不要塞 sourceId） |
+| c | validate 拒绝 → **无 draft** |
+| d | agent 自己 `write_index` / `git_commit` / `append_log` |
+| e | 不因 vault 里其它 Source 的 `ingest-*` 而拒绝 |
 
-1 个 Span 必须是 N 个 Span 的精确特例：今日 `mossbase ingest ./article.md` 的行为不得改变。
+单节点外壳 — **允许变**：磁盘可有 `sources/extracted/<id>/` 与 `.mossbase/compile/<id>.*`；extract 已单独落盘时 compile 失败 **不撤** Outline/Body。
+
+crawl **不是**「一个 Source 的 N 个节点」。见 §5.1。
 
 ---
 
 ## 3. 用户能看见什么
 
-### 3.1 读进一本教材
+### 3.1 P0-core
 
 ```bash
-mossbase ingest ./Deep-Learning.pdf
-mossbase ingest ./Deep-Learning.pdf --phase structure   # 只建大纲，先看树
-mossbase ingest ./Deep-Learning.pdf --spans 3-5 --resume
-mossbase query "第 6 章那张训练循环图说了什么"
+mossbase ingest ./notes.md
+mossbase ingest ./book.pdf --phase structure    # 大 PDF 默认停在这里
+mossbase ingest ./book.pdf --force              # 才进入 N 次 Compile
+mossbase ingest ./book.pdf --spans 3-5 --resume
+mossbase status                                 # 各 Source 的大纲 + 进度
+mossbase query "第 40–49 页这块在讲什么"       # 先 Page；可读一个 Span
 ```
 
-用户感知：
+无 layout skill：
 
-1. 原 PDF 进 vault，不进 git（默认）。
-2. 抽出可读投影 + 一棵大纲（章/节/页；无 skill 时是页窗）。
-3. 按 Span 编译：概念页被创建或 **augment**，出处指向原 PDF 页码。
-4. 编译到一半也能问「书里第 3 章在哪」——查的是 View.outline，不是尚未写完的 wiki。
-5. 中断后续跑。超预算停在下一 Span 之前。
+- 大纲是物理页窗（默认每 10 页一个节点），不是「第 12 章」。
+- 出处是物理页或节点 id，**不能**承诺印刷页 / fig 6.4。
+- `page_count > 40`（或无法估页）且无 `--force`、无 `--phase compile`：structure 后打印大纲，退出 0。
 
-### 3.2 读进一张图 / 一段音频
+人翻书：打开 `sources/extracted/<id>/outline.md` 和 `nodes/*.md`，或看 `status` / Web 的 Source 侧栏。图谱和 `query` 只走 Page。
+
+### 3.2 2b：有 layout 的教材
+
+Docling/MinerU skill 之后，同一条 `ingest` 才有章/节/印刷页/图号。
+
+### 3.3 散图 / 音频
 
 ```bash
-mossbase ingest ./architecture.png
-mossbase ingest ./lecture.mp3
+mossbase ingest ./architecture.png    # M15；今日 SOURCE_ERROR。1 Source → 1 篇 Page
+mossbase ingest ./lecture.mp3         # 2b+ skill；无 skill → EXTRACT_ERROR
 ```
 
-同一条命令。图是 1 个 Span 的 View（像素在 View.assets，知识写在引用它的 Page 上）。音频是转写 + `cues.json`。默认不把整书或整段音视频送上云。
+文内图：0 篇 Page，挂到某篇概念页上。散图和文内图不是一种东西。
 
-### 3.3 查询
+### 3.4 不出现
 
-```bash
-mossbase query "backprop 和书上第 214 页是什么关系"
-```
-
-先走已编译的 Page（概念图），需要原文时再按大纲拉 Span。回答同时引用 wiki 路径和 Resource 的页/资产。没有「书模式」开关。
-
-### 3.4 不出现的东西
-
-- 没有 `mossbase read`
-- 没有「先把书拆成一章一个 wiki 页」
-- 没有每张图一篇知识页
-- 没有为读书换 schema pack
+没有 `mossbase read`；不把章做成 wiki 页；不为文内每张图建 Page；不为读书换 pack。core 不自动建「这本书」入口页。pack **可以建议** 一篇普通 Topic 作入口，不建也能用。
 
 ---
 
-## 4. 核心操作
+## 4. 入口矩阵
 
-Phase 1 的七种操作保留。**不增加第 8 种。**
+**Ingest / Compile**（从 Source 的 Body 产生/更新 Page）必须进 `runCompile`。禁止旁路直接 `runIngest`（测试可调 `runIngestUnlocked`）。
 
-| 操作 | 产品含义 | 实现 |
-|------|----------|------|
-| **ingest** | 加入 Resource，编译进 Page | `runCompile`（1 或 N 个 Span） |
-| **query** | 问已编译知识，可下钻原文 | `runQuery` + `get_structure` / `get_span` |
-| **lint** | 健康检查；`sources/` 不是 Page | 随 `isWikiPagePath` |
-| **extract** | 只做 acquire（Resource → View） | 现有 `runExtract`，输出升级为 View |
-| **rebuild** | 对全部 Resource 再编译 | `runCompile({ source: 'all' })` |
-| **approve / reject** | 合并或丢弃 draft | 不变 |
-| **status** | 含各 Resource 的 Span 进度 | 读 `.mossbase/compile/*.state.json` |
+**Revise**（自然语言修正、`lint --fix`、`query --save`）**不走** `runCompile`。它们只改 Page。
 
-MCP：扩展现有 `run_ingest`（`phase` / `spans` / `resume`），不新增 `run_read`。Query 无写锁。
+| 入口 | 2a 行为 |
+|------|---------|
+| CLI `ingest` | `runCompile` |
+| CLI `extract` | acquire + 写 Body（短文可一份正文）。**不**写 CompileState，**不**建多节点大纲。`needs_manual_review` → 退出码 7。随后 `ingest` 复用 |
+| CLI `ingest --phase acquire` | 与 `extract` 同盘、同退出码 |
+| CLI `ingest --phase structure` | 写 `outline.md` + 每节点 Body。大 PDF 默认在此停 |
+| CLI `rebuild` | `runCompile({ source: 'all', reset: true })` |
+| CLI `status` | `listPages` + 各 Source 大纲/进度 |
+| MCP `run_ingest` | 同 CLI；job `result` 为 `CompileReport`（1 节点时仍带旧 `IngestRunResult` 常用字段） |
+| Shell / TUI | 改调 `runCompile` |
+| Web | ingest → `runCompile`。`listPages` 只扫 Page；`docs()` 列 Source / Outline，不当 Page |
+| `mossbase view` / graph | 只走 wiki glob |
+
+Query **只读**不加锁。`lint --fix` / Revise 与进行中的 Compile **互斥**（`VAULT_BUSY`）。
+
+2a 人手改 `sources/` 下的大纲和 Body = 当前分支上的普通文件编辑。下一次 Compile / Revise 仍上 draft。
+
+### 4.1 Revise（2b，Page 层）
+
+改知识库不是再 ingest。「把 backprop 页里那句改掉」是 **Revise**。
+
+| | Compile | Revise |
+|--|---------|--------|
+| 读 | 一个 Span 的 Body | 已有 Page（必要时 `get_span` 核对） |
+| 写 | 新/augment Page | 已有 Page；默认可建 Note；Topic/Table 须点名 |
+| Source / Body | acquire 可写新 Source | **不改** `sources/**` |
+| 锁 | 整次 write lock | 同一把，与 Compile 互斥 |
+| draft | `ingest-*` / `rebuild-*` | `revise-*` 或复用 `lint-*` |
+| 批准 | 要 | 要 |
+
+**2a 必须留好、否则再 Compile 会盖掉人的字：**
+
+1. Page 上用 `verified.by: human:` 表示 **Pin**。Compile 对钉住区域 **不覆盖**（只追加；冲突标 lint）。
+2. `write_page` deny `sources/**`。Body 校对是改 `sources/` 文件，不是 `write_page`。
+3. 不实现 `runRevise`。现有 `lint --fix`、`query --save` 继续可用。
+
+修正方式（均只改 Page；2b）见下。改大纲不是 Revise，是 Recut。
+
+| 类 | 做什么 |
+|----|--------|
+| 改一句 / 补缺口 / 删过度提取 | rewrite 或删页 + Pin |
+| 合并两概念 | 并正文与 `sources[]`；旧路径留 **Redirect**（不是 Page） |
+| 拆分 / 改名 / 改 type | 新页或新路径 + 改链 + 旧路径 Redirect |
+| 矛盾裁决 / 改链 / 改出处 | 改输的一侧；胜者 Pin |
+| 钉住 / 松钉 | Pin / 清 Pin 后对该节点 `--resume` |
+| 弃用源 | 各页 `sources[]` 去掉该 id；不删 Source |
+| 表/指标 | 同合并；不默默改 `# Schema` 列 |
 
 ---
 
-## 5. 编译管道
+## 5. 一次多节点 Ingest
+
+仅当**该 Source** 大纲 > 1 或用户传了 `--spans`。短文不走本节。
+
+以 `mossbase ingest ./book.pdf --force` 为例。
+
+1. 取 write lock（整次 Ingest，CLI = MCP）。
+2. acquire：字节进 CAS；同一 hash 复用 Source，locator 列表追加。失败则解锁，无 draft。
+3. structure：写 `outline.md` + 每个节点一份 Body（见 §8）。已有 Body Pin 的节点 **不覆盖**。`page_count>40` 且无 `--force` 且无 `--phase compile`：打印大纲，退出 0。
+4. 本 Source 一条 draft：`ingest-<sourceId>-YYYYMMDD-HHMMSS`。拒绝条件：该 Source 的 `CompileState.draft_branch` 已指向另一条未合并分支，且非 `--resume`。
+5. plan：tuning **一次**（大纲 + `list_pages`，不读全书）。
+6. 对每个 pending 节点：`runIngest`（`source` = 该节点 Body 文件）→ mutation commit → **然后** `spans[].status=complete`。
+7. `max_tokens` 在下一节点前检查；超则 `BUDGET_EXCEEDED`；已 commit 的节点留在同一 draft。
+8. finalize：编排层 `regenerateIndexes` + `append_log` + **一次** `git_commit`。节点内工具列表 **去掉** `git_commit` / `write_index` / `git_create_branch` / 无界 `read_source`。
+9. 部分失败 → `PARTIAL_FAILURE`（8）。`--resume` 跳过 complete；与 `--spans 3-5` 只处理交集里未 complete 的；`--retry-failed` 把 failed 改回 pending。
+
+`approve` / `reject` 针对整条 draft。
+
+**Recut（2a）：** 人手改 `outline.md`。合并两节点：按序拼接 Body 文件，Pin 跟着文字走；再 `--phase compile`。拆开则人手把一份 Body 切成两份。
+
+**Void（2a）：** 删掉该节点 Body 文件（及钉）。下一次 structure 只重写被删的节点。
+
+再 structure（同一 hash，例如后来装了 skill）：未 Void 的 Body Pin 留下；切分变化标出来，不默默盖。进行中的页窗 draft 作废。
+
+### 5.1 crawl = 一批 Source
+
+每个 URL 是自己的 Source（自己的 hash、自己的一节点大纲）。一次 crawl 是一批 acquire + Compile：
+
+- 一把 write lock，一条 draft：`ingest-crawl-YYYYMMDD-HHMMSS`。
+- 内部每源 `noDraft: true`，走单节点外壳（通常一页一文）。
+- 没有「整站这本书」。今日把 crawl 拼成一次 ingest 是 **breaking**，写 CHANGELOG。
+
+`run_extract` **保持今日语义**，不等于 `runCompile({ phase: 'acquire' })`。
+
+---
+
+## 6. 编译管道
 
 ```mermaid
 flowchart LR
-  R[Resource] --> A[acquire<br/>runExtract]
-  A --> V[View]
-  V --> O[structure<br/>outline]
-  O --> P[plan<br/>runTuningPass]
-  P --> C[compile<br/>runIngest × Span]
-  C --> F[finalize<br/>regenerateIndexes]
+  L[Locator] --> A[acquire]
+  A --> S[Source]
+  S --> St[structure]
+  St --> O[Outline + Body]
+  O --> P[plan]
+  P --> C[Compile × Span]
+  C --> F[finalize]
   F --> Pg[Pages]
-  V --> Q[query]
+  O --> Q[query 一个 Span]
   Pg --> Q
 ```
 
-| 阶段 | Runner | LLM | 失败 |
-|------|--------|-----|------|
-| acquire | `runExtract` | skill 可选 | 硬失败则停；`needs_manual_review` 可继续 |
-| structure | `buildOutline`（无 agent） | 默认否 | 无 TOC → heading → 页窗 |
-| plan | 现有 `runTuningPass` | 每 Resource 一次 | 可 skip；1 Span 时 = 今日 tuning |
-| compile | 现有 `runIngest` × Span | 是 | Span 失败隔离 |
-| finalize | 现有 `regenerateIndexes` | 否 | 不挡已完成 Span |
+`runCompile` 只持 `withVaultLock`，**禁止**外层 `runInMutation`。每个 Span 用 `runIngest` 自带 mutation。今日 `runRebuild` 全书一 journal 要拆掉。
 
-`runCompile` 是**唯一编排器**：持 `withVaultLock`，**禁止**外层 `runInMutation`。每个 Span 用 `runIngest` 自带的 mutation；commit 之后再写 `complete`。今日 `runRebuild` 全书一个 mutation 是要拆的债。
-
-**写契约：**
+**写契约**
 
 | 可以 | 不可以 |
 |------|--------|
-| augment 已有 Page（同 slug） | `write_page` 任何 `sources/**` 或 `.mossbase/**` |
-| 确认无近重复后新建 Page | 把 View 投影全文贴进 wiki |
-| 概念正文引用图：`![](…/assets/fig.png)`，`sources[].resource` 指 **Resource** | 为每张图建 Page |
-| | 把 outline 物化成目录 Page |
+| augment 已有 Page（跳过 Pin 区域） | `write_page` / `write_index` 任何 `sources/**` 或 `.mossbase/**` |
+| `list_pages` 确认无近重复后新建 Page | 把 Body 全文贴进 wiki |
+| 文内图：`![](…/assets/…)` + 出处指 Source | 为文内每张图建 Page |
+| | 把大纲做成目录 Page |
+| | 多节点：Span 内 `git_commit` / `write_index` / `git_create_branch` / 无界 `read_source` |
 
-core **不为书开分支**。需要 `type: Chapter` 摘要时，由 pack 的 `instructions.md` / overlay 决定，runtime 不 `if (spans>1)`。
+有 `compileContext` 时：`ingest.md` 只写 Page；`pick-tools` 去掉上表禁用工具，加入 `get_span` / `read_asset` / `get_structure`。单节点外壳不改工具列表。
+
+core 不为书开 `type` 分支。pack 可建议一篇入口 Topic；2a 没有也能用。
 
 ---
 
-## 6. 磁盘与 OKF
+## 7. 磁盘、身份、OKF
 
-### 6.1 布局
+### 7.1 布局
 
 ```
 vault/
 ├── sources/
-│   ├── manifest.yaml                 # Resource 注册表
-│   ├── raw/sha256/ab/cd/<hash>.pdf   # Resource 字节；默认 gitignore
-│   └── extracted/<id>/               # View
-│       ├── bundle.yaml
-│       ├── text.md / chapters/*.md   # 投影，无 type，禁止 write_page
-│       ├── layout.json               # 可分片；默认 gitignore
-│       ├── assets/fig-3-2.png
-│       ├── assets/fig-3-2.caption.md # sidecar，不是 Page
-│       └── cues.json
-├── topics/backpropagation.md         # Page
-├── topics/<id>-synthesis.md          # 可选综合 Page（pack 约定）
-├── index.md / log.md                 # 保留文件
-└── .mossbase/compile/<id>.{tree,state,overlay}.*
+│   ├── manifest.yaml              # Source 记录 + locators[]
+│   ├── raw/
+│   │   ├── <slug>.pdf             # 旧布局，双读
+│   │   └── sha256/ab/cd/<hash>.pdf
+│   └── extracted/
+│       └── <sourceId>/
+│           ├── outline.md         # 人读/手改的大纲；不是 Page
+│           ├── nodes/
+│           │   ├── p001-010.md    # 该 Span 的 Body
+│           │   └── p011-020.md
+│           ├── text.md            # 可选全书拼接（短文可只留这一份）
+│           └── assets/
+├── topics/*.md                    # Pages
+└── .mossbase/compile/<sourceId>.{state,overlay}.json
 ```
 
-### 6.2 Page 身份（OKF 兼容性修复）
+短文可仍是 `extracted/<id>.md` 单文件（根节点 + 一份 Body）。CAS **是新布局**。PR：写新路径、读旧 `raw/<slug>`。
 
-上游 OKF：非保留名 `.md` 必须有 `type`。今日 `listPages` / `search_kb` / lint / graph / `regenerateIndexes` 把 `sources/**/*.md` 当 wiki，短文能忍，书会让整库不再 conformant。
+### 7.2 Source 身份
+
+见 [ADR 0001](adr/0001-content-addressed-source.md)。
+
+- 主键 = 内容 hash（`sha256:<hex>`）。`manifest.sources[].id` 对新 Source 用此值。
+- `locators[]`：曾解析到这些字节的路径/URL。同一 hash、新 locator → **同一** Source，追加 locator。
+- 同一路径、新字节 → **新** Source。旧 Source 留在 CAS。该路径成为新 Source 的 locator。
+- 无稳定字节的 URL：hash 用响应体 / 提取正文（今日 extract meta），不进 CAS 树。
+- 旧 vault：slug id 双读；新 ingest 按 hash 合并。
+- `CompileState` 挂在 `sourceId` 上。全部目标节点 complete 才写 `ingested_at`。
+
+**不要**再按 `sourceManifestId(uri, hash)` 把路径算进身份（今日实现）。迁移期保留函数做旧 id 查找。
+
+### 7.3 什么是 Page
 
 ```typescript
-// packages/core/src/okf/wiki-glob.ts
 export function isWikiPagePath(vaultRelativePath: string): boolean;
-// deny: sources/、node_modules/；reserved: index.md / log.md
-// 用于 listPages、searchKb、lint、graph、regenerateIndexes
 ```
 
-`SearchKbOptions.includeSources` 是逃生舱。这是 **breaking**：依赖 grep 提取物的 vault 需显式打开。`.mossbase/` 因 `dot: false` 本就不可见。
+deny：`sources/`、`node_modules/`、`.mossbase/`。  
+不是 Page：`index.md`、`log.md`、带 redirect 标记的 stub。
 
-### 6.3 Extract 必须先允许 View
+用于：`listPages`、`search-kb`、lint、`graph`、`index-builder`（`sources/` 下不生成 `index.md`）、`write_page` / `write_index` **deny**。
 
-今日 `output-policy.ts` / `cleanup-artifacts.ts` 只留 `*.md` / `*.url.txt`，会删掉 `layout.json` 和 png。在改 allow-list 之前，任何「skill 写版式」都是假的。
+`SearchKbOptions.includeSources?: boolean` 逃生舱。CHANGELOG 标 breaking（`index.md` 不再进概念搜索）。
 
-允许：`**/*.md`、`**/*.url.txt`、`**/bundle.yaml`、`**/layout.json`、`**/layout/*.json`、`**/cues.json`、`**/assets/*.{png,jpg,jpeg,webp,gif,tiff,html,tex}`。
+Web `docs()` 列 manifest / Outline，不是 Page。
 
-`outputPath` 可以是目录。cache heal **禁止**对目录 `readFileSync`；读 `text.md` 或 `chapters/*.md`。
+### 7.4 出处 SourceRef
 
-无 skill 的 PDF：`fallback-extract.ts` 按 `\f` 或 `numpages` 写成页窗 View + `needs_manual_review`。无 skill 的 EPUB/音频与今日一样：`EXTRACT_ERROR`。
+```typescript
+export interface SourceRef {
+  source_id: string;       // Source hash id；1 节点无 compileContext 时仍是今日单个 id
+  section?: string;
+  locator?: string;        // 当时的路径/URL（可选）
+  node_id?: string;        // 大纲节点
+  pages?: string;
+  asset_id?: string;
+  body_edited?: boolean;
+  t_ms?: [number, number];
+}
+```
 
-### 6.4 与 OKF 的关系
+`mergeAugmentSources` 仍只按 `source_id`。多节点：`source_id` 仍是 Source hash（不要每节点一个假 Source）；用 `node_id` 区分 Span。
 
-Page 是 OKF 概念。Resource / View 不是。`sources[].resource` 指向原件（靠向 OKF v0.2），键仍用 `source_id`（`mergeAugmentSources` 只认它）。每 Span：`source_id = {resourceId}-u{spanId}`。
+给人看的引用：标题 + 页码/节点 + 可选 wiki 链。不要假设 CAS 二进制在 clone 后还在。
 
-生态（pi-llm-wiki、book-to-okf、OpenKB、OKFy）的共识：源不是概念；图没有官方模型；拆书按知识对象 augment，不要一章一概念。本文站这一侧。详见推导稿 [`longform-multimodal-design.md`](longform-multimodal-design.md) §5。
+Pin 存成 `verified.by: human`（页级或段级 HTML 注释 / 区域标记）。Body Pin：该节点文件头 `body_edited: true` 或 `<!-- moss:pin -->` 围住改过的段。2a 最低要求：人改过的 Body **整文件**视为钉住。
+
+### 7.5 跨书 slug
+
+默认同 slug 合并。`sources[]` 用 `source_id` + `node_id` 区分书。pack 可要求前缀；core 不自动加。
 
 ---
 
-## 7. 查询
+## 8. Outline 与 Body
 
-Page 和 View 都有大纲。工具只有一套：
+见 [ADR 0002](adr/0002-compile-reads-body.md)。Compile 读 Body，不直接读 Source 字节。
+
+### 8.1 `outline.md`
+
+人能读的目录，不是 Page。2a 手改 = Recut。
+
+```markdown
+# Goodfellow et al. — Deep Learning
+
+- [p001-010](nodes/p001-010.md) <!-- pages=1-10 -->
+- [p011-020](nodes/p011-020.md) <!-- pages=11-20 -->
+```
+
+运行时解析为 `OutlineNode[]`。合并两行 = Recut：拼接对应 `nodes/*.md`，写成新文件，改这两行。
+
+### 8.2 节点 Body
+
+无 skill PDF / 页窗 **必须**物化文件，`OutlineNode.extract_path` 必填且存在：
+
+```
+sources/extracted/<sourceId>/
+  outline.md
+  nodes/p001-010.md          # 该窗全文 + 每页 <!-- moss:anchor page=N -->
+  nodes/p011-020.md
+```
+
+- fallback：`\f` 优先切页；否则按 `numpages` 均分 `pdf-parse` 文本；缺失则整篇一页。
+- 默认每 10 物理页一个节点。
+- `runIngest.source` = 该 Body 文件。`FileSourceAdapter` 只能读这一份。
+
+**必须改的 extract 写链路**（与 v0.5 §8 相同范围，目标改为 outline + nodes）：
+
+`output-policy.ts`、`cleanup-artifacts.ts`、`extract-tools.ts`、`resolve-output.ts`、`extract-runner.ts`、`extract-cache.ts`、`fallback-extract.ts`、`infer-extract-kind.ts`。
+
+目录存在且有 `outline.md` 或 `nodes/` 或 `text.md` 视为已抽取。finalize hash = `sha256(outline.md + sorted nodes/*.md)`。人改过的节点文件不参与「自动刷新覆盖」。
+
+### 8.3 短文
+
+一个根节点 + 一份正文（`text.md` 或单文件 `.md`）。看起来像今天，模型仍是「一节点一份 Body」。
+
+---
+
+## 9. 查询
 
 ```
 get_structure({ target, node_id?, depth? })
@@ -261,79 +400,159 @@ get_span({ target, node_id? | pages? | lines? | t_ms?, include_assets? })
 read_asset({ target, asset_id, mode?: 'caption' | 'text' | 'path' })
 ```
 
-`target` = wiki 路径或 Resource id。今日 `get_page_structure` / `read_page({ lines })` 是 Page 别名。`read_asset` 只返回 vault-relative 路径。
+**target：** 先当 Page 路径（`isWikiPagePath`）；否则 `sourceId`；再否则 `extracted/<id>` 目录名。歧义 → 报错并列候选。
 
-工作流：`read_index` → 点名源/章/页/图则 `get_structure(resource)` → 否则 `search_kb`（只扫 Page）→ 概念用 Page 别名 → 原文用 `get_span`。多跳优先 wiki 链接。
+Query 先搜 Page。需要核对出处时读 **一个** Span。禁止把整份 Outline 灌进对话。
 
-配置键是已有的 `search.strategy`（纠正 phase-2-plan 的 `search.mode`）。hybrid 只索引 Page + outline 的 title/summary，不索引章投影全文。
+`get_page_structure` / `read_page({ lines })` 保留为 Page 别名。
+
+多节点 Compile：`source` 必须是节点 Body 文件。PR 同步 `QUERY_TOOL_NAMES`、`READ_TOOL_NAMES`、`capabilities.ts`。
+
+`search.strategy` 是唯一检索配置键。hybrid 只索引 Page + 大纲节点的 title/summary。
+
+validate：1 节点 = 今日整源 validate。N 节点：acquire 后对 Body 做启发式，不再每节点跑全书 validate。
 
 ---
 
-## 8. 长文档与多模态
+## 10. 长文档、多模态、data-catalog
 
-二者不是两个功能。教材 PDF 同时是长文和多模态，因为它们共享同一个 View。
+### 10.1 大纲怎么来
 
-### 8.1 大纲怎么来
+flash（默认无 LLM）：layout/TOC → ATX 标题 → 页窗（每 10 物理页）。dataset：JSON 键或二级标题 = 表节点，**不要**把列切页窗。
 
-优先级（flash，默认无 LLM）：
-
-1. View 里已有 layout/TOC
-2. 投影 Markdown 的 ATX 标题
-3. 物理页窗（每 N 页，默认 10）
-
-deep（可选）：抽样页 + TOC 校验 + 节点摘要，走 `wrapUserContent`。
-
-### 8.2 优先级
+### 10.2 优先级
 
 | 级 | 内容 |
 |----|------|
-| **P0-core** | MD / 已拆文件；PDF 页窗 fallback；wiki glob；`runCompile` 接到 ingest/rebuild；StructuredDoc 工具 |
-| **P0-skill** | Docling/MinerU → layout 映射 + fixture；此时才有章号/印刷页/fig 引用 |
-| **P0-core** | 散图 = 1 个 Span 的 View（扩 `FileSourceAdapter`） |
-| **P1** | EPUB skill、OCR、音频转写（无 skill → `EXTRACT_ERROR`） |
-| **P2** | ColPali、版次 `supersedes`、视频关键帧 |
-| **不做** | Audio Overview、实时语音、手写批改、默认云 PDF |
+| 2a | MD；PDF 页窗；wiki glob；`runCompile`；查询可读一个 Span；status 打大纲；CAS；crawl=N Source；散图 → 1 Page；Pin 字段 |
+| 2b | NL Revise + NL Recut；Docling/MinerU；catalog 现场连接 skill |
+| 更后 | EPUB/OCR/音频；ColPali；视频 |
+| 不做 | `read` 命令；Book Agent；Dataplex Bridge；默认云 PDF |
 
-Vision：`compile.images.vision_model` 默认 `null`（刻意覆盖 phase-2-plan M15.1.5）。开时只描述缺 caption 的单张资产，禁止上传整本 Resource。
+Vision：`compile.images.vision_model: null`。开时只发缺 caption 的单张资产。
 
-二进制默认 gitignore。进 git 的是：投影 md、caption/GFM/tex、outline、manifest、Pages。不强制 LFS。
-
-### 8.3 数据资产（data-catalog）走同一套
-
-**能融入，而且比教材更贴 OKF 原意。** 官方 OKF sample（GA4、Stack Overflow、Bitcoin）就是「一个数据资产 = 一篇概念，`resource` 指表 URI」。Mossbase 的 `data-catalog` pack 已经在写这种 Page（`type: BigQuery Table` / `Metric`，`# Schema` 不可缩）。缺的只是把「schema 快照」做成 View，而不是另开一条 catalog 管道。
-
-| | 教材 PDF | 数据集 / dbt |
-|--|----------|----------------|
-| **Resource** | 文件字节 | **不可变快照**：INFORMATION_SCHEMA dump、dbt `manifest.json`、或文档站；活表 URI 记在 `resource`，默认不把线上表当可变原件 |
-| **View** | 正文 + layout + 图 | schema IR：库 → 表 → 列 / 分区 / FK；确定性，尽量无 LLM |
-| **outline** | 章 / 节 / 页窗 | 每张表（或每个 dbt model）一个节点 |
-| **Span** | 一章 | **一张表** |
-| **Page** | `Topic` 概念 | 已有约定：`data/tables/<name>.md`、`references/metrics/`、`references/joins/` |
-
-compile 规则与书相同：Span 是读窗口；agent **只写 Page**。差别是 pack overlay，不是 runner：
-
-- 表 Page **保留** `# Schema` 字段表（overlay 已写：never shrink）。这不是「把 View 贴进 wiki」，而是把结构化投影编译成可引用的断言，并补用法、坑、指标链接。
-- 指标 / join 是跨表编译产物，和书里跨章 augment 同一 slug 同构。
-- 1 张表 = 1 Span = 今日 ingest 一篇表文档。一个 dataset 快照 = N Span，和一本教材相同。
-
-**不要硬套的：**
-
-- 不要把列切成页窗（10 列一块）。
-- 不要为 catalog 发明 `type: Work`。需要「这个 dataset」入口时，pack 写一篇普通 Page（`type: Dataset` 即可）。
-- **不要把 Dataplex / mdcode / `catalog.yaml` 同步塞进这条管道。** 那是 product-design 的 Catalog Snapshot 轨道，phase-2-plan 已标非目标。RVP 覆盖的是 **vault 里的 data-catalog pack**，不是 GCP 控制面。
-
-**Acquire（P1/P2，不挡文档 P0）：** 官方 skill 把 `bq ls` / INFORMATION_SCHEMA / dbt manifest 写成 View（`schema.json` + 每表一段投影）。无 skill 时，人丢一份 schema markdown / JSON 进来，flash 按二级标题或 JSON 键拆 Span。活连接器仍按 phase-2-plan 不做。
-
-**查询：** `get_structure` 看 dataset 大纲（有哪些表）；`get_span` 拉一张表的 schema 投影；Page 侧走现有表/指标文档。`resource` 指向 `bigquery://project.dataset.table`（或快照路径），与书指向 PDF 同一字段。
+data-catalog：**同一条 Ingest**。Source = schema 快照文件；大纲节点 = 表；**写出**现有 `data/tables/*.md` + metrics/joins。表是 Page，不是「和章一样只当读窗口」。`# Schema` 保留。现场连 BQ 是 2b skill。
 
 ---
 
-## 9. 接口与配置
-
-### 9.1 `runCompile`
+## 11. 类型与算法
 
 ```typescript
-// packages/core/src/engine/compile-runner.ts
+// packages/core/src/compile/types.ts
+
+export type SpanStatus = 'pending' | 'complete' | 'failed' | 'skipped';
+export type CompileStatus =
+  | 'pending' | 'acquiring' | 'structuring' | 'planning'
+  | 'compiling' | 'complete' | 'failed' | 'budget';
+
+export interface SourceRecord {
+  id: string;                 // sha256:<hex>
+  locators: string[];
+  raw_path?: string;
+  content_hash: string;
+}
+
+export interface SourceAsset {
+  id: string;
+  kind: 'figure' | 'table' | 'equation' | 'page_image' | 'audio' | 'video' | 'other';
+  path: string;
+  caption?: string;
+  latex?: string;
+  page?: number;
+  sha256: string;
+}
+
+export interface OutlineAnchor {
+  physical_page?: number;
+  print_page?: string;
+  line?: number;
+  t_ms?: number;
+  block_id?: string;
+}
+
+export interface OutlineNode {
+  node_id: string;
+  title: string;
+  kind: 'root' | 'section' | 'pages' | 'table' | 'figure';
+  start: OutlineAnchor;
+  end: OutlineAnchor;
+  extract_path: string;
+  summary?: string;
+  asset_ids?: string[];
+  children: OutlineNode[];
+}
+
+export interface Span {
+  source_id: string;
+  span_id: string;            // = node_id
+  node_id: string;
+  title: string;
+  path: string;               // Body 文件
+  physical_pages?: { start: number; end: number };
+  print_pages?: { start: string; end: string };
+}
+
+export interface CompileState {
+  source_id: string;
+  status: CompileStatus;
+  draft_branch: string | null;
+  tokens_used: number;
+  spans: Array<{
+    span_id: string;
+    title: string;
+    status: SpanStatus;
+    last_error?: string;
+  }>;
+}
+
+export interface CompileReport {
+  sourceId: string | 'all' | 'crawl';
+  phasesRun: CompilePhase[];
+  spansTotal: number;
+  spansComplete: number;
+  spansFailed: string[];
+  draftBranch?: string;
+  tokensUsed?: number;
+  results: Array<{
+    spanId: string;
+    status: 'complete' | 'incomplete' | 'rejected' | 'skipped' | 'error';
+    affects?: string[];
+  }>;
+  status?: 'complete' | 'incomplete' | 'rejected' | 'error';
+  text?: string;
+  affects?: string[];
+}
+```
+
+### `resolveSpan`
+
+输入：`vaultRoot`、`Span` 或 `{ source_id, node_id? | pages? | lines? | t_ms? }`、`maxChars`（默认 32_768）。
+
+优先级：`node_id` → `pages` → `lines` → `t_ms`。
+
+1. 载入该 Source 的 `outline.md`。
+2. `node_id`：读 `extract_path`。
+3. `pages`：扫 `<!-- moss:anchor page=N -->`；否则该节点全文 + `truncated`。
+4. 文本 > maxChars 则切尾，`truncated=true`。
+5. `include_assets`：范围内资产的 caption + 相对路径，无字节。
+6. 缺文件 / 越界：不抛；已有文本 + `truncated=true`。
+
+### rebuild（`source==='all'`）
+
+- **串行** Source，一把 write lock。
+- **外层一条** draft：`rebuild-YYYYMMDD-HHMMSS`。每源 `noDraft: true`。
+- 每源独立 `CompileState`。
+- CLI 默认 `reset: true`。reset 清 wiki（preserve `sources/`）并删除 `*.state.json`。`reset`+`resume` → `INVALID_ARGUMENT`。
+- 该源所有目标节点 complete 则跳过。
+- 部分失败：`PARTIAL_FAILURE`。
+
+---
+
+## 12. 接口与配置
+
+### 12.1 `runCompile`
+
+```typescript
 export type CompilePhase = 'auto' | 'acquire' | 'structure' | 'plan' | 'compile' | 'finalize';
 
 export interface CompileOptions {
@@ -343,11 +562,13 @@ export interface CompileOptions {
   resume?: boolean;
   retryFailed?: boolean;
   stopOnError?: boolean;
-  spans?: string;            // "3-5" | "03,07"
+  spans?: string;             // "3-5" = 节点 3、4、5 三步
   maxSpans?: number;
   maxTokens?: number;
-  keepLayout?: boolean;
-  reset?: boolean;           // 仅 source==='all'
+  force?: boolean;
+  reset?: boolean;
+  noCache?: boolean;
+  noDraft?: boolean;
   model?: ModelSpec;
   abortSignal?: AbortSignal;
 }
@@ -355,146 +576,140 @@ export interface CompileOptions {
 export function runCompile(opts: CompileOptions): Promise<CompileReport>;
 ```
 
-CLI `mossbase ingest` 调 `runCompile`。`runRebuild` 调 `runCompile({ source: 'all', reset })`。
+暴露 `runIngestUnlocked` 给编排器。
 
-### 9.2 `IngestRunOptions` 增量
+### 12.2 编排器如何调 `runIngest`
 
 ```typescript
-compileContext?: {
-  resourceId: string;
-  spanId: string;
-  nodeId: string;
-  span: ViewSpan;
-};
-maxSteps?: number;
+// 多节点
+await runIngest({
+  vaultRoot,
+  source: span.path,          // 节点 Body，不是 Source 根
+  kind: 'file',
+  noExtract: true,
+  noDraft: true,
+  skipValidate: true,
+  skipTuning: true,
+  qualityOverlay: overlay,
+  compileContext: { sourceId, spanId: span.span_id, nodeId: span.node_id, span },
+  maxSteps: config.compile.ingest.max_steps,
+  abortSignal,
+});
+
+// 单节点外壳：不传 compileContext
+await runIngest({
+  vaultRoot,
+  source: fileOrTextMd,
+  kind: 'file',
+  noExtract: extractAlreadyFresh,
+});
 ```
 
-有 `compileContext` 时禁止 `readAllSourceText` 灌全书，改为 `resolveSpan`（截断到 `max_span_chars`）。
-
-### 9.3 配置（`vault-config.ts`）
+### 12.3 配置
 
 ```yaml
-# .mossbase/config.yaml
 compile:
-  extract:
-    max_pages: 500
-    ocr: auto          # auto | always | never
-    keep_layout: false
+  extract: { max_pages: 500, ocr: auto }
   ingest:
     skip_tuning: after_first
     max_steps: 80
     max_span_chars: 40000
     max_spans: null
     max_tokens: null
-  images:
-    vision_model: null
-    max_describe: 20
-  index:
-    mode: auto         # flash | deep | auto
+    structure_stop_pages: 40
+    page_window: 10
+  images: { vision_model: null, max_describe: 20 }
+  index: { mode: auto }
 assets:
   max_bytes_per_file: 8388608
-  max_page_images: 0
   gitignore_binaries: true
 ```
 
-错误：超预算用新 `ErrorCode` `BUDGET_EXCEEDED`（CLI → `USER_ERROR`）。部分 Span 失败用已有退出码 `PARTIAL_FAILURE`（8），不是 core error。
+`BUDGET_EXCEEDED` → CLI `USER_ERROR`。部分失败 → `PARTIAL_FAILURE`（8）。
 
 ---
 
-## 10. 安全、成本、可观测
+## 13. 安全、成本、风险、回滚
 
 | 威胁 | 缓解 |
 |------|------|
-| 整书上云 | 默认本地；云 VL 只发单张资产；CLI 先打印清单 |
-| 源内提示注入 | `wrapUserContent` 覆盖 structure deep 与 ingest |
-| 路径穿越 / MCP 泄绝对路径 | `path-safety`；`read_asset` 只返 vault-relative |
-| 巨型 layout 进 prompt | 工具只回 Span 文本 + caption |
-| clone 后断图 | caption / GFM / LaTeX 是 git 真相 |
+| 整书上云 | 默认本地；VL 只发单资产 |
+| 提示注入 | `wrapUserContent` |
+| 路径穿越 | `path-safety`；`read_asset` 只返相对路径 |
+| clone 断图 | caption / GFM 是 git 真相 |
 
-400 页教材量级：本地 extract 5–25 分钟；ingest 1.5–4 小时可 resume；约 1.6–4M tokens。开关：`--phase structure`、`--spans`、`max_pages` / `max_tokens`。
+成本：400 页 extract 5–25 min，Compile 1.5–4 h。大 PDF 默认先 structure。
 
-日志：每阶段一行，每 Span 一行。进度在 `CompileState`。Query 观察项：已编译 vault、flash 模型、下钻 ≤ 3 次时 p95 < 30s（不作 2a 退出门槛）。
+| 风险 | 缓解 |
+|------|------|
+| 无 skill 页窗质量差 | 默认停在 structure；layout skill 是 2b 教材前提 |
+| 大纲切错 | 手改 `outline.md`；`--spans` |
+| 再 structure 盖掉校对 | Body Pin + Void |
+| 再 Compile 盖掉人改的 Page | Page Pin |
+| 范围变回 RAG | Query 最多一个 Span；对照 §14 |
 
----
-
-## 11. 范围
-
-**做**
-
-- 抬升 Extract → 完整 View；wiki 只扫 Page
-- 一条 `ingest` / `rebuild` 管道覆盖书、图、网页、音频、**以及 data-catalog 的表/指标**（dataset 快照 = N 个表 Span）
-- 查询能指回章/节/页/资产（有 layout skill 时）；无 skill 时指回物理页窗
-- 默认本地优先
-
-**不做**
-
-- 第 8 种操作 `read`、Book/Vision/Query Agent
-- 把 Mossbase 做成 RAG / 向量产品 / NotebookLM
-- 每书一个 schema pack；`type: Work` 进 core
-- Phase 2a 强制 Docling / 向量库 / ColPali / GraphRAG
-- 默认云 PDF（Adobe / LlamaParse / PageIndex Cloud）
-- Dataplex / mdcode / `@mossbase/catalog-bridge`（控制面同步；不是 RVP）
+**回滚一本失败的书：** `reject` draft；可选删 `extracted/<id>/` 与 `compile/<id>.*`；CAS **默认留**。不改其它 Source。
 
 ---
 
-## 12. 关键决策
+## 14. 范围与否决
 
-1. **三个名词，一条管道。** 书/图/网页只差 Span 个数。
-2. **不新增 `read`。** CLI/MCP 扩展 `ingest`。
-3. **Span 是读窗口，只写 Page。** 跨 Span augment 同一 slug。
-4. **View.outline 与 Page 并行。** 树回答「证据在哪」，Page 回答「我们相信什么」。
-5. **`isWikiPagePath` 覆盖全部五处 wiki 表面。** 这是 OKF 兼容性修复。
-6. **Extract allow-list 扩到 View 工件**，否则 bundle 会被删。
-7. **无 skill PDF = 页窗 View + `needs_manual_review`**，不拒文件。
-8. **`type: Work` / `Chapter` 退出 core。** 摘要页是 pack 政策。
-9. **`sources[].resource` 指 Resource**，`source_id = {id}-u{span}`。
-10. **不为每张图建 Page**；caption 留在 View。
-11. **Vision 默认关**；确定性解析优先。
-12. **`runCompile` 无外层 mutation**；MCP 按 Span 持锁；Query 无锁。
-13. **配置键 `search.strategy`**，不是 `search.mode`。
-14. **二进制默认 gitignore**，不强制 LFS。
-15. **修订 phase-2-plan M12–M15**，不沿用 Works / `mossbase read` / M15 分叉。
-16. **data-catalog 是同一管道上的 pack，不是第二条轨道。** 表 = Span；`# Schema` 保留是 overlay。Dataplex Bridge 仍在管道外。
+**2a 做：** CAS Source；`outline.md` + 节点 Body；wiki 只扫 Page；一条 Ingest 覆盖书/图/网页/表快照；页窗 PDF；crawl = 一批 Source；散图一篇 Page；Pin 字段就位。
+
+**2a 不做：** NL Revise；NL Recut；Docling/MinerU 必装；现场连库；音频。
+
+**永不做（除非另开一轮）：** `mossbase read`；Book/Vision Agent；`type: Work` 进 core；每书一 pack；Dataplex Bridge；一章一 Page；ColPali-first。
 
 ---
 
-## 13. 实施切片
+## 15. 关键决策
 
-顺序：类型 → View 合法化 → wiki glob → outline → `runCompile` → Span ingest → 查询工具 → 扩展 ingest/rebuild → skill/fixture。
-
-| PR | 内容 |
-|----|------|
-| 1 | `Resource` / `View` / `Span` / `CompileState` 类型；`BUDGET_EXCEEDED`；`compile` 配置 |
-| 2 | View 落盘 + hashed Resource（沿用 `archive-original`） |
-| 3 | Extract allow-list + `fallback-extract` 页窗 + cache heal（禁止 `readFileSync` 目录） |
-| 4 | `isWikiPagePath`（可与 1–3 并行） |
-| 5 | flash outline（MD heading + 页窗） |
-| 6 | outline → Span[] |
-| 7 | `runCompile`；`runRebuild` 委托给它；拆外层 mutation |
-| 8 | tuning 读 outline（1 Span = 今日行为） |
-| 9 | `compileContext` + `resolveSpan` + per-span `source_id` |
-| 10 | `get_structure` / `get_span` / `read_asset`（保留 Page 别名） |
-| 11 | CLI `ingest --phase --spans --resume` |
-| 12 | MCP `run_ingest` 同字段；按 Span 持锁 |
-
-随后：Docling fixture 映射（13）、散图扩 `source-file.ts`（14）、10 章 MD e2e（15）、EPUB/音频 skill 与文档替换（16–17）。
-
-验收：1 Span 黄金测试与今日 `runIngest` 对同一短 md 行为一致。多 Span 不依赖 Python。
+1. 两大名词：Source、Page。Outline / Body 是 Source 的面。
+2. 身份是 hash。[ADR 0001](adr/0001-content-addressed-source.md)
+3. Compile 读 Body。[ADR 0002](adr/0002-compile-reads-body.md)
+4. Span = 一个大纲节点。`--spans 3-5` 是三步。
+5. Recut 改树（合并则拼接 Body）。Void 作废 Body 再抽。改正文不是 Recut。
+6. 不新增 `read`。入口仍是 `ingest` / `runCompile`。
+7. 写出物由 pack 定：章 → 概念页；表 → Table 页；文内图 → 0；散图 → 1。
+8. `isWikiPagePath` + `write_page` deny `sources/**`。`index.md` / Redirect 不是 Page。
+9. 无 skill PDF = 页窗 10 页；`>40` 默认停 structure。
+10. crawl = N 个 Source，一条 crawl draft。
+11. 整次 Ingest 一把 write lock。Query 无锁。Revise / lint --fix 互斥。
+12. 单节点外壳不走 §5。rebuild 一条 `rebuild-*` draft。
+13. Page Pin 与 Body Pin。2a 留字段并遵守；NL Revise 在 2b。
+14. 入口 Topic 可选，是普通 Page，不是书。
+15. 2a 改大纲/Body = 当前分支改文件。
 
 ---
 
-## 14. 开放问题
+## 16. 实施切片
 
-无阻塞 PR 1–12 的产品分叉。评审若推翻下列已拍板项，改第 12 节即可：
+映射到 [phase-2-plan.md](phase-2-plan.md) M12–M15。**不要**创建 `packages/core/src/works/`。
 
-- Resource / View / Page 是否够用，还是仍要 Work 子系统
-- 无 skill 的 PDF 是页窗还是拒绝
-- 本文是否在通过后正式取代 `serial-read-design.md` 与 phase-2-plan M12–M15 字面
+| PR | 里程碑 | 内容 |
+|----|--------|------|
+| 1 | M12 | 类型 + `compile` 配置 + `BUDGET_EXCEEDED` |
+| 2 | M12 | CAS 双读 + Source id=hash + `locators[]` |
+| 3 | M12 | extract 写链路 → `outline.md` + `nodes/*.md` |
+| 4 | M12 | `isWikiPagePath`；`index.md` / Redirect 除外；`write_page` deny |
+| 5 | M13 | flash 大纲（页窗 10）+ 大文件停 structure |
+| 6 | M13 | outline → `Span[]`；Recut 拼接 / Void 删文件的小函数 |
+| 7 | M13 | `runCompile`；rebuild 委托；`runIngestUnlocked` |
+| 8 | M13 | `compileContext`；禁无界 `read_source` / 节点内 `git_commit`；Pin 不覆盖 |
+| 9 | M14 | `get_structure` / `get_span` / `read_asset` + capabilities |
+| 10 | M14 | CLI flags + `status` 打大纲 |
+| 11 | M14 | MCP job = CompileReport；Shell + Web 改 `runCompile` |
+| 12 | M15 | crawl = 一批 Source（breaking） |
+| 13 | M15 | 散图 → 1 Source → 1 Page |
+| 14 | M15 | 10 章 / 页窗 PDF e2e + **CLI 单节点黄金测试** |
+| 15 | M15 | 文档：取代 serial-read 字面；CHANGELOG |
+
+验收：§2.1 单节点「不许变」对同一短 md 经 **CLI** 为绿。多节点：每个 Span 有独立 `nodes/p*.md`，agent 读不到其它窗。不依赖 Python。
 
 ---
 
-## 15. 参考文献
+## 17. 参考文献
 
-**内部：** [product-design.md](product-design.md) · [phase-2-plan.md](phase-2-plan.md) · [okf-spec.md](okf-spec.md) · [extraction-skills-design.md](extraction-skills-design.md) · [serial-read-design.md](serial-read-design.md) · [longform-multimodal-design.md](longform-multimodal-design.md)（推导与竞品长表） · [research/pageindex-analysis.md](research/pageindex-analysis.md) · [research/openkb-analysis.md](research/openkb-analysis.md)
+[CONTEXT.md](../CONTEXT.md) · [phase-2-plan.md](phase-2-plan.md) · [product-design.md](product-design.md) · [okf-spec.md](okf-spec.md) · [serial-read-design.md](serial-read-design.md) · [longform-multimodal-design.md](longform-multimodal-design.md)
 
-**外部：** [OKF Spec v0.2](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md) · [pi-llm-wiki](https://github.com/zosmaai/pi-llm-wiki) · [book-to-okf](https://github.com/yzfly/awesome-okf/tree/main/skills/book-to-okf) · [OKFy](https://github.com/0dust/OKFy) · [PageIndex](https://github.com/VectifyAI/PageIndex) · [Docling](https://github.com/docling-project/docling)
+[OKF v0.2](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md) · [PageIndex](https://github.com/VectifyAI/PageIndex) · [Docling](https://github.com/docling-project/docling)

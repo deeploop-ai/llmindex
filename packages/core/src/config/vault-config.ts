@@ -39,6 +39,56 @@ export const extractionConfigSchema = z.object({
 
 export type ExtractionConfig = z.infer<typeof extractionConfigSchema>;
 
+export const compileConfigSchema = z.object({
+  extract: z
+    .object({
+      max_pages: z.number().int().positive().default(500),
+      ocr: z.enum(['auto', 'always', 'never']).default('auto'),
+    })
+    .default({ max_pages: 500, ocr: 'auto' }),
+  ingest: z
+    .object({
+      skip_tuning: z
+        .enum(['after_first', 'always', 'never'])
+        .default('after_first'),
+      max_steps: z.number().int().positive().default(80),
+      max_span_chars: z.number().int().positive().default(40_000),
+      max_spans: z.number().int().positive().nullable().default(null),
+      max_tokens: z.number().int().positive().nullable().default(null),
+      structure_stop_pages: z.number().int().positive().default(40),
+      page_window: z.number().int().positive().default(10),
+    })
+    .default({
+      skip_tuning: 'after_first',
+      max_steps: 80,
+      max_span_chars: 40_000,
+      max_spans: null,
+      max_tokens: null,
+      structure_stop_pages: 40,
+      page_window: 10,
+    }),
+  images: z
+    .object({
+      vision_model: modelSpecSchema.nullable().default(null),
+      max_describe: z.number().int().nonnegative().default(20),
+    })
+    .default({ vision_model: null, max_describe: 20 }),
+  index: z
+    .object({
+      mode: z.enum(['auto', 'off']).default('auto'),
+    })
+    .default({ mode: 'auto' }),
+});
+
+export type CompileConfig = z.infer<typeof compileConfigSchema>;
+
+export const assetsConfigSchema = z.object({
+  max_bytes_per_file: z.number().int().positive().default(8_388_608),
+  gitignore_binaries: z.boolean().default(true),
+});
+
+export type AssetsConfig = z.infer<typeof assetsConfigSchema>;
+
 export { policiesConfigSchema, type PoliciesConfig };
 
 const DEFAULT_FLASH_MODEL: ModelSpec = {
@@ -106,6 +156,8 @@ export const vaultConfigSchema = z.object({
     archive_original: 'auto',
     raw_dir: 'sources/raw',
   }),
+  compile: compileConfigSchema.default(compileConfigSchema.parse({})),
+  assets: assetsConfigSchema.default(assetsConfigSchema.parse({})),
 });
 
 export type VaultConfig = z.infer<typeof vaultConfigSchema>;
@@ -234,6 +286,8 @@ export function createDefaultVaultConfig(
       archive_original: 'auto',
       raw_dir: 'sources/raw',
     },
+    compile: compileConfigSchema.parse({}),
+    assets: assetsConfigSchema.parse({}),
     ...overrides,
   });
 }

@@ -14,7 +14,8 @@ export type ErrorCode =
   | 'LLM_ERROR'
   | 'EXTRACT_ERROR'
   | 'SKILL_ERROR'
-  | 'VAULT_BUSY';
+  | 'VAULT_BUSY'
+  | 'BUDGET_EXCEEDED';
 
 export class MossbaseError extends Error {
   constructor(

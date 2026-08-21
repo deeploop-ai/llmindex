@@ -2,7 +2,11 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ensureUserConfigExists, loadVaultConfig } from './vault-config.js';
+import {
+  createDefaultVaultConfig,
+  ensureUserConfigExists,
+  loadVaultConfig,
+} from './vault-config.js';
 import * as userPaths from './user-paths.js';
 
 const tempDirs: string[] = [];
@@ -86,6 +90,59 @@ describe('loadVaultConfig', () => {
 
     const config = loadVaultConfig(vaultRoot);
     expect(config.name).toBe('shared-defaults');
+  });
+});
+
+describe('compile / assets config', () => {
+  it('fills compile and assets defaults in the default vault config', () => {
+    const config = createDefaultVaultConfig();
+
+    expect(config.compile.extract.max_pages).toBe(500);
+    expect(config.compile.extract.ocr).toBe('auto');
+    expect(config.compile.ingest.skip_tuning).toBe('after_first');
+    expect(config.compile.ingest.max_steps).toBe(80);
+    expect(config.compile.ingest.max_span_chars).toBe(40_000);
+    expect(config.compile.ingest.max_spans).toBeNull();
+    expect(config.compile.ingest.max_tokens).toBeNull();
+    expect(config.compile.ingest.structure_stop_pages).toBe(40);
+    expect(config.compile.ingest.page_window).toBe(10);
+    expect(config.compile.images.vision_model).toBeNull();
+    expect(config.compile.images.max_describe).toBe(20);
+    expect(config.compile.index.mode).toBe('auto');
+    expect(config.assets.max_bytes_per_file).toBe(8_388_608);
+    expect(config.assets.gitignore_binaries).toBe(true);
+  });
+
+  it('merges vault-level compile overrides over the defaults', () => {
+    const vaultRoot = mkdtempSync(join(tmpdir(), 'mossbase-vault-config-'));
+    tempDirs.push(vaultRoot);
+
+    writeYaml(
+      join(vaultRoot, '.mossbase', 'config.yaml'),
+      [
+        'name: project-vault',
+        'okf_version: "0.1"',
+        'compile:',
+        '  ingest:',
+        '    page_window: 5',
+        '    max_tokens: 100000',
+        '  images:',
+        '    vision_model:',
+        '      provider: anthropic',
+        '      model: claude-sonnet-4-6',
+      ].join('\n'),
+    );
+
+    vi.spyOn(userPaths, 'getUserConfigPath').mockReturnValue(
+      join(vaultRoot, 'missing-user-config.yaml'),
+    );
+
+    const config = loadVaultConfig(vaultRoot);
+    expect(config.compile.ingest.page_window).toBe(5);
+    expect(config.compile.ingest.max_tokens).toBe(100_000);
+    expect(config.compile.ingest.max_steps).toBe(80);
+    expect(config.compile.images.vision_model?.model).toBe('claude-sonnet-4-6');
+    expect(config.compile.extract.max_pages).toBe(500);
   });
 });
 

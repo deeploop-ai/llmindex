@@ -1,10 +1,11 @@
 # Mossbase 文档状态索引
 
-**最后核对：** 2026-06-30  
+**最后核对：** 2026-08-14  
 **代码基准：** `main` + M11 交付（Provenance 写回 + E2E）
 
 > 本文档是各设计/计划文档的**单一事实来源（SSOT）** for 完成度与过期标记。  
-> 实现细节以代码与测试为准；路线图冲突时 **以 [phase-2-plan.md](phase-2-plan.md) 为准**（2026-06-30 个人/小团队定位）。
+> 实现细节以代码与测试为准；路线图冲突时 **以 [phase-2-plan.md](phase-2-plan.md) 为准**。  
+> 领域词汇以仓库根目录 [CONTEXT.md](../CONTEXT.md) 为准。
 
 **图例：** ✅ 已完成 · 🚧 进行中 · 📋 已规划 · ⚠️ 过期/被取代 · 📝 设计稿（未实现）
 
@@ -16,10 +17,15 @@
 |------|------|------|------|
 | [phase-1-plan.md](phase-1-plan.md) | Phase 1 实施计划 | ✅ **归档** | M0–M10 已全部交付；保留作历史与验收对照 |
 | [phase-1-technical-design.md](phase-1-technical-design.md) | Phase 1 技术规格 | ✅ **有效** | 栈与模块 API 仍适用；部分 Phase 2 扩展见 phase-2-plan |
-| [phase-2-plan.md](phase-2-plan.md) | Phase 2 实施计划（SSOT） | 🚧 **活跃** | M11 ✅；当前焦点 M12–M15 |
+| [CONTEXT.md](../CONTEXT.md) | 领域词汇 | ✅ **有效** | Source / Page / Outline / Body / Ingest / Compile / Revise |
+| [adr/0001-content-addressed-source.md](adr/0001-content-addressed-source.md) | ADR | ✅ **已确认** | Source 身份 = 内容 hash |
+| [adr/0002-compile-reads-body.md](adr/0002-compile-reads-body.md) | ADR | ✅ **已确认** | Compile 读 Body |
+| [phase-2-plan.md](phase-2-plan.md) | Phase 2 实施计划（SSOT） | 🚧 **活跃** | M11 ✅；当前焦点 M12（CAS + Outline/Body） |
 | [product-design.md](product-design.md) | 产品设计 v0.2 | ⚠️ **部分过期** | §6.8 Read / §9 Phase 2a 以 [product-architecture.md](product-architecture.md) 为准 |
-| [product-architecture.md](product-architecture.md) | 产品 + 架构 v0.3 | 📝 **待评审** | Resource → View → Page；编译管道候选 SSOT；**评审通过前不要开工** |
-| [serial-read-design.md](serial-read-design.md) | Serial Read 设计 | 📝 **历史草案** | 被 product-architecture 取代为候选规格 |
+| [product-architecture.md](product-architecture.md) | 产品 + 架构 v0.6 | ✅ **已确认** | grill-with-docs；取代 Resource/View |
+| [product-architecture-review.md](product-architecture-review.md) | v0.3 独立评审 | 📝 **历史** | 14 条 |
+| [product-architecture-review-v04.md](product-architecture-review-v04.md) | v0.4 独立评审 | 📝 **历史** | 4 major |
+| [serial-read-design.md](serial-read-design.md) | Serial Read 设计 | ⚠️ **过期** | 不要实现 `read` / `works/` |
 | [longform-multimodal-design.md](longform-multimodal-design.md) | 长文本 + 多模态推导 | 📝 **过程稿** | 竞品与修订记录；实现跟 product-architecture |
 | [extraction-skills-design.md](extraction-skills-design.md) | Skills 提取设计 | ✅ **大部分已实现** | 核心 discovery/router/cache 已落地 |
 | [quality-todo.md](quality-todo.md) | 质量待办 | 🚧 **活跃** | 跟踪 P1–P3 未完成项 |
@@ -58,10 +64,10 @@
 | 里程碑 | 状态 | 备注 |
 |--------|------|------|
 | **M11** Provenance + E2E | ✅ | 2026-06-30 关闭 |
-| M12 Works 基础设施 | 📋 | `packages/core/src/works/` 未创建 |
-| M13 Serial Read 编排 | 📋 | 依赖 M12 |
-| M14 `mossbase read` + MCP | 📋 | 依赖 M13 |
-| M15 图片 ingest + 收尾 | 📋 | — |
+| M12 CAS Source + Outline/Body | 🚧 | PR1 ✅：compile 类型 + `compile`/`assets` 配置 + `BUDGET_EXCEEDED`；不创建 `works/` |
+| M13 `runCompile` 多节点 | 📋 | 依赖 M12 |
+| M14 CLI / MCP / Web / get_span | 📋 | 依赖 M13 |
+| M15 crawl 分源 + 散图 + e2e | 📋 | 依赖 M14 |
 
 ### Phase 2b / 2c — 📋 未开始
 

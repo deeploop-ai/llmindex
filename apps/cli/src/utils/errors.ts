@@ -24,6 +24,7 @@ function mapMossbaseErrorToExit(error: MossbaseError): ExitCodeValue {
     case 'VAULT_EXISTS':
     case 'OKF_VALIDATION_ERROR':
     case 'POLICY_VIOLATION':
+    case 'BUDGET_EXCEEDED':
       return ExitCode.USER_ERROR;
     case 'MISSING_API_KEY':
     case 'GIT_ERROR':

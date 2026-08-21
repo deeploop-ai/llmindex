@@ -56,6 +56,9 @@ describe('discoverVaultPath', () => {
     tempDirs.push(unrelated);
 
     vi.spyOn(userPaths, 'getDefaultVaultPath').mockReturnValue(defaultVault);
+    vi.spyOn(vaultRegistry, 'getRegisteredDefaultVault').mockReturnValue(
+      undefined,
+    );
 
     expect(discoverVaultPath({ cwd: unrelated })).toBe(defaultVault);
   });

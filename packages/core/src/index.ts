@@ -86,6 +86,8 @@ export {
   type UserConfig,
   type ModelSpec,
   type ExtractionConfig,
+  type CompileConfig,
+  type AssetsConfig,
 } from './config/vault-config.js';
 export { deepMergeRecord } from './config/merge.js';
 export {
@@ -229,3 +231,17 @@ export {
   resolveMainBranch,
 } from './git/draft-workflow.js';
 export { CORE_VERSION } from './version.js';
+
+export type {
+  CompileOptions,
+  CompilePhase,
+  CompileReport,
+  CompileState,
+  CompileStatus,
+  OutlineAnchor,
+  OutlineNode,
+  SourceAsset,
+  SourceRecord,
+  Span,
+  SpanStatus,
+} from './compile/types.js';
